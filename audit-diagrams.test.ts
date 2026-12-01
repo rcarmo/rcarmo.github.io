@@ -96,6 +96,16 @@ describe("diagram corpus audit",()=>{
     }finally{rmSync(root,{recursive:true,force:true});}
   });
 
+  test("detects a standalone SVG that no longer matches its JSON",async()=>{
+    const root=fixture();try{
+      const svg=renderDiagram(base).replace('class="box-orange"','class="box-green"');
+      writeFileSync(join(root,"_diagrams","fixture.svg"),svg);
+      writeFileSync(join(root,"_content","fixture.md"),`## Diagram\n${svg}\n`);
+      const report=await auditCorpus({root});
+      expect(report.diagrams.flatMap(d=>d.findings).map(f=>f.rule)).toContain("svg-render-drift");
+    }finally{rmSync(root,{recursive:true,force:true});}
+  });
+
   test("detects an orphan standalone SVG",async()=>{
     const root=fixture();try{
       writeFileSync(join(root,"_diagrams","orphan.svg"),renderDiagram(base));
@@ -125,7 +135,23 @@ describe("diagram SVG audit",()=>{
     const graph:Graph={title:"cross",nodes:[
       {id:"a",label:"A",column:0,row:0},{id:"obstacle",label:"Obstacle",column:1,row:0},{id:"c",label:"C",column:2,row:0},
     ],edges:[{from:"a",to:"c"}]};
-    expect(await rules(graph)).toContain("edge-through-node");
+    // The renderer routes around obstacles, so draw the straight path by hand.
+    const svg=renderDiagram(graph).replace(/<path d="M[^"]*"( fill="none" stroke="#5070a0")/,'<path d="M210,60 L510,60"$1');
+    expect(await rules(graph,svg)).toContain("edge-through-node");
+  });
+
+  test("renderer routes a blocked edge below the intervening node",async()=>{
+    const graph:Graph={title:"cross",nodes:[
+      {id:"a",label:"A",column:0,row:0},{id:"obstacle",label:"Obstacle",column:1,row:0},{id:"c",label:"C",column:2,row:0},
+    ],edges:[{from:"a",to:"c"}]};
+    expect(await rules(graph)).toEqual(new Set(["disconnected-graph"]));
+  });
+
+  test("renderer routes backward edges from the source's left side",async()=>{
+    const graph:Graph={title:"back",nodes:[
+      {id:"a",label:"A",column:0,row:0},{id:"b",label:"B",column:1,row:0},{id:"c",label:"C",column:1,row:1},
+    ],edges:[{from:"a",to:"b"},{from:"c",to:"a"}]};
+    expect(await rules(graph)).toEqual(new Set());
   });
 
   test("detects connector crossings",async()=>{

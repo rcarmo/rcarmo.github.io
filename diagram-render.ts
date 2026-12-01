@@ -267,6 +267,93 @@ function orthoPath(from: LayoutNode | LayoutChild, to: LayoutNode | LayoutChild,
   ].join(' ');
 }
 
+// ── Fallback routing ─────────────────────────────────────────────────────────
+// The Z-route above is used whenever it is clear. Edges that point backwards
+// (to an earlier column) or whose Z-route would cross another box are routed
+// here instead: first through each column gap, then along a channel below the
+// spanned columns, entering the target from underneath.
+
+type Pt = [number, number];
+interface Rect { id: string; x: number; y: number; w: number; h: number }
+type AnyNode = LayoutNode | LayoutChild;
+
+const innerX = (n: AnyNode) => 'parentX' in n ? n.parentX : n.x;
+const innerW = (n: AnyNode) => 'parentW' in n ? n.parentW : n.w;
+const colOf = (n: AnyNode) => 'col' in n ? n.col : -1;
+
+function roundedPath(raw: Pt[], r: number): string {
+  // Drop repeated and collinear points so every corner is a real bend.
+  const pts = raw.filter((p, i) => i === 0 || p[0] !== raw[i - 1][0] || p[1] !== raw[i - 1][1])
+    .filter((p, i, a) => i === 0 || i === a.length - 1 ||
+      !((a[i - 1][0] === p[0] && p[0] === a[i + 1][0]) || (a[i - 1][1] === p[1] && p[1] === a[i + 1][1])));
+  const out = [`M${pts[0][0]},${pts[0][1]}`];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i - 1], [x, y] = pts[i], [nx, ny] = pts[i + 1];
+    const a = Math.min(r, Math.hypot(x - px, y - py) / 2, Math.hypot(nx - x, ny - y) / 2);
+    out.push(`L${x - Math.sign(x - px) * a},${y - Math.sign(y - py) * a}`,
+      `Q${x},${y} ${x + Math.sign(nx - x) * a},${y + Math.sign(ny - y) * a}`);
+  }
+  const last = pts[pts.length - 1];
+  out.push(`L${last[0]},${last[1]}`);
+  return out.join(' ');
+}
+
+// Axis-aligned segments only; the 1.5 px inset matches the diagram audit.
+function segmentHits(a: Pt, b: Pt, r: Rect, inset = 1.5): boolean {
+  return Math.max(a[0], b[0]) > r.x + inset && Math.min(a[0], b[0]) < r.x + r.w - inset &&
+    Math.max(a[1], b[1]) > r.y + inset && Math.min(a[1], b[1]) < r.y + r.h - inset;
+}
+
+function clear(pts: Pt[], obstacles: Rect[], skip: Set<string>): boolean {
+  return pts.every((p, i) => i === 0 || obstacles.every(o => skip.has(o.id) || !segmentHits(pts[i - 1], p, o)));
+}
+
+function defaultPoints(from: AnyNode, to: AnyNode): Pt[] {
+  const x1 = innerX(from) + innerW(from), x2 = innerX(to);
+  if (Math.abs(from.cy - to.cy) < 2) return [[x1, from.cy], [x2, to.cy]];
+  const mx = Math.round((x1 + x2) / 2);
+  return [[x1, from.cy], [mx, from.cy], [mx, to.cy], [x2, to.cy]];
+}
+
+function fallbackRoute(from: AnyNode, to: AnyNode, laid: LayoutNode[], obstacles: Rect[]): Pt[] | null {
+  const skip = new Set([from.id, to.id]);
+  const fc = colOf(from), tc = colOf(to);
+  const forward = tc > fc;
+  // Leave from the side facing the target and enter the side facing the source.
+  const x1 = forward ? innerX(from) + innerW(from) : innerX(from);
+  const x2 = forward ? innerX(to) : innerX(to) + innerW(to);
+  // Backward edges enter low on the target's side so they do not merge with
+  // forward edges leaving the same side at its centre.
+  const y1 = from.cy, y2 = forward ? to.cy : to.y + to.h - 8;
+  if (Math.abs(y1 - y2) < 2 && clear([[x1, y1], [x2, y2]], obstacles, skip)) return [[x1, y1], [x2, y2]];
+
+  const lo = Math.min(fc, tc), hi = Math.max(fc, tc);
+  const left = (c: number) => Math.min(...laid.filter(n => n.col === c).map(n => n.x));
+  const right = (c: number) => Math.max(...laid.filter(n => n.col === c).map(n => n.x + n.w));
+  const cols = [...new Set(laid.map(n => n.col))].filter(c => c >= lo && c <= hi).sort((a, b) => a - b);
+  const gaps = cols.slice(0, -1).map((c, i) => Math.round((right(c) + left(cols[i + 1])) / 2));
+  // Prefer the gap nearest the target.
+  for (const gx of forward ? [...gaps].reverse() : gaps) {
+    const pts: Pt[] = [[x1, y1], [gx, y1], [gx, y2], [x2, y2]];
+    if (clear(pts, obstacles, skip)) return pts;
+  }
+
+  // Channel below every box in the spanned columns, then up the gap next to
+  // the target (offset so it does not overlap edges using the gap centre),
+  // along the row gap under the target and into its bottom edge.
+  if ('children' in from && from.children?.length) return null;
+  if (!gaps.length) return null;
+  const spanned = laid.filter(n => n.col >= lo && n.col <= hi);
+  const channelY = Math.max(...spanned.map(n => n.y + (n.groupH || n.h))) + (ROW_HEIGHT + ROW_GAP - BOX_H) / 2;
+  const side = forward ? 1 : -1;
+  const gx = (forward ? gaps[gaps.length - 1] : gaps[0]) + side * 12;
+  const toBottom = to.y + to.h;
+  const gapY = toBottom + (ROW_HEIGHT + ROW_GAP - BOX_H) / 2;
+  const ex = to.cx - side * 16;
+  const pts: Pt[] = [[from.cx, from.y + from.h], [from.cx, channelY], [gx, channelY], [gx, gapY], [ex, gapY], [ex, toBottom]];
+  return clear(pts, obstacles, skip) ? pts : null;
+}
+
 // ── SVG rendering ────────────────────────────────────────────────────────────
 
 const THEME_CSS = `
@@ -314,13 +401,35 @@ export function renderDiagram(graph: GraphDef): string {
     if (n.children) for (const c of n.children) nodeMap.set(c.id, c);
   }
 
+  const obstacles: Rect[] = laid.flatMap(n => [
+    { id: n.id, x: n.parentX, y: n.y, w: n.parentW, h: n.h },
+    ...(n.children || []).map(c => ({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h })),
+  ]);
+  const routes = new Map<EdgeDef, string>();
+  let routedMaxY = 0; // lowest point of any fallback route
+  for (const e of graph.edges) {
+    const from = nodeMap.get(e.from), to = nodeMap.get(e.to);
+    if (!from || !to) continue;
+    const fc = colOf(from), tc = colOf(to);
+    const sameCol = fc >= 0 && tc >= 0 && fc === tc;
+    const skip = new Set([from.id, to.id]);
+    if (sameCol || (tc > fc && clear(defaultPoints(from, to), obstacles, skip))) {
+      routes.set(e, orthoPath(from, to, ARROW_R));
+      continue;
+    }
+    const pts = fallbackRoute(from, to, laid, obstacles);
+    if (!pts) { routes.set(e, orthoPath(from, to, ARROW_R)); continue; }
+    routedMaxY = Math.max(routedMaxY, ...pts.map(p => p[1]));
+    routes.set(e, roundedPath(pts, ARROW_R));
+  }
+
   // Compute total width accounting for nodes wider than COL_WIDTH
   let maxRight = 0;
   for (const n of laid) {
     maxRight = Math.max(maxRight, n.x + n.w);
   }
   const totalW = maxRight + PAD_X;
-  const totalH = maxY + (graph.title ? 24 : 10);
+  const totalH = Math.max(maxY, routedMaxY ? routedMaxY + 4 : 0) + (graph.title ? 24 : 10);
 
   // Nodes SVG
   const nodesSvg = laid.map(n => {
@@ -365,7 +474,7 @@ export function renderDiagram(graph: GraphDef): string {
 
     const color = e.color || (e.accent ? '#3b82f6' : '#5070a0');
     const markerId = e.accent ? 'ahs' : 'ah';
-    const d = orthoPath(from, to, ARROW_R);
+    const d = routes.get(e)!;
     let svg = `  <path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" marker-end="url(#${markerId})"/>`;
 
     if (e.label) {

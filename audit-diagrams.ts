@@ -11,6 +11,7 @@
 import "./project-paths";
 import { existsSync, readdirSync, readFileSync } from "fs";
 import { basename, join } from "path";
+import { renderDiagram } from "./diagram-render";
 
 export type Severity = "error" | "warning" | "review";
 export type Finding = {
@@ -423,6 +424,9 @@ export async function auditCorpus(options:AuditOptions={}):Promise<{summary:Reco
       const content=readFileSync(contentPath,"utf8"),start=content.indexOf("<svg"),end=content.indexOf("</svg>",start);
       if(start<0||end<0)result.findings.push(finding("error","inline-svg-missing",`_content/${id}.md has no inline SVG`,id));
       else if(content.slice(start,end+6).trim()!==svgSource.trim())result.findings.push(finding("error","inline-svg-drift",`Inline SVG differs from _diagrams/${id}.svg`,id));
+      // JSON is the source: the committed SVG must be exactly what it renders to.
+      let rendered="";try{rendered=renderDiagram(graph as Parameters<typeof renderDiagram>[0]);}catch{}
+      if(rendered.trim()!==svgSource.trim())result.findings.push(finding("error","svg-render-drift",`_diagrams/${id}.svg differs from renderDiagram(_diagrams/${id}.json); re-render it`,id));
       diagrams.push(result);
     }
   }
