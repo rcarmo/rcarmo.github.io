@@ -42,6 +42,9 @@ With no goroutine churn, garbage collection pressure stays around 700 bytes/s at
 - [Batch latency](assets/screenshots/go-gte/batch-latency.svg) — batch size vs latency scaling
 - [GOGC comparison](assets/screenshots/go-gte/gogc-comparison.svg) — GC pressure under different GOGC settings
 
+## Posts
+- [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 202">
   <style>

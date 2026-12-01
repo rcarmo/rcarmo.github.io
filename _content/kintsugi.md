@@ -45,6 +45,13 @@ Native AMD64 and ARM64 images, configurable release sources, version pins and ro
 ### Optional management API
 A JSON API, disabled by default, with scoped bearer tokens and TLS required on non-loopback listeners. It does not expose agent prompting, terminals or commands.
 
+## Posts
+- [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
+- [Apple Shoots Itself on Foot, Agentic Edition](https://taoofmac.com/space/blog/2026/11/28/1108) — 2026-11-28
+- [Notes for November 14–21](https://taoofmac.com/space/notes/2026/11/21/1704) — 2026-11-21
+- [Notes for October 12-17](https://taoofmac.com/space/notes/2026/10/17/1740) — 2026-10-17
+- [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
   <style>

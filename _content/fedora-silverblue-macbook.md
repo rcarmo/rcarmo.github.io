@@ -36,6 +36,9 @@ Driver sources, RPM packaging, installation checks and recovery guidance keep th
 ### Hardware limits
 Touch ID is unsupported. Some USB-C functions are only partly tested, and intermittent trackpad phantom clicks are unresolved.
 
+## Posts
+- [Reviving a Touch Bar MacBook with Fedora Silverblue](https://taoofmac.com/space/blog/2026/11/03/2037) — 2026-11-03
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
   <style>

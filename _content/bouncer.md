@@ -35,6 +35,10 @@ A locked flake supplies packages and a development shell for Linux x86_64 and aa
 ### 🧪 Experimental Funnel support
 Embedded tsnet/Funnel ingresses pass local tests, but live tailnet enrolment, certificates and teardown have not yet been verified with a tailnet account.
 
+## Posts
+- [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
+- [Notes for February 23–March 1](https://taoofmac.com/space/notes/2026/03/01/1800) — 2026-03-01
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202">
   <style>

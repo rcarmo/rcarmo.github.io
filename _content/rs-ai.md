@@ -37,6 +37,9 @@ Provider login flows, retry/proxy handling, request/response hooks and cancellat
 ### Frozen release
 Use the v1.0.1 Git tag; the preserved v1.1.0 branch is incomplete.
 
+## Posts
+- [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 114">
   <style>

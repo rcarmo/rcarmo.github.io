@@ -37,6 +37,9 @@ File downloads to `~/Downloads`; accepts `.webloc`, `public.url` and plain-text 
 - [Startup window](assets/screenshots/swift-webapp-viewer/startup-window.svg) — URL drop/paste window
 - [User Scripts](assets/screenshots/swift-webapp-viewer/user-scripts.svg) — Preferences pane with script editor
 
+## Posts
+- [App Notes: Web App Viewer](https://taoofmac.com/space/notes/2026/04/29/1730) — 2026-04-29
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 178">
   <style>

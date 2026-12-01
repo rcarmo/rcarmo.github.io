@@ -27,6 +27,13 @@ Slides, layouts, text boxes, shapes, tables, pictures and speaker notes.
 ### 🔧 Standard library only
 The runtime has no dependencies outside the Go standard library; the Godog acceptance tests live in a separate module.
 
+## Posts
+- [Notes For September 27-October 3](https://taoofmac.com/space/notes/2026/10/03/1840) — 2026-10-03
+- [Notes for March 9–15](https://taoofmac.com/space/notes/2026/03/15/1900) — 2026-03-15
+- [Notes for February 8-15](https://taoofmac.com/space/notes/2026/02/15/1530) — 2026-02-15
+- [Notes for January 26 - February 1](https://taoofmac.com/space/notes/2026/02/01/2200) — 2026-02-01
+- [Thoughts on AI-Assisted Software Development in 2026](https://taoofmac.com/space/notes/2026/02/01/2130) — 2026-02-01
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 178">
   <style>

@@ -39,6 +39,10 @@ Covers Rex session management, tabs, tiled splits, input and output. Multi-user 
 ## Gallery
 - [Rexweb workspace](assets/screenshots/rexweb/screenshot.jpg) -- Browser sessions with tiled terminal panes
 
+## Posts
+- [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
+- [Notes for November 9–13](https://taoofmac.com/space/notes/2026/11/13/2034) — 2026-11-13
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
   <style>

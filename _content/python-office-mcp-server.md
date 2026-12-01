@@ -29,6 +29,11 @@ Create Word documents, Excel workbooks and slide decks from Markdown, passed inl
 ### 🖼 Images and tables
 Insert PNG, JPEG or GIF images into all three formats, and create or update tables in Word and PowerPoint.
 
+## Posts
+- [Notes For September 27-October 3](https://taoofmac.com/space/notes/2026/10/03/1840) — 2026-10-03
+- [Lessons on Building MCP Servers](https://taoofmac.com/space/blog/2026/04/29/2341) — 2026-04-29
+- [Notes for March 9–15](https://taoofmac.com/space/notes/2026/03/15/1900) — 2026-03-15
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290">
   <style>

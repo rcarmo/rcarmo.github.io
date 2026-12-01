@@ -28,6 +28,10 @@ A SwiftUI app in an always-on-top floating panel, for macOS 13 or later.
 ### 📦 No runtime dependencies
 The web version uses only Bun built-ins and can be compiled to a single binary with `bun build --compile`.
 
+## Posts
+- [App Notes: Web App Viewer](https://taoofmac.com/space/notes/2026/04/29/1730) — 2026-04-29
+- [Notes for February 2-7](https://taoofmac.com/space/notes/2026/02/07/2000) — 2026-02-07
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">
   <style>

@@ -34,6 +34,9 @@ GitHub Actions builds `Receiver-release.apk` on every push and attaches it to ta
 ### 🔒 GPLv3
 Licensed under GPLv3 because of the retained native Playfair component. Vendored code is listed in `docs/vendor-audit.md`.
 
+## Posts
+- [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 202">
   <style>

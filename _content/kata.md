@@ -35,6 +35,11 @@ Code, data, config, logs, runtime state and git repositories each have their own
 ### 🔐 Secrets and helpers
 Commands for Swarm secrets, Traefik inspection, mode switching, logs, running commands inside containers and self-updating `kata.py`.
 
+## Posts
+- [How I Manage My Personal Infrastructure in 2026](https://taoofmac.com/space/blog/2026/01/09/1900) — 2026-01-09
+- [Notes for December 25-31](https://taoofmac.com/space/notes/2025/12/31/1830) — 2025-12-31
+- [Notes for December 9-24](https://taoofmac.com/space/notes/2025/12/24/1400) — 2025-12-24
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290">
   <style>

@@ -30,6 +30,11 @@ Interpreter and JIT runs are compared on SCSI transactions, interrupt cadence an
 ### 🖥 Upstream NeXT hardware
 Previous emulates the original 68030 NeXT Computer, the NeXTcube and NeXTstation variants and the NeXTdimension board.
 
+## Posts
+- [Notes for May 17-24](https://taoofmac.com/space/notes/2026/05/24/1445) — 2026-05-24
+- [Notes for May 3-10](https://taoofmac.com/space/notes/2026/05/10/1433) — 2026-05-10
+- [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 114">
   <style>

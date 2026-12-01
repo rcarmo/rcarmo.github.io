@@ -46,6 +46,9 @@ Writes are limited to the working directory, Tau Prime's configuration and log d
 ### Repeatable packaging
 `make package` runs the test suite, builds the source distribution and smoke-tests it through an isolated `uvx` installation.
 
+## Posts
+- [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">
   <style>

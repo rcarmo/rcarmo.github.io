@@ -33,6 +33,10 @@ Pointer taps and drags and RDPEI touch contacts become Accessibility gestures. K
 ### 🧪 Desktop mock server
 A standalone Go mock server and a scriptable probe client test the RDP path without an Android device.
 
+## Posts
+- [Notes for May 3-10](https://taoofmac.com/space/notes/2026/05/10/1433) — 2026-05-10
+- [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202">
   <style>
