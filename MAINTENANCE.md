@@ -1,0 +1,231 @@
+# Maintaining the portfolio
+
+This is the handover runbook for `rcarmo.github.io`. Read it with `AGENTS.md`, which sets the path, profiling and publication rules. The skills under `.pi/skills/` cover site management, diagram design and diagram colours in more depth.
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `_content/<id>.md` | One project page: frontmatter, prose sections and an inline copy of its diagram. |
+| `_diagrams/<id>.json`, `<id>.svg` | Diagram source and rendered SVG. The SVG is also pasted into the page. |
+| `assets/logos-opt/<id>.*` | Project logos used by the build. `default.png` is the fallback. |
+| `assets/logos/` | 13 legacy originals from April 2026. The build does not read them; do not add new files here. |
+| `assets/screenshots/<id>/` | Gallery images and video. |
+| `build.ts` | Builds the site into the project temp tree (`make paths` shows where). |
+| `diagram-render.ts` | `renderDiagram(graph)` turns diagram JSON into the site's SVG style. |
+| `convert-diagrams.ts` | One-off converter from old hand-drawn SVG to JSON. Not used for new diagrams. |
+| `audit-*.ts`, `typography.ts` | Link, style and diagram audits. |
+| `project-paths.ts`, `scripts/` | Temp-path resolution, run cleanup and profiling helpers. |
+| `textile/`, `wisp/` | Legacy browser demos, published as they are. |
+| `AUDIT.md`, `POST-REFERENCE-REVIEW.md`, `REPOSITORY-REVIEW.md`, `CORRECTNESS-AUDIT.md` | Records of past reviews. Not published; update only when a new review supersedes them. |
+
+The default branch is `master`. Root Markdown files are not copied into the site.
+
+## Page format
+
+### Frontmatter
+
+| Field | Use |
+|---|---|
+| `id`, `repo` | Optional for `rcarmo/<id>` repositories. Newer pages set both. |
+| `section` | One of `agents`, `ai-ml`, `apple`, `cloud-infra`, `libraries`, `networking`, `remote-access`, `retro-embedded`. |
+| `status` | One of `active`, `stable`, `maintained`, `experimental`, `archived`. Only these have badge styles. |
+| `created` | `YYYY-MM-DD`; see below. Drives ordering. |
+| `logo` | A real project icon in `assets/logos-opt/`. Omit it to use the fallback. |
+| `tagline` | One sentence shown on cards and in the page header. |
+| `featured` | `true` pins the card near the top of the homepage. |
+| `related` | Comma-separated IDs, only when the same-section default is not enough. |
+| `hidden` | `true` leaves the page out of every generated file. Used for `rs-ai` and `swift-ai`. |
+
+`created` is normally the GitHub repository creation date. The exception is a fork that has been substantially rewritten: use the date of the first own commit, so the card sorts with current work. `go-textile` uses 2026-02-10 rather than its 2018 fork date.
+
+### Sections
+
+Pages use `## About`, optional `## Motivation`, `## How it works`, `## Features` (with `###` cards), optional `## Gallery` and `## Posts`, and `## Diagram` last. Inside one page, either every feature card has an emoji or none does.
+
+**Posts and Gallery are curated by Rui.** Do not edit their titles, captions, dates or order unless asked. Before committing, compare them with the last commit:
+
+```sh
+id=piclaw
+for s in Gallery Posts; do
+  diff <(git show HEAD:_content/$id.md | awk -v s="## $s" '$0==s{p=1;next} /^## /{p=0} p') \
+       <(awk -v s="## $s" '$0==s{p=1;next} /^## /{p=0} p' _content/$id.md) && echo "$s unchanged"
+done
+```
+
+## Writing
+
+- Check every claim against the project's current README and docs. If the repository does not support a claim, leave it out. For example, `go-textile`'s README claims parity with the Python Textile library but has no test for it, so the page does not repeat it.
+- Write in Rui's voice: British spelling, direct sentences, no hype. Use first person only for his own motivation, and reuse his phrasing from repository descriptions where it fits.
+- State each limitation once. Keep real security and compatibility limits; drop repeated "not guaranteed" caveats.
+- Avoid manufactured contrasts ("not X but Y"), filler and audit statistics in project prose.
+- Write a dash as `--` in source; it renders as an em dash. The style audit flags a literal `—`.
+- Diagram labels must match the prose and the code. Geometry checks do not catch wrong meaning.
+
+## Adding a project
+
+1. **Check it belongs.** Own repositories qualify. For a fork, compare it with its parent and include it only if most of the work is Rui's:
+
+   ```sh
+   export GH_TOKEN="$GITHUB_PICLAW_BOT"
+   gh api repos/rcarmo/<repo> --jq '{fork,parent:.parent.full_name,created_at,pushed_at}'
+   gh api "repos/<parent>/compare/<parent-branch>...rcarmo:<branch>" --jq '{ahead_by,behind_by,files:(.files|length)}'
+   ```
+
+2. **Read the sources.** Fetch the README, the documents it links and the file tree. Record dependencies, platforms and stated limits.
+3. **Write the page** in `_content/<id>.md` following the format above.
+4. **Add a logo** if the repository has an icon (often `docs/icon.png`). Store a 512×512 RGBA PNG:
+
+   ```sh
+   convert icon.png -resize 512x512 -strip PNG32:assets/logos-opt/<id>.png
+   ```
+
+   Without an icon, omit `logo:`; the style audit then reports a fallback-logo warning, which is expected.
+5. **Add a diagram** (next section).
+6. **Validate and publish** as described below.
+
+To hide a page, add `hidden: true` and make sure no other page links to it (`grep -rn '](<id>)' _content`).
+
+## Diagrams
+
+New diagrams start as JSON. Typical shape: four nodes in a line, accent edges at each end.
+
+```json
+{
+  "title": "One-line description shown under the diagram",
+  "nodes": [
+    { "id": "a", "label": "Input", "sub": "Short detail", "tag": "input" },
+    { "id": "b", "label": "Engine", "sub": "Short detail", "tag": "processing" }
+  ],
+  "edges": [{ "from": "a", "to": "b", "accent": true }]
+}
+```
+
+Node fields: `id`, `label`, `sub`, `tag` or `style`, optional `column`/`row`, and `children` for small inner boxes. Valid tags are `web`, `backend`, `state`, `artifacts`, `processing`, `scripting`, `infra`, `external`, `input`, `output` and `monitor`. An unknown tag silently falls back to a plain box. Edge fields: `from`, `to`, `label`, `color`, `accent`.
+
+Render the SVG and append it to the page under `## Diagram`:
+
+```sh
+bun -e 'import {renderDiagram} from "./diagram-render.ts";
+const g = await Bun.file("_diagrams/<id>.json").json();
+await Bun.write("_diagrams/<id>.svg", renderDiagram(g));'
+cat _diagrams/<id>.svg >> _content/<id>.md && printf '\n' >> _content/<id>.md
+```
+
+The JSON, the SVG file and the inline copy must stay in step. To change a label, edit all three; do not regenerate a hand-drawn legacy diagram just to change one word. Child boxes are 82 px wide, so keep their subtitles short; `make audit-browser` reports any text overflow.
+
+## Validation
+
+Run everything into one disposable run directory:
+
+```sh
+R=/workspace/tmp/rcarmo.github.io/runs/<purpose>/<YYYYMMDD>
+make PORTFOLIO_RUN_DIR=$R test build audit audit-browser
+```
+
+Pass criteria:
+
+- 43 tests pass.
+- `style.json` has 0 errors and 0 fixes. Its warnings are advisories (about 54: fallback logos and older punctuation); a new page should add at most a fallback-logo warning.
+- `diagrams.json` and `diagrams-browser.json` have 0 errors, warnings and review items.
+- The link audit reports all internal links OK.
+
+### Phone-width check
+
+Generated pages load `/assets/...` with absolute paths, so opening files with `file://` loads no CSS and gives meaningless results. Serve the staged site over HTTP:
+
+```ts
+// Save as $R/check.ts; pass the staged site directory as the only argument.
+import { chromium } from "playwright";
+const site = process.argv[2];
+const server = Bun.serve({ port: 0, hostname: "127.0.0.1", async fetch(req) {
+  let p = decodeURIComponent(new URL(req.url).pathname);
+  if (p.endsWith("/")) p += "index.html";
+  const f = Bun.file(site + p);
+  return (await f.exists()) ? new Response(f) : new Response("not found", { status: 404 });
+}});
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+for (const theme of ["light", "dark"] as const) {
+  await page.emulateMedia({ colorScheme: theme });
+  await page.goto(`http://127.0.0.1:${server.port}/projects/<id>/`);
+  console.log(theme, await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth));
+}
+await browser.close(); server.stop(true);
+```
+
+Run it after `make build`:
+
+```sh
+site=$(make -s paths | sed -n 's/^SITE_DIR=//p')
+PLAYWRIGHT_BROWSERS_PATH=/workspace/tmp/rcarmo.github.io/cache/playwright TMPDIR=$R bun $R/check.ts "$site"
+```
+
+Expect 0 overflow in both themes. On narrow screens:
+
+- Diagrams render at 960 px inside a horizontally scrollable `.diagram-wrap`.
+- The table of contents (`.toc-sidebar`) scrolls sideways by design.
+- Card logos use `loading="lazy"`; scroll to them before measuring.
+- Console 403 errors come from GitHub API rate limits on the repository widgets, not from the site.
+
+Locally `rsvg-convert` is missing, so PNG diagram and social-card generation is skipped with a warning. CI installs it.
+
+## Pre-release profiling
+
+Before each release run `make PORTFOLIO_RUN_DIR=$R test-profile` and read `$R/profile-conclusions.md`. Raw captures are deleted automatically after analysis. Reference figures from November 2026: about 250–310 ms of sampled CPU for the full site build; test CPU is dominated by `spawnSync` in `project-paths.test.ts`, which builds isolated fixtures. Look for new outliers; do not claim speed changes without an equivalent baseline.
+
+## Publishing
+
+Publish only when Rui asks. The `v*` tag triggers `.github/workflows/build.yml`, which builds, profiles and pushes the site to `gh-pages`; GitHub Pages then deploys it.
+
+```sh
+git config user.name "Rui Carmo"
+git config user.email "392683+rcarmo@users.noreply.github.com"
+GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!gh auth git-credential' fetch origin master
+git rev-list --left-right --count HEAD...origin/master   # merge (never rebase) if the right count is non-zero
+git add <reviewed source files> && git commit -m "<summary>"
+test -n "$GITHUB_PICLAW_BOT" && make -f /workspace/Makefile github-push REPO="$PWD" BRANCH=master
+git tag -a vYYYY.MM.DD.N -m "<summary>"                 # N starts at 1 and increments within a day
+make -f /workspace/Makefile github-push-tag REPO="$PWD" BRANCH=master TAG=vYYYY.MM.DD.N
+```
+
+Both push targets refuse a dirty working tree. Then confirm the deployment:
+
+```sh
+export GH_TOKEN="$GITHUB_PICLAW_BOT"
+gh run list -R rcarmo/rcarmo.github.io -L 5                  # tag build, then "pages build and deployment"
+gh run watch <id> -R rcarmo/rcarmo.github.io --exit-status
+curl -s -o /dev/null -w '%{http_code}\n' "https://rcarmo.github.io/projects/<id>/?nc=$(date +%s)"
+```
+
+## Cleanup
+
+After a task, remove its staged site and run data, then any disposable logs:
+
+```sh
+make PORTFOLIO_RUN_DIR=$R clean
+PORTFOLIO_RUN_DIR=$R bun scripts/clean-run.ts
+rm -rf "$R"
+```
+
+Leave other directories under `runs/` alone unless you know they belong to finished work.
+
+## Recent releases
+
+| Tag | Change |
+|---|---|
+| `v2026.11.17.1` | Six new projects; 14 descriptions revised against upstream; diagram corrections. |
+| `v2026.11.17.2` | Hid `rs-ai` and `swift-ai`. |
+| `v2026.11.17.3` | Added `swift-app-template`. |
+| `v2026.11.21.1` | Added `swift-mailmcp`. |
+| `v2026.11.26.1` | Added `go-textile`. |
+| `v2026.11.27.1` | MailMCP icon and desktop-app details. |
+
+## Known issues
+
+- **Pending deployment.** `sushy` had `status: maintenance`, which has no badge style; it was corrected to `maintained` on 1 December 2026 and goes live with the next `v*` tag.
+- **Unknown diagram tag.** Twelve diagrams use `"tag": "process"`, which the renderer does not know, so those boxes render plain instead of purple: `fedora-silverblue-macbook`, `go-system-one`, `go-textile`, `guerite`, `kintsugi`, `minicore`, `mushi`, `nixos-azure-arm64`, `rexweb`, `swift-app-template`, `swift-mailmcp`, `swift-smart-prompter`. Changing it to `processing` alters published colours, so get Rui's approval, then re-render each JSON and replace the inline copy.
+- **Commit identity.** The history uses Rui's personal addresses; no commit yet uses `392683+rcarmo@users.noreply.github.com`. That includes the seven commits from `dc1f7404` to `7ec81d1b` (17–27 November 2026), made after the workspace rule changed. Do not rewrite history; use the noreply identity for all new commits.
+- **Pages without a logo.** 27 visible pages use the fallback logo, including older infrastructure and library projects and several recent additions (`nixos-azure-arm64`, `rexweb`, `minicore`, `fedora-silverblue-macbook`, `swift-app-template`). `python-umcp-calibre` and `wrdp` point `logo:` explicitly at `default.png`.
+- **Candidates not added.** A November 2026 review of Swift and Mac repositories found two of Rui's own repositories without pages: `EditorBridge` (2 commits) and `wasi-sqlite` (2022). Neither was added. The other unlisted Swift and Mac repositories are forks with little or no Rui-authored work.

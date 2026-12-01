@@ -15,6 +15,8 @@ Rui's explicit rule: **profile and tune during pre-release tests; remove profili
 
 # Portfolio tooling
 
+Start with `MAINTENANCE.md`: it is the handover runbook for page format, adding or hiding projects, diagrams, validation (including phone-width checks), publishing and known issues.
+
 ## Source and output
 
 `_content/`, `_diagrams/` and curated assets are source. Never edit generated HTML or remove curated assets as cleanup. `build.ts` stages a complete publishable site outside the checkout; it does not update tracked `assets/og` snapshots.
@@ -48,4 +50,4 @@ Pre-release captures live under the current run's `profiles/`. `make test-profil
 
 ## Publication
 
-Use `make build` and publish only the staged site. Local pushes use `/workspace/Makefile` with `BRANCH=master` and command-scoped `$GITHUB_PICLAW_BOT` injection. Merge-only pulls; author commits as Rui Carmo <rui.carmo@gmail.com>. A `v*` tag triggers deployment. Do not publish without authorisation.
+Use `make build` and publish only the staged site. Local pushes use `/workspace/Makefile` with `BRANCH=master` and command-scoped `$GITHUB_PICLAW_BOT` injection. Merge-only pulls; author and commit as Rui Carmo <392683+rcarmo@users.noreply.github.com>, never his Gmail address, and do not rewrite existing commits to change identity. A `v*` tag triggers deployment. Do not publish without authorisation.

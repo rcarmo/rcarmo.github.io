@@ -8,6 +8,8 @@ distribution: project
 
 Manage the `projects/rcarmo.github.io` portfolio site thoroughly and safely.
 
+`MAINTENANCE.md` in the repository root is the handover runbook. It has the authoritative page format, add/hide procedures, JSON-first diagram workflow, validation gates, phone-width check, publish commands and known issues. Where this skill disagrees with it, follow `MAINTENANCE.md`.
+
 ## Current build and path policy (supersedes legacy commands below)
 
 Read `AGENTS.md` and use `make build`, `make test`, `make audit` and `make audit-browser`. `make paths` prints the staged site and isolated run paths. The repo-local resolver accepts absolute `PROJECT_TMP_BASE` and compatible `PROJECT_TMP_ROOT` (both must agree). CI uses runner/original-inherited-TMPDIR/system-temp precedence even with a workspace; local runs prefer writable workspace then system temp. It snapshots `TMPDIR`, appends `rcarmo.github.io` and exports the resolved root once. Caches and scratch never go directly in home or bare temporary roots. Pre-release verification uses `make test-profile`; analyse and immediately dispose CPU/heap captures. Ordinary development tests use `make test` without mandatory profiling.
@@ -77,7 +79,8 @@ Read these before making non-trivial changes:
 - Use fallback/default icons only when a real `logo:` is absent or missing.
 - If a user reports an icon exists, verify both:
   - `_content/<project>.md`
-  - corresponding assets under `assets/logos-opt/` and `assets/logos/`
+  - the asset under `assets/logos-opt/` (the only logo directory the build reads; `assets/logos/` holds legacy originals and gets no new files)
+- Store new logos as 512×512 RGBA PNG: `convert icon.png -resize 512x512 -strip PNG32:assets/logos-opt/<id>.png`. A repository's own icon (often `docs/icon.png`) is the preferred source.
 - Remove letter-generated/fake icons when the user wants placeholders/default behavior instead.
 
 ### Favicon
@@ -100,12 +103,13 @@ Read these before making non-trivial changes:
 Use frontmatter consistently:
 
 - `repo:` GitHub full name when not `rcarmo/<id>`
-- `section:` category key
-- `status:` stable/active/etc.
+- `section:` one of `agents`, `ai-ml`, `apple`, `cloud-infra`, `libraries`, `networking`, `remote-access`, `retro-embedded`
+- `status:` one of `active`, `stable`, `maintained`, `experimental`, `archived` (only these have badge styles)
 - `created:` `YYYY-MM-DD` when known
 - `logo:` only for real curated/project-specific icons
 - `featured:` for homepage featured projects
 - `related:` only if explicitly needed beyond same-section logic
+- `hidden: true` to leave a page out of every generated file (check nothing else links to it)
 
 ### Creation dates
 
@@ -114,6 +118,7 @@ When assigning age-based fallback icons or maintaining historical metadata:
 1. Query GitHub for repository creation date.
 2. Store it as `created: YYYY-MM-DD` in frontmatter.
 3. Prefer maintainable metadata over one-off logic.
+4. Exception: for a fork that Rui has substantially rewritten, use the date of his first commit (for example `go-textile`, 2026-02-10, not its 2018 fork date).
 
 ## Diagram policy
 
@@ -176,13 +181,15 @@ When the user explicitly asks to publish/rebuild/tag/push:
 4. Push `master`.
 5. Create and push a new `v*` tag.
 
-Example pattern:
+Example pattern (full commands, identity and deployment checks are in `MAINTENANCE.md`):
 
 ```bash
 make build audit
-# Commit reviewed source only, then use the shared authenticated helper.
+# Commit reviewed source only as Rui Carmo <392683+rcarmo@users.noreply.github.com>.
 test -n "$GITHUB_PICLAW_BOT" && make -f /workspace/Makefile github-push REPO="$PWD" BRANCH=master
-# Create an annotated release tag, then publish it with github-push-tag.
+git tag -a vYYYY.MM.DD.N -m "<summary>"
+make -f /workspace/Makefile github-push-tag REPO="$PWD" BRANCH=master TAG=vYYYY.MM.DD.N
+# Watch the tag build and "pages build and deployment" runs, then check the live page.
 ```
 
 ## Common tasks
@@ -190,7 +197,7 @@ test -n "$GITHUB_PICLAW_BOT" && make -f /workspace/Makefile github-push REPO="$P
 ### Add or fix a project icon
 
 1. Check `_content/<project>.md` for `logo:`.
-2. Check `assets/logos-opt/<project>.*` and `assets/logos/<project>.*`.
+2. Check `assets/logos-opt/<project>.*`.
 3. If a real icon exists, point `logo:` at it.
 4. If no real icon exists, remove fake/generated icon assets and let fallback logic handle it.
 5. Rebuild only if requested or needed for verification.
@@ -199,9 +206,10 @@ test -n "$GITHUB_PICLAW_BOT" && make -f /workspace/Makefile github-push REPO="$P
 
 1. Read the project content file.
 2. Read the upstream docs/README if the project architecture matters.
-3. Replace only the `## Diagram` section.
-4. Keep the SVG theme-aware.
-5. Rebuild and verify rendering.
+3. For new diagrams, write `_diagrams/<id>.json` and render it with `renderDiagram` from `diagram-render.ts` (see `MAINTENANCE.md`); use only the renderer's tag names (`processing`, not `process`).
+4. Keep `_diagrams/<id>.json`, `_diagrams/<id>.svg` and the inline copy under `## Diagram` identical.
+5. Keep the SVG theme-aware.
+6. Rebuild and verify with `make audit audit-browser`.
 
 ### Fix sorting/hero behavior
 
@@ -222,6 +230,8 @@ test -n "$GITHUB_PICLAW_BOT" && make -f /workspace/Makefile github-push REPO="$P
 - Do not reintroduce base64-embedded icons.
 - Do not mass-replace real icons with defaults.
 - Do not add decorative icon frames the user removed.
+- Do not edit Posts or Gallery titles, captions, dates or order; Rui curates them.
+- Do not judge layout from `file://` pages; absolute `/assets` paths need an HTTP server.
 - Do not assume cache issues are fixed without cache-busting if JS changed.
 - Do not rebuild unless the task needs it or the user asked.
 

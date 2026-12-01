@@ -14,6 +14,16 @@ This captures the diagram conventions established during the April 2026 portfoli
 
 Read `AGENTS.md`. Use `make build` and inspect HTML under the staged site printed by `make paths`, not source-tree `projects/`. `make test` runs development checks; pre-release `make test-profile` captures CPU/heap data for immediate analysis and disposal; `make audit` and `make audit-browser` write reports under the resolved project run. CI publishes only the staged site. Do not commit generated HTML or reset curated OG source assets after a build.
 
+## Diagram sources (supersedes hand-drawing for new diagrams)
+
+Every diagram has three copies that must match: `_diagrams/<id>.json` (source graph), `_diagrams/<id>.svg` (rendered) and the inline SVG under `## Diagram` in `_content/<id>.md`. `audit-diagrams.ts` maps JSON nodes and edges onto the SVG, so a mismatch fails the audit.
+
+- **New diagrams:** write the JSON, render it with `renderDiagram` from `diagram-render.ts` and paste the result inline. `MAINTENANCE.md` has the exact commands and field list.
+- **Tags:** use only `web`, `backend`, `state`, `artifacts`, `processing`, `scripting`, `infra`, `external`, `input`, `output`, `monitor`. Unknown tags (such as `process`) silently render as a plain box.
+- **Legacy hand-drawn diagrams:** preserve their geometry. For a wrong label or edge, edit the JSON and make the matching targeted change in both SVG copies rather than regenerating the drawing.
+- **Fit:** child boxes are 82 px wide. `make audit-browser` measures real text and reports overflow in light and dark themes.
+- **Meaning:** the audits check geometry, not truth. Confirm every node and edge against the project's README or code; earlier audits found invented sandboxes, missing components and flows through the wrong component that all passed geometry checks.
+
 ## Scope
 
 Applies to:
