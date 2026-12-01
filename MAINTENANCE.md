@@ -142,7 +142,7 @@ make PORTFOLIO_RUN_DIR=$R test build audit audit-browser
 
 Pass criteria:
 
-- 103 tests pass.
+- 105 tests pass.
 - `style.json` has 0 errors and 0 fixes (`fix` findings are confident slop from `prose-rules.ts`). Its warnings are advisories; after the December 2026 copy review the only ones left are fallback logos (29). A new page should add at most a fallback-logo warning; review any other warning with the `copy-review` skill.
 - `diagrams.json` and `diagrams-browser.json` have 0 errors, warnings and review items.
 - The link audit reports all internal links OK.
@@ -240,10 +240,11 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.11.27.1` | MailMCP icon and desktop-app details. |
 | `v2026.12.01.1` | Maintenance runbook; `processing` tag fixed in 12 diagrams (they had used the unknown `process` tag and rendered plain); `sushy` status badge fixed. |
 | `v2026.12.01.2` | Copy review of every page against upstream sources; about 35 diagrams corrected; renderer routes around boxes and backward edges; post listings updated; `make setup`/`make serve`; Kintsugi setup; skills in `.pi/skills`. |
+| `v2026.12.01.3` | December 2026 code-audit fixes (`mdToHtml` inline-code escaping, confined paths/logos, GitHub rate-limit handling, accessibility and contrast); converging shared-trunk and minimal-bend diagram routing across all 92 diagrams; refreshed `Posts` from Tao of Mac (`atom.xml` and `sitemap.xml`) while preserving project origins; removed 80 stale `assets/og` snapshots. |
 
 ## Known issues
 
-- **Commit identity.** The history uses Rui's personal addresses; no commit yet uses `392683+rcarmo@users.noreply.github.com`. That includes the seven commits from `dc1f7404` to `7ec81d1b` (17–27 November 2026), made after the workspace rule changed. Do not rewrite history; use the noreply identity for all new commits.
+- **Commit identity.** Earlier history uses Rui's personal addresses, including the seven commits from `dc1f7404` to `7ec81d1b` (17–27 November 2026). Do not rewrite history; use `392683+rcarmo@users.noreply.github.com` for all new commits.
 - **Pages without a logo.** 27 visible pages use the fallback logo, including older infrastructure and library projects and several recent additions (`nixos-azure-arm64`, `rexweb`, `minicore`, `fedora-silverblue-macbook`, `swift-app-template`). `python-umcp-calibre` and `wrdp` point `logo:` explicitly at `default.png`.
 - **Candidates not added.** A November 2026 review of Swift and Mac repositories found two of Rui's own repositories without pages: `EditorBridge` (2 commits) and `wasi-sqlite` (2022). Neither was added. The other unlisted Swift and Mac repositories are forks with little or no Rui-authored work.
 - **Copy review, December 2026.** Every visible page was checked against its upstream README and source with the `copy-review` skill. Several pages described features that did not exist (for example `daisy`, `mdnsbridge`, `codebits-tv`, `proxmox-zpool-monitoring`, `gnome-thumbnailers`, `pngcanvas`, `ground-init`, `onepage-by-spec`) and were rewritten, along with about 35 diagrams. `proxmox-zpool-monitoring` moved from `networking` to `cloud-infra`. The `soup-strainer` bug found in passing (`remove_breaks` discarded its result) was fixed in that project's Python 3 port.
