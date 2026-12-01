@@ -61,6 +61,7 @@ The repository also keeps an older read-only stdio/HTTP server, which the suppli
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -88,35 +89,35 @@ The repository also keeps an older read-only stdio/HTTP server, which the suppli
   </defs>
   <rect width="960" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">MCP client</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Streamable HTTP</text>
+  <rect data-id="client" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="client" x="120" y="56" text-anchor="middle" class="label">MCP client</text>
+  <text data-id="client" x="120" y="74" text-anchor="middle" class="sub">Streamable HTTP</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Calibre µMCP plugin</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">auth · policy · dispatch</text>
+  <rect data-id="plugin" x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="plugin" x="360" y="56" text-anchor="middle" class="label">Calibre µMCP plugin</text>
+  <text data-id="plugin" x="360" y="74" text-anchor="middle" class="sub">auth · policy · dispatch</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Read tools</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">search · inspect · compare</text>
+  <rect data-id="reads" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="reads" x="600" y="56" text-anchor="middle" class="label">Read tools</text>
+  <text data-id="reads" x="600" y="74" text-anchor="middle" class="sub">search · inspect · compare</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Mutation gate</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">version · token · UI opt-in</text>
+  <rect data-id="mutations" x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="mutations" x="600" y="144" text-anchor="middle" class="label">Mutation gate</text>
+  <text data-id="mutations" x="600" y="162" text-anchor="middle" class="sub">version · token · UI opt-in</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Calibre read APIs</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">active · secondary handles</text>
+  <rect data-id="libraries" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="libraries" x="840" y="56" text-anchor="middle" class="label">Calibre read APIs</text>
+  <text data-id="libraries" x="840" y="74" text-anchor="middle" class="sub">active · secondary handles</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="840" y="144" text-anchor="middle" class="label">Calibre write APIs</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">GUI thread · native jobs</text>
+  <rect data-id="jobs" x="750" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="jobs" x="840" y="144" text-anchor="middle" class="label">Calibre write APIs</text>
+  <text data-id="jobs" x="840" y="162" text-anchor="middle" class="sub">GUI thread · native jobs</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M690,148 L750,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="client" data-to="plugin" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="plugin" data-to="reads" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="plugin" data-to="mutations" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="reads" data-to="libraries" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="mutations" data-to="jobs" d="M690,148 L750,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="198" text-anchor="middle" class="sub">MCP access inside the Calibre GUI process</text>
 </svg>

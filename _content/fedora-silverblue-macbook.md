@@ -57,6 +57,7 @@ Touch ID is unsupported. Some USB-C functions are only partly tested, and interm
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -84,27 +85,25 @@ Touch ID is unsupported. Some USB-C functions are only partly tested, and interm
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Rebuild kit</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Drivers + configuration</text>
+  <rect data-id="kit" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="kit" x="120" y="56" text-anchor="middle" class="label">Rebuild kit</text>
+  <text data-id="kit" x="120" y="74" text-anchor="middle" class="sub">Drivers + configuration</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Install checks</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Kernel + recovery</text>
+  <rect data-id="checks" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="checks" x="360" y="56" text-anchor="middle" class="label">Install checks</text>
+  <text data-id="checks" x="360" y="74" text-anchor="middle" class="sub">Kernel + recovery</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Silverblue host</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">MacBookPro13,2 / T1</text>
+  <rect data-id="host" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="host" x="600" y="56" text-anchor="middle" class="label">Silverblue host</text>
+  <text data-id="host" x="600" y="74" text-anchor="middle" class="sub">MacBookPro13,2 / T1</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Device setup</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Touch Bar, audio, S3</text>
+  <rect data-id="devices" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="devices" x="840" y="56" text-anchor="middle" class="label">Device setup</text>
+  <text data-id="devices" x="840" y="74" text-anchor="middle" class="sub">Touch Bar, audio, S3</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="kit" data-to="checks" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="checks" data-to="host" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="host" data-to="devices" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">Hardware enablement for MacBookPro13,2 on Silverblue</text>
 </svg>
-## Posts
-- [Reviving a Touch Bar MacBook with Fedora Silverblue](https://taoofmac.com/space/blog/2026/11/03/2037) — 2026-11-03

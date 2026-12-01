@@ -55,6 +55,7 @@ Settings come from environment variables; changes made through `/settings` are p
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -82,35 +83,35 @@ Settings come from environment variables; changes made through `/settings` are p
   </defs>
   <rect width="1200" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Plugins</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">weather · charts · xkcd</text>
+  <rect data-id="plugins" x="30" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="plugins" x="120" y="56" text-anchor="middle" class="label">Plugins</text>
+  <text data-id="plugins" x="120" y="74" text-anchor="middle" class="sub">weather · charts · xkcd</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Dither + grade</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">greyscale or 1-bit</text>
+  <rect data-id="dither" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="dither" x="360" y="56" text-anchor="middle" class="label">Dither + grade</text>
+  <text data-id="dither" x="360" y="74" text-anchor="middle" class="sub">greyscale or 1-bit</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Generated images</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">PNG · BMP</text>
+  <rect data-id="generated" x="510" y="30" width="180" height="60" rx="8" class="box-warm"/>
+  <text data-id="generated" x="600" y="56" text-anchor="middle" class="label">Generated images</text>
+  <text data-id="generated" x="600" y="74" text-anchor="middle" class="sub">PNG · BMP</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="56" text-anchor="middle" class="label">FastAPI server</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">/api/display · logs</text>
+  <rect data-id="fastapi-backend" x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="fastapi-backend" x="840" y="56" text-anchor="middle" class="label">FastAPI server</text>
+  <text data-id="fastapi-backend" x="840" y="74" text-anchor="middle" class="sub">/api/display · logs</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="840" y="144" text-anchor="middle" class="label">SQLite</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">devices · playlists</text>
+  <rect data-id="sqlite" x="750" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="sqlite" x="840" y="144" text-anchor="middle" class="label">SQLite</text>
+  <text data-id="sqlite" x="840" y="162" text-anchor="middle" class="sub">devices · playlists</text>
 
-  <rect x="990" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="1080" y="56" text-anchor="middle" class="label">TRMNL device</text>
-  <text x="1080" y="74" text-anchor="middle" class="sub">polls for image_url</text>
+  <rect data-id="trmnl-device" x="990" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="trmnl-device" x="1080" y="56" text-anchor="middle" class="label">TRMNL device</text>
+  <text data-id="trmnl-device" x="1080" y="74" text-anchor="middle" class="sub">polls for image_url</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="plugins" data-to="dither" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="dither" data-to="generated" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="generated" data-to="fastapi-backend" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="fastapi-backend" data-to="sqlite" d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="fastapi-backend" data-to="trmnl-device" d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="600" y="198" text-anchor="middle" class="sub">Self-hosted TRMNL server: plugins render images that devices fetch through /api/display</text>
 </svg>

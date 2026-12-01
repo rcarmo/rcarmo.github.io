@@ -63,6 +63,7 @@ Messages, context, tools and usage serialise in the same shape as upstream, so l
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -90,46 +91,46 @@ Messages, context, tools and usage serialise in the same shape as upstream, so l
   </defs>
   <rect width="1066" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Your Go app</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Stream() / Complete()</text>
+  <rect data-id="app" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="app" x="120" y="56" text-anchor="middle" class="label">Your Go app</text>
+  <text data-id="app" x="120" y="74" text-anchor="middle" class="sub">Stream() / Complete()</text>
 
-  <rect x="30" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="144" text-anchor="middle" class="label">Config</text>
-  <text x="120" y="162" text-anchor="middle" class="sub">API keys · OAuth · env</text>
+  <rect data-id="config" x="30" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="config" x="120" y="144" text-anchor="middle" class="label">Config</text>
+  <text data-id="config" x="120" y="162" text-anchor="middle" class="sub">API keys · OAuth · env</text>
 
   <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="364" y="56" text-anchor="middle" class="label">Registry</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">provider + model discovery</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-teal"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Tool calling</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">JSON Schema</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Context mgmt</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">cache / limits</text>
+  <rect data-id="registry" x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="registry" x="364" y="56" text-anchor="middle" class="label">Registry</text>
+  <text data-id="registry" x="364" y="74" text-anchor="middle" class="sub">provider + model discovery</text>
+  <rect data-id="tools" x="278" y="98" width="82" height="48" rx="6" class="box-teal"/>
+  <text data-id="tools" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Tool calling</text>
+  <text data-id="tools" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">JSON Schema</text>
+  <rect data-id="ctx" x="368" y="98" width="82" height="48" rx="6" class="box"/>
+  <text data-id="ctx" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Context mgmt</text>
+  <text data-id="ctx" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">cache / limits</text>
 
   <rect x="510" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="567" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="657" y="64" text-anchor="middle" class="label">Providers</text>
-  <rect x="526" y="98" width="82" height="48" rx="6" class="box-indigo"/>
-  <text x="567" y="119" text-anchor="middle" class="label" style="font-size:11px">OpenAI</text>
-  <text x="567" y="133" text-anchor="middle" class="sub" style="font-size:9px">Chat + Responses</text>
-  <rect x="616" y="98" width="82" height="48" rx="6" class="box-indigo"/>
-  <text x="657" y="119" text-anchor="middle" class="label" style="font-size:11px">Anthropic</text>
-  <text x="657" y="133" text-anchor="middle" class="sub" style="font-size:9px">Messages API</text>
-  <rect x="706" y="98" width="82" height="48" rx="6" class="box-indigo"/>
-  <text x="747" y="119" text-anchor="middle" class="label" style="font-size:11px">Copilot</text>
-  <text x="747" y="133" text-anchor="middle" class="sub" style="font-size:9px">OAuth + token</text>
+  <rect data-id="providers" x="567" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="providers" x="657" y="64" text-anchor="middle" class="label">Providers</text>
+  <rect data-id="openai" x="526" y="98" width="82" height="48" rx="6" class="box-indigo"/>
+  <text data-id="openai" x="567" y="119" text-anchor="middle" class="label" style="font-size:11px">OpenAI</text>
+  <text data-id="openai" x="567" y="133" text-anchor="middle" class="sub" style="font-size:9px">Chat + Responses</text>
+  <rect data-id="anthropic" x="616" y="98" width="82" height="48" rx="6" class="box-indigo"/>
+  <text data-id="anthropic" x="657" y="119" text-anchor="middle" class="label" style="font-size:11px">Anthropic</text>
+  <text data-id="anthropic" x="657" y="133" text-anchor="middle" class="sub" style="font-size:9px">Messages API</text>
+  <rect data-id="copilot" x="706" y="98" width="82" height="48" rx="6" class="box-indigo"/>
+  <text data-id="copilot" x="747" y="119" text-anchor="middle" class="label" style="font-size:11px">Copilot</text>
+  <text data-id="copilot" x="747" y="133" text-anchor="middle" class="sub" style="font-size:9px">OAuth + token</text>
 
-  <rect x="856" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="946" y="56" text-anchor="middle" class="label">Event stream</text>
-  <text x="946" y="74" text-anchor="middle" class="sub">text · tools · usage</text>
+  <rect data-id="events" x="856" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="events" x="946" y="56" text-anchor="middle" class="label">Event stream</text>
+  <text data-id="events" x="946" y="74" text-anchor="middle" class="sub">text · tools · usage</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M210,148 L228,148 Q242,148 242,134 L242,74 Q242,60 256,60 L274,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M454,60 L567,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M747,60 L856,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="app" data-to="registry" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="config" data-to="registry" d="M210,148 L228,148 Q242,148 242,134 L242,66 Q242,52 256,52 L274,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="registry" data-to="providers" d="M454,60 L567,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="providers" data-to="events" d="M747,60 L856,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="533" y="198" text-anchor="middle" class="sub">Unified Go inference library — multi-provider streaming with tool calling</text>
 </svg>

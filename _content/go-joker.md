@@ -71,6 +71,7 @@ EDN notebooks combine executable cells with charts, diagrams and images. The loc
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -98,55 +99,55 @@ EDN notebooks combine executable cells with charts, diagrams and images. The loc
   </defs>
   <rect width="1200" height="466" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Clojure Source</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">.joke scripts</text>
+  <rect data-id="source" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="source" x="120" y="56" text-anchor="middle" class="label">Clojure Source</text>
+  <text data-id="source" x="120" y="74" text-anchor="middle" class="sub">.joke scripts</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Reader + Parser</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">AST · TCO rewrite</text>
+  <rect data-id="parser" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="parser" x="360" y="56" text-anchor="middle" class="label">Reader + Parser</text>
+  <text data-id="parser" x="360" y="74" text-anchor="middle" class="sub">AST · TCO rewrite</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">IR Compiler</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">45+ opcodes</text>
+  <rect data-id="compiler" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="compiler" x="600" y="56" text-anchor="middle" class="label">IR Compiler</text>
+  <text data-id="compiler" x="600" y="74" text-anchor="middle" class="sub">45+ opcodes</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Native integer</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">fib(35) · 0.5s</text>
+  <rect data-id="native" x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="native" x="840" y="56" text-anchor="middle" class="label">Native integer</text>
+  <text data-id="native" x="840" y="74" text-anchor="middle" class="sub">fib(35) · 0.5s</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="144" text-anchor="middle" class="label">WASM / wazero</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">numeric loop JIT</text>
+  <rect data-id="wasm" x="750" y="118" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="wasm" x="840" y="144" text-anchor="middle" class="label">WASM / wazero</text>
+  <text data-id="wasm" x="840" y="162" text-anchor="middle" class="sub">numeric loop JIT</text>
 
-  <rect x="750" y="206" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="232" text-anchor="middle" class="label">Typed IR</text>
-  <text x="840" y="250" text-anchor="middle" class="sub">primitive loops</text>
+  <rect data-id="typed" x="750" y="206" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="typed" x="840" y="232" text-anchor="middle" class="label">Typed IR</text>
+  <text data-id="typed" x="840" y="250" text-anchor="middle" class="sub">primitive loops</text>
 
-  <rect x="750" y="294" width="180" height="60" rx="8" class="box"/>
-  <text x="840" y="320" text-anchor="middle" class="label">Boxed IR</text>
-  <text x="840" y="338" text-anchor="middle" class="sub">collections · transients</text>
+  <rect data-id="boxed" x="750" y="294" width="180" height="60" rx="8" class="box"/>
+  <text data-id="boxed" x="840" y="320" text-anchor="middle" class="label">Boxed IR</text>
+  <text data-id="boxed" x="840" y="338" text-anchor="middle" class="sub">collections · transients</text>
 
-  <rect x="750" y="382" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="840" y="408" text-anchor="middle" class="label">Tree-walker</text>
-  <text x="840" y="426" text-anchor="middle" class="sub">full semantics</text>
+  <rect data-id="tree" x="750" y="382" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="tree" x="840" y="408" text-anchor="middle" class="label">Tree-walker</text>
+  <text data-id="tree" x="840" y="426" text-anchor="middle" class="sub">full semantics</text>
 
-  <rect x="990" y="206" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="1080" y="232" text-anchor="middle" class="label">Result</text>
-  <text x="1080" y="250" text-anchor="middle" class="sub">Object value</text>
+  <rect data-id="output" x="990" y="206" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="output" x="1080" y="232" text-anchor="middle" class="label">Result</text>
+  <text data-id="output" x="1080" y="250" text-anchor="middle" class="sub">Object value</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L706,60 Q720,60 720,74 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L706,60 Q720,60 720,74 L720,222 Q720,236 734,236 L750,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L706,60 Q720,60 720,74 L720,310 Q720,324 734,324 L750,324" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L706,60 Q720,60 720,74 L720,398 Q720,412 734,412 L750,412" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <text x="720" y="54" text-anchor="middle" class="sub">fallback</text>
-  <path d="M930,60 L946,60 Q960,60 960,74 L960,222 Q960,236 974,236 L990,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,148 L946,148 Q960,148 960,162 L960,222 Q960,236 974,236 L990,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,236 L990,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,324 L946,324 Q960,324 960,310 L960,250 Q960,236 974,236 L990,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,412 L946,412 Q960,412 960,398 L960,250 Q960,236 974,236 L990,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="source" data-to="parser" d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="parser" data-to="compiler" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="compiler" data-to="native" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="compiler" data-to="wasm" d="M690,52 L706,52 Q720,52 720,66 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="compiler" data-to="typed" d="M690,68 L699,68 Q708,68 708,77 L708,222 Q708,236 722,236 L750,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="compiler" data-to="boxed" d="M690,44 L718,44 Q732,44 732,58 L732,315 Q732,324 741,324 L750,324" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="compiler" data-to="tree" d="M690,76 L693,76 Q696,76 696,79 L696,398 Q696,412 710,412 L750,412" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="compiler" data-to="tree" x="688" y="244" text-anchor="end" class="sub edge-label">fallback</text>
+  <path data-from="native" data-to="output" d="M930,60 L946,60 Q960,60 960,74 L960,222 Q960,236 974,236 L990,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="wasm" data-to="output" d="M930,148 L939,148 Q948,148 948,157 L948,214 Q948,228 962,228 L990,228" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="typed" data-to="output" d="M930,236 L956,236 Q960,236 960,240 L960,240 Q960,244 964,244 L990,244" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="boxed" data-to="output" d="M930,324 L946,324 Q960,324 960,310 L960,266 Q960,252 974,252 L990,252" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="tree" data-to="output" d="M930,412 L958,412 Q972,412 972,398 L972,229 Q972,220 981,220 L990,220" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="600" y="462" text-anchor="middle" class="sub">go-joker — five execution tiers selected per expression</text>
 </svg>

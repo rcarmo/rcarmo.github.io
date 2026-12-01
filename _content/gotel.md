@@ -52,6 +52,7 @@ Receives traces on the usual ports: gRPC on 4317 and HTTP on 4318.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -79,31 +80,31 @@ Receives traces on the usual ports: gRPC on 4317 and HTTP on 4318.
   </defs>
   <rect width="1200" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">OTLP sources</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">traces</text>
+  <rect data-id="sources" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="sources" x="120" y="56" text-anchor="middle" class="label">OTLP sources</text>
+  <text data-id="sources" x="120" y="74" text-anchor="middle" class="sub">traces</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Collector</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">gRPC + HTTP · batch</text>
+  <rect data-id="collector" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="collector" x="360" y="56" text-anchor="middle" class="label">Collector</text>
+  <text data-id="collector" x="360" y="74" text-anchor="middle" class="sub">gRPC + HTTP · batch</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="56" text-anchor="middle" class="label">SQLite</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">traces · metrics</text>
+  <rect data-id="sqlite" x="510" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="sqlite" x="600" y="56" text-anchor="middle" class="label">SQLite</text>
+  <text data-id="sqlite" x="600" y="74" text-anchor="middle" class="sub">traces · metrics</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Query API</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">port 3200</text>
+  <rect data-id="api" x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="api" x="840" y="56" text-anchor="middle" class="label">Query API</text>
+  <text data-id="api" x="840" y="74" text-anchor="middle" class="sub">port 3200</text>
 
-  <rect x="990" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="1080" y="56" text-anchor="middle" class="label">Web UI</text>
-  <text x="1080" y="74" text-anchor="middle" class="sub">Bun · port 3000</text>
+  <rect data-id="web" x="990" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="web" x="1080" y="56" text-anchor="middle" class="label">Web UI</text>
+  <text data-id="web" x="1080" y="74" text-anchor="middle" class="sub">Bun · port 3000</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="240" y="54" text-anchor="middle" class="sub">OTLP</text>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="sources" data-to="collector" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="sources" data-to="collector" x="240" y="52" text-anchor="middle" class="sub edge-label">OTLP</text>
+  <path data-from="collector" data-to="sqlite" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="sqlite" data-to="api" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="api" data-to="web" d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="600" y="110" text-anchor="middle" class="sub">Small OpenTelemetry collector with SQLite storage and a separate web UI</text>
 </svg>

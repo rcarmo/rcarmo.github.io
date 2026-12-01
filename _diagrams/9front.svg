@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,27 +46,27 @@
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Host</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">make sdcard</text>
+  <rect data-id="host" x="30" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="host" x="120" y="56" text-anchor="middle" class="label">Host</text>
+  <text data-id="host" x="120" y="74" text-anchor="middle" class="sub">make sdcard</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="56" text-anchor="middle" class="label">QEMU 9front</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">→ 9a733.u</text>
+  <rect data-id="qemu-9front" x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="qemu-9front" x="360" y="56" text-anchor="middle" class="label">QEMU 9front</text>
+  <text data-id="qemu-9front" x="360" y="74" text-anchor="middle" class="sub">→ 9a733.u</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="600" y="56" text-anchor="middle" class="label">SD Card Image</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">+ boot.scr</text>
+  <rect data-id="sd-card-image" x="510" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="sd-card-image" x="600" y="56" text-anchor="middle" class="label">SD Card Image</text>
+  <text data-id="sd-card-image" x="600" y="74" text-anchor="middle" class="sub">+ boot.scr</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="56" text-anchor="middle" class="label">4 Pro</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">9front kernel</text>
+  <rect data-id="4-pro" x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="4-pro" x="840" y="56" text-anchor="middle" class="label">4 Pro</text>
+  <text data-id="4-pro" x="840" y="74" text-anchor="middle" class="sub">9front kernel</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <text x="240" y="54" text-anchor="middle" class="sub">QEMU</text>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <text x="720" y="54" text-anchor="middle" class="sub">flash</text>
+  <path data-from="host" data-to="qemu-9front" d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="host" data-to="qemu-9front" x="240" y="52" text-anchor="middle" class="sub edge-label">QEMU</text>
+  <path data-from="qemu-9front" data-to="sd-card-image" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="sd-card-image" data-to="4-pro" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="sd-card-image" data-to="4-pro" x="720" y="52" text-anchor="middle" class="sub edge-label">flash</text>
 
   <text x="480" y="110" text-anchor="middle" class="sub">dd →</text>
 </svg>

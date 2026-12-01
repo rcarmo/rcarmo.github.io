@@ -56,6 +56,7 @@ Targets Jellyfin 10.11.x on .NET 9. Proxy tokens are held in memory and change w
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -83,36 +84,36 @@ Targets Jellyfin 10.11.x on .NET 9. Proxy tokens are held in memory and change w
   </defs>
   <rect width="960" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Jellyfin library</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">media · metadata · filters</text>
+  <rect data-id="library" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="library" x="120" y="56" text-anchor="middle" class="label">Jellyfin library</text>
+  <text data-id="library" x="120" y="74" text-anchor="middle" class="sub">media · metadata · filters</text>
 
-  <rect x="30" y="118" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="120" y="144" text-anchor="middle" class="label">Invidious feed</text>
-  <text x="120" y="162" text-anchor="middle" class="sub">authenticated subscriptions</text>
+  <rect data-id="invidious" x="30" y="118" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="invidious" x="120" y="144" text-anchor="middle" class="label">Invidious feed</text>
+  <text data-id="invidious" x="120" y="162" text-anchor="middle" class="sub">authenticated subscriptions</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">LiveTube schedule</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">channels · guide · artwork</text>
+  <rect data-id="schedule" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="schedule" x="360" y="56" text-anchor="middle" class="label">LiveTube schedule</text>
+  <text data-id="schedule" x="360" y="74" text-anchor="middle" class="sub">channels · guide · artwork</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Live TV</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">rolling MPEG-TS window</text>
+  <rect data-id="live" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="live" x="600" y="56" text-anchor="middle" class="label">Live TV</text>
+  <text data-id="live" x="600" y="74" text-anchor="middle" class="sub">rolling MPEG-TS window</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Catch-up catalogue</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">local files · rewritten MPD</text>
+  <rect data-id="catchup" x="510" y="118" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="catchup" x="600" y="144" text-anchor="middle" class="label">Catch-up catalogue</text>
+  <text data-id="catchup" x="600" y="162" text-anchor="middle" class="sub">local files · rewritten MPD</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Jellyfin client</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Android TV · browser</text>
+  <rect data-id="client" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="client" x="840" y="56" text-anchor="middle" class="label">Jellyfin client</text>
+  <text data-id="client" x="840" y="74" text-anchor="middle" class="sub">Android TV · browser</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M210,148 L226,148 Q240,148 240,134 L240,74 Q240,60 254,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="library" data-to="schedule" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="invidious" data-to="schedule" d="M210,148 L226,148 Q240,148 240,134 L240,66 Q240,52 254,52 L270,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="schedule" data-to="live" d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="schedule" data-to="catchup" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="live" data-to="client" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="catchup" data-to="client" d="M690,148 L706,148 Q720,148 720,134 L720,66 Q720,52 734,52 L750,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="198" text-anchor="middle" class="sub">Library and Invidious sources to live and catch-up playback</text>
 </svg>

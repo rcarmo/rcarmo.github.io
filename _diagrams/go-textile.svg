@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,25 +46,25 @@
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Textile markup</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Options · defaults</text>
+  <rect data-id="input" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="input" x="120" y="56" text-anchor="middle" class="label">Textile markup</text>
+  <text data-id="input" x="120" y="74" text-anchor="middle" class="sub">Options · defaults</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Block parser</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Lists · tables · code</text>
+  <rect data-id="blocks" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="blocks" x="360" y="56" text-anchor="middle" class="label">Block parser</text>
+  <text data-id="blocks" x="360" y="74" text-anchor="middle" class="sub">Lists · tables · code</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Inline parser</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">Links · glyphs · notes</text>
+  <rect data-id="inline" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="inline" x="600" y="56" text-anchor="middle" class="label">Inline parser</text>
+  <text data-id="inline" x="600" y="74" text-anchor="middle" class="sub">Links · glyphs · notes</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">HTML output</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">HTML5 or XHTML</text>
+  <rect data-id="html" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="html" x="840" y="56" text-anchor="middle" class="label">HTML output</text>
+  <text data-id="html" x="840" y="74" text-anchor="middle" class="sub">HTML5 or XHTML</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="input" data-to="blocks" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="blocks" data-to="inline" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="inline" data-to="html" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">Native Textile-to-HTML rendering in Go</text>
 </svg>

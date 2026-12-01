@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,27 +46,27 @@
   </defs>
   <rect width="728" height="178" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="56" text-anchor="middle" class="label">URL config</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">plist / CLI arg</text>
+  <rect data-id="config" x="30" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="config" x="120" y="56" text-anchor="middle" class="label">URL config</text>
+  <text data-id="config" x="120" y="74" text-anchor="middle" class="sub">plist / CLI arg</text>
 
   <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="364" y="56" text-anchor="middle" class="label">WebKit shell</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">WKWebView wrapper</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Navigation</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">URL filtering</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-accent"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Key handler</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">⌘W · fullscreen</text>
+  <rect data-id="app" x="274" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="app" x="364" y="56" text-anchor="middle" class="label">WebKit shell</text>
+  <text data-id="app" x="364" y="74" text-anchor="middle" class="sub">WKWebView wrapper</text>
+  <rect data-id="nav" x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="nav" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Navigation</text>
+  <text data-id="nav" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">URL filtering</text>
+  <rect data-id="keys" x="368" y="98" width="82" height="48" rx="6" class="box-accent"/>
+  <text data-id="keys" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Key handler</text>
+  <text data-id="keys" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">⌘W · fullscreen</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="56" text-anchor="middle" class="label">Native window</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">no browser furniture</text>
+  <rect data-id="window" x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="window" x="608" y="56" text-anchor="middle" class="label">Native window</text>
+  <text data-id="window" x="608" y="74" text-anchor="middle" class="sub">no browser furniture</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="config" data-to="app" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="app" data-to="window" d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="364" y="174" text-anchor="middle" class="sub">Native macOS shell for site-specific browsers — no Safari chrome</text>
 </svg>

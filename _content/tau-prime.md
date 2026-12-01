@@ -67,6 +67,7 @@ Writes are limited to the working directory, Tau Prime's configuration and log d
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -94,38 +95,35 @@ Writes are limited to the working directory, Tau Prime's configuration and log d
   </defs>
   <rect width="960" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="120" y="56" text-anchor="middle" class="label">tau_coding</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">CLI · Textual TUI · sessions</text>
+  <rect data-id="tui" x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="tui" x="120" y="56" text-anchor="middle" class="label">tau_coding</text>
+  <text data-id="tui" x="120" y="74" text-anchor="middle" class="sub">CLI · Textual TUI · sessions</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">tau_agent</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">AgentHarness · tools · messages</text>
+  <rect data-id="agent" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="agent" x="360" y="56" text-anchor="middle" class="label">tau_agent</text>
+  <text data-id="agent" x="360" y="74" text-anchor="middle" class="sub">AgentHarness · tools · messages</text>
 
-  <rect x="270" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="360" y="144" text-anchor="middle" class="label">Execution boundary</text>
-  <text x="360" y="162" text-anchor="middle" class="sub">a-Shell sh · macOS sandbox</text>
+  <rect data-id="shell" x="270" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="shell" x="360" y="144" text-anchor="middle" class="label">Execution boundary</text>
+  <text data-id="shell" x="360" y="162" text-anchor="middle" class="sub">a-Shell sh · macOS sandbox</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">tau_ai</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">providers · common events</text>
+  <rect data-id="ai" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="ai" x="600" y="56" text-anchor="middle" class="label">tau_ai</text>
+  <text data-id="ai" x="600" y="74" text-anchor="middle" class="sub">providers · common events</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Project workspace</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">files · commands · tests</text>
+  <rect data-id="workspace" x="510" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="workspace" x="600" y="144" text-anchor="middle" class="label">Project workspace</text>
+  <text data-id="workspace" x="600" y="162" text-anchor="middle" class="sub">files · commands · tests</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Model providers</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Copilot · LM Studio · APIs</text>
+  <rect data-id="providers" x="750" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="providers" x="840" y="56" text-anchor="middle" class="label">Model providers</text>
+  <text data-id="providers" x="840" y="74" text-anchor="middle" class="sub">Copilot · LM Studio · APIs</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M360,90 L360,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,148 L510,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="tui" data-to="agent" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="agent" data-to="ai" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="ai" data-to="providers" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="agent" data-to="shell" d="M360,90 L360,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="shell" data-to="workspace" d="M450,148 L510,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="198" text-anchor="middle" class="sub">Tau Prime package and execution boundaries</text>
 </svg>
-
-## Posts
-- [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20

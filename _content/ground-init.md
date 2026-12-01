@@ -52,6 +52,7 @@ The repository includes configurations for Fedora and Ubuntu desktops, Proxmox, 
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -79,37 +80,37 @@ The repository includes configurations for Fedora and Ubuntu desktops, Proxmox, 
   </defs>
   <rect width="960" height="290" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">YAML file</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">cloud-init-style steps</text>
+  <rect data-id="config" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="config" x="120" y="56" text-anchor="middle" class="label">YAML file</text>
+  <text data-id="config" x="120" y="74" text-anchor="middle" class="sub">cloud-init-style steps</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="360" y="56" text-anchor="middle" class="label">ground-init.py</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">steps in file order</text>
+  <rect data-id="script" x="270" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text data-id="script" x="360" y="56" text-anchor="middle" class="label">ground-init.py</text>
+  <text data-id="script" x="360" y="74" text-anchor="middle" class="sub">steps in file order</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Packages</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">apt · dnf · brew</text>
+  <rect data-id="pkg" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="pkg" x="600" y="56" text-anchor="middle" class="label">Packages</text>
+  <text data-id="pkg" x="600" y="74" text-anchor="middle" class="sub">apt · dnf · brew</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Files and groups</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">write_files · groups</text>
+  <rect data-id="files" x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="files" x="600" y="144" text-anchor="middle" class="label">Files and groups</text>
+  <text data-id="files" x="600" y="162" text-anchor="middle" class="sub">write_files · groups</text>
 
-  <rect x="510" y="206" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="232" text-anchor="middle" class="label">Builds and commands</text>
-  <text x="600" y="250" text-anchor="middle" class="sub">git · runcmd</text>
+  <rect data-id="build" x="510" y="206" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="build" x="600" y="232" text-anchor="middle" class="label">Builds and commands</text>
+  <text data-id="build" x="600" y="250" text-anchor="middle" class="sub">git · runcmd</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="144" text-anchor="middle" class="label">Local machine</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">Linux or macOS desktop</text>
+  <rect data-id="host" x="750" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="host" x="840" y="144" text-anchor="middle" class="label">Local machine</text>
+  <text data-id="host" x="840" y="162" text-anchor="middle" class="sub">Linux or macOS desktop</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,222 Q480,236 494,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L706,60 Q720,60 720,74 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,236 L706,236 Q720,236 720,222 L720,162 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="config" data-to="script" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="script" data-to="pkg" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="script" data-to="files" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="script" data-to="build" d="M450,68 L459,68 Q468,68 468,77 L468,222 Q468,236 482,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="pkg" data-to="host" d="M690,60 L706,60 Q720,60 720,74 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="files" data-to="host" d="M690,148 L716,148 Q720,148 720,152 L720,152 Q720,156 724,156 L750,156" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="build" data-to="host" d="M690,236 L706,236 Q720,236 720,222 L720,178 Q720,164 734,164 L750,164" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="286" text-anchor="middle" class="sub">cloud-init-style YAML steps applied to a local Linux or macOS desktop</text>
 </svg>

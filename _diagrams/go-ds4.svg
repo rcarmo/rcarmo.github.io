@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,39 +46,39 @@
   </defs>
   <rect width="968" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">GGUF weights</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">DeepSeek V4 Flash · 128 GB</text>
+  <rect data-id="model" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="model" x="120" y="56" text-anchor="middle" class="label">GGUF weights</text>
+  <text data-id="model" x="120" y="74" text-anchor="middle" class="sub">DeepSeek V4 Flash · 128 GB</text>
 
   <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="364" y="56" text-anchor="middle" class="label">Inference engine</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">43 transformer layers</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">MLA</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">latent attention</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">MoE experts</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">top-4 or top-6</text>
+  <rect data-id="engine" x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="engine" x="364" y="56" text-anchor="middle" class="label">Inference engine</text>
+  <text data-id="engine" x="364" y="74" text-anchor="middle" class="sub">43 transformer layers</text>
+  <rect data-id="attn" x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="attn" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">MLA</text>
+  <text data-id="attn" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">latent attention</text>
+  <rect data-id="moe" x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="moe" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">MoE experts</text>
+  <text data-id="moe" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">top-4 or top-6</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="608" y="56" text-anchor="middle" class="label">CPU kernels</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">AVX2 · NEON assembly</text>
+  <rect data-id="cpu" x="518" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="cpu" x="608" y="56" text-anchor="middle" class="label">CPU kernels</text>
+  <text data-id="cpu" x="608" y="74" text-anchor="middle" class="sub">AVX2 · NEON assembly</text>
 
-  <rect x="518" y="118" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="608" y="144" text-anchor="middle" class="label">GPU backends</text>
-  <text x="608" y="162" text-anchor="middle" class="sub">CUDA · Vulkan · Metal</text>
+  <rect data-id="gpu" x="518" y="118" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="gpu" x="608" y="144" text-anchor="middle" class="label">GPU backends</text>
+  <text data-id="gpu" x="608" y="162" text-anchor="middle" class="sub">CUDA · Vulkan · Metal</text>
 
-  <rect x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="848" y="56" text-anchor="middle" class="label">CLI and server</text>
-  <text x="848" y="74" text-anchor="middle" class="sub">ds4chat · ds4server</text>
+  <rect data-id="out" x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="out" x="848" y="56" text-anchor="middle" class="label">CLI and server</text>
+  <text data-id="out" x="848" y="74" text-anchor="middle" class="sub">ds4chat · ds4server</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="242" y="54" text-anchor="middle" class="sub">mmap</text>
-  <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M454,60 L472,60 Q486,60 486,74 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M698,148 L714,148 Q728,148 728,134 L728,74 Q728,60 742,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="model" data-to="engine" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="model" data-to="engine" x="242" y="52" text-anchor="middle" class="sub edge-label">mmap</text>
+  <path data-from="engine" data-to="cpu" d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="engine" data-to="gpu" d="M454,52 L472,52 Q486,52 486,66 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="cpu" data-to="out" d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="gpu" data-to="out" d="M698,148 L714,148 Q728,148 728,134 L728,66 Q728,52 742,52 L758,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="484" y="198" text-anchor="middle" class="sub">Sparse MoE inference in Go -- memory-mapped GGUF weights, CPU SIMD and optional GPU backends</text>
 </svg>

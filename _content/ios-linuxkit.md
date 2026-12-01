@@ -65,6 +65,7 @@ Native AArch64 builds support instruction, syscall and developer-runtime checks 
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -92,38 +93,38 @@ Native AArch64 builds support instruction, syscall and developer-runtime checks 
   </defs>
   <rect width="968" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="120" y="56" text-anchor="middle" class="label">iOS app</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Reference terminal</text>
+  <rect data-id="ios" x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="ios" x="120" y="56" text-anchor="middle" class="label">iOS app</text>
+  <text data-id="ios" x="120" y="74" text-anchor="middle" class="sub">Reference terminal</text>
 
   <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="364" y="56" text-anchor="middle" class="label">ARM64 execution</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">Interpreter + optional AOT</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Syscall layer</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">signals · futex</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">48-bit VM</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">large runtimes</text>
+  <rect data-id="interp" x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="interp" x="364" y="56" text-anchor="middle" class="label">ARM64 execution</text>
+  <text data-id="interp" x="364" y="74" text-anchor="middle" class="sub">Interpreter + optional AOT</text>
+  <rect data-id="syscall" x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="syscall" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Syscall layer</text>
+  <text data-id="syscall" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">signals · futex</text>
+  <rect data-id="addr" x="368" y="98" width="82" height="48" rx="6" class="box"/>
+  <text data-id="addr" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">48-bit VM</text>
+  <text data-id="addr" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">large runtimes</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="608" y="56" text-anchor="middle" class="label">Alpine Linux</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">apk + userland</text>
+  <rect data-id="alpine" x="518" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="alpine" x="608" y="56" text-anchor="middle" class="label">Alpine Linux</text>
+  <text data-id="alpine" x="608" y="74" text-anchor="middle" class="sub">apk + userland</text>
 
-  <rect x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="848" y="56" text-anchor="middle" class="label">Developer runtimes</text>
-  <text x="848" y="74" text-anchor="middle" class="sub">Go · Rust · Node · Python</text>
+  <rect data-id="runtimes" x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="runtimes" x="848" y="56" text-anchor="middle" class="label">Developer runtimes</text>
+  <text data-id="runtimes" x="848" y="74" text-anchor="middle" class="sub">Go · Rust · Node · Python</text>
 
-  <rect x="758" y="118" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="848" y="144" text-anchor="middle" class="label">Agent CLIs</text>
-  <text x="848" y="162" text-anchor="middle" class="sub">Claude · Codex · Pi</text>
+  <rect data-id="agents" x="758" y="118" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="agents" x="848" y="144" text-anchor="middle" class="label">Agent CLIs</text>
+  <text data-id="agents" x="848" y="162" text-anchor="middle" class="sub">Claude · Codex · Pi</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="728" y="54" text-anchor="middle" class="sub">apk</text>
-  <path d="M698,60 L714,60 Q728,60 728,74 L728,134 Q728,148 742,148 L758,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="ios" data-to="interp" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="interp" data-to="alpine" d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="alpine" data-to="runtimes" d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="alpine" data-to="runtimes" x="728" y="52" text-anchor="middle" class="sub edge-label">apk</text>
+  <path data-from="alpine" data-to="agents" d="M698,52 L714,52 Q728,52 728,66 L728,134 Q728,148 742,148 L758,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="484" y="198" text-anchor="middle" class="sub">ARM64 Linux runtime - interpreter, optional AOT and Alpine userland</text>
 </svg>

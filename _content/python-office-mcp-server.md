@@ -50,6 +50,7 @@ Insert PNG, JPEG or GIF images into all three formats, and create or update tabl
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -77,35 +78,30 @@ Insert PNG, JPEG or GIF images into all three formats, and create or update tabl
   </defs>
   <rect width="720" height="290" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">MCP client</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">stdio · HTTP</text>
+  <rect data-id="agent" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="agent" x="120" y="56" text-anchor="middle" class="label">MCP client</text>
+  <text data-id="agent" x="120" y="74" text-anchor="middle" class="sub">stdio · HTTP</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">MCP server</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">unified tools</text>
+  <rect data-id="mcp-server" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="mcp-server" x="360" y="56" text-anchor="middle" class="label">MCP server</text>
+  <text data-id="mcp-server" x="360" y="74" text-anchor="middle" class="sub">unified tools</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Word</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">python-docx</text>
+  <rect data-id="word" x="510" y="30" width="180" height="60" rx="8" class="box-warm"/>
+  <text data-id="word" x="600" y="56" text-anchor="middle" class="label">Word</text>
+  <text data-id="word" x="600" y="74" text-anchor="middle" class="sub">python-docx</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Excel</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">openpyxl</text>
+  <rect data-id="excel" x="510" y="118" width="180" height="60" rx="8" class="box-warm"/>
+  <text data-id="excel" x="600" y="144" text-anchor="middle" class="label">Excel</text>
+  <text data-id="excel" x="600" y="162" text-anchor="middle" class="sub">openpyxl</text>
 
-  <rect x="510" y="206" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="600" y="232" text-anchor="middle" class="label">PowerPoint</text>
-  <text x="600" y="250" text-anchor="middle" class="sub">python-pptx</text>
+  <rect data-id="powerpoint" x="510" y="206" width="180" height="60" rx="8" class="box-warm"/>
+  <text data-id="powerpoint" x="600" y="232" text-anchor="middle" class="label">PowerPoint</text>
+  <text data-id="powerpoint" x="600" y="250" text-anchor="middle" class="sub">python-pptx</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,222 Q480,236 494,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="agent" data-to="mcp-server" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="mcp-server" data-to="word" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="mcp-server" data-to="excel" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="mcp-server" data-to="powerpoint" d="M450,68 L459,68 Q468,68 468,77 L468,222 Q468,236 482,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="360" y="286" text-anchor="middle" class="sub">Reads and edits OOXML files directly, without Office installed</text>
 </svg>
-
-## Posts
-- [Notes For September 27-October 3](https://taoofmac.com/space/notes/2026/10/03/1840) — 2026-10-03
-- [Lessons on Building MCP Servers](https://taoofmac.com/space/blog/2026/04/29/2341) — 2026-04-29
-- [Notes for March 9–15](https://taoofmac.com/space/notes/2026/03/15/1900) — 2026-03-15

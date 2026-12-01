@@ -55,6 +55,7 @@ An embedded web UI for both APIs, showing answers, candidate distributions and r
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -82,25 +83,25 @@ An embedded web UI for both APIs, showing answers, candidate distributions and r
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">HTTP request</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">State + allowed answers</text>
+  <rect data-id="request" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="request" x="120" y="56" text-anchor="middle" class="label">HTTP request</text>
+  <text data-id="request" x="120" y="74" text-anchor="middle" class="sub">State + allowed answers</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Candidate tree</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Validate + tokenise</text>
+  <rect data-id="candidates" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="candidates" x="360" y="56" text-anchor="middle" class="label">Candidate tree</text>
+  <text data-id="candidates" x="360" y="74" text-anchor="middle" class="sub">Validate + tokenise</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Gemma scoring</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">CPU/SIMD or NVIDIA PTX</text>
+  <rect data-id="scorer" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="scorer" x="600" y="56" text-anchor="middle" class="label">Gemma scoring</text>
+  <text data-id="scorer" x="600" y="74" text-anchor="middle" class="sub">CPU/SIMD or NVIDIA PTX</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Typed answers</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Choice, score or P(yes)</text>
+  <rect data-id="answers" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="answers" x="840" y="56" text-anchor="middle" class="label">Typed answers</text>
+  <text data-id="answers" x="840" y="74" text-anchor="middle" class="sub">Choice, score or P(yes)</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="request" data-to="candidates" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="candidates" data-to="scorer" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="scorer" data-to="answers" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">Constrained candidate scoring with Gemma</text>
 </svg>

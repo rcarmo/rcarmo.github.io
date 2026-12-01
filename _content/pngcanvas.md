@@ -50,6 +50,7 @@ The whole library is one Python file of under 400 lines.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -77,35 +78,35 @@ The whole library is one Python file of under 400 lines.
   </defs>
   <rect width="1200" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Python code</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">PNGCanvas(w, h)</text>
+  <rect data-id="code" x="30" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text data-id="code" x="120" y="56" text-anchor="middle" class="label">Python code</text>
+  <text data-id="code" x="120" y="74" text-anchor="middle" class="sub">PNGCanvas(w, h)</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Drawing methods</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">lines · rects · gradients</text>
+  <rect data-id="draw" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="draw" x="360" y="56" text-anchor="middle" class="label">Drawing methods</text>
+  <text data-id="draw" x="360" y="74" text-anchor="middle" class="sub">lines · rects · gradients</text>
 
-  <rect x="270" y="118" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="360" y="144" text-anchor="middle" class="label">load()</text>
-  <text x="360" y="162" text-anchor="middle" class="sub">truecolour PNG</text>
+  <rect data-id="load" x="270" y="118" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="load" x="360" y="144" text-anchor="middle" class="label">load()</text>
+  <text data-id="load" x="360" y="162" text-anchor="middle" class="sub">truecolour PNG</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="56" text-anchor="middle" class="label">RGBA bytearray</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">in-memory canvas</text>
+  <rect data-id="canvas" x="510" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="canvas" x="600" y="56" text-anchor="middle" class="label">RGBA bytearray</text>
+  <text data-id="canvas" x="600" y="74" text-anchor="middle" class="sub">in-memory canvas</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="840" y="56" text-anchor="middle" class="label">dump()</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">IHDR · IDAT · IEND</text>
+  <rect data-id="dump" x="750" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="dump" x="840" y="56" text-anchor="middle" class="label">dump()</text>
+  <text data-id="dump" x="840" y="74" text-anchor="middle" class="sub">IHDR · IDAT · IEND</text>
 
-  <rect x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="1080" y="56" text-anchor="middle" class="label">PNG bytes</text>
-  <text x="1080" y="74" text-anchor="middle" class="sub">zlib-compressed</text>
+  <rect data-id="png" x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="png" x="1080" y="56" text-anchor="middle" class="label">PNG bytes</text>
+  <text data-id="png" x="1080" y="74" text-anchor="middle" class="sub">zlib-compressed</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,148 L466,148 Q480,148 480,134 L480,74 Q480,60 494,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="code" data-to="draw" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="draw" data-to="canvas" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="load" data-to="canvas" d="M450,148 L466,148 Q480,148 480,134 L480,66 Q480,52 494,52 L510,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="canvas" data-to="dump" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="dump" data-to="png" d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="600" y="198" text-anchor="middle" class="sub">Pure-Python PNG drawing with the standard library</text>
 </svg>

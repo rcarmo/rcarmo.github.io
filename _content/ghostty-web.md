@@ -53,6 +53,7 @@ Used by [webterm](webterm) and [ios-linuxkit](ios-linuxkit). Fixes from those pr
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -80,26 +81,26 @@ Used by [webterm](webterm) and [ios-linuxkit](ios-linuxkit). Fixes from those pr
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Host app</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">PTY · WebSocket</text>
+  <rect data-id="host" x="30" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="host" x="120" y="56" text-anchor="middle" class="label">Host app</text>
+  <text data-id="host" x="120" y="74" text-anchor="middle" class="sub">PTY · WebSocket</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Ghostty WASM</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">VT parser · state</text>
+  <rect data-id="wasm" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="wasm" x="360" y="56" text-anchor="middle" class="label">Ghostty WASM</text>
+  <text data-id="wasm" x="360" y="74" text-anchor="middle" class="sub">VT parser · state</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Terminal API</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">xterm.js-compatible</text>
+  <rect data-id="api" x="510" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text data-id="api" x="600" y="56" text-anchor="middle" class="label">Terminal API</text>
+  <text data-id="api" x="600" y="74" text-anchor="middle" class="sub">xterm.js-compatible</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Renderer</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Canvas2D default</text>
+  <rect data-id="renderer" x="750" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="renderer" x="840" y="56" text-anchor="middle" class="label">Renderer</text>
+  <text data-id="renderer" x="840" y="74" text-anchor="middle" class="sub">Canvas2D default</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="240" y="54" text-anchor="middle" class="sub">output</text>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="host" data-to="wasm" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="host" data-to="wasm" x="240" y="52" text-anchor="middle" class="sub edge-label">output</text>
+  <path data-from="wasm" data-to="api" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="api" data-to="renderer" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">Ghostty's VT parser in the browser; the host application supplies the PTY transport</text>
 </svg>

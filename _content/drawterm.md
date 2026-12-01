@@ -53,6 +53,7 @@ CPU and auth endpoints, user and an optional password persist between launches.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -80,25 +81,25 @@ CPU and auth endpoints, user and an optional password persist between launches.
   </defs>
   <rect width="720" height="188" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Plan 9</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">cpu server</text>
+  <rect data-id="plan-9" x="30" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="plan-9" x="120" y="56" text-anchor="middle" class="label">Plan 9</text>
+  <text data-id="plan-9" x="120" y="74" text-anchor="middle" class="sub">cpu server</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="360" y="56" text-anchor="middle" class="label">drawterm</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">macOS arm64</text>
+  <rect data-id="drawterm" x="270" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="drawterm" x="360" y="56" text-anchor="middle" class="label">drawterm</text>
+  <text data-id="drawterm" x="360" y="74" text-anchor="middle" class="sub">macOS arm64</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Metal GPU</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">HiDPI render</text>
+  <rect data-id="metal-gpu" x="510" y="30" width="180" height="60" rx="8" class="box-warm"/>
+  <text data-id="metal-gpu" x="600" y="56" text-anchor="middle" class="label">Metal GPU</text>
+  <text data-id="metal-gpu" x="600" y="74" text-anchor="middle" class="sub">HiDPI render</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Cocoa UI</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">keyboard/mouse</text>
+  <rect data-id="cocoa-ui" x="510" y="118" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="cocoa-ui" x="600" y="144" text-anchor="middle" class="label">Cocoa UI</text>
+  <text data-id="cocoa-ui" x="600" y="162" text-anchor="middle" class="sub">keyboard/mouse</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="plan-9" data-to="drawterm" d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="drawterm" data-to="metal-gpu" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="drawterm" data-to="cocoa-ui" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
 
 </svg>

@@ -55,6 +55,7 @@ Uploads skip unchanged files by MD5 and can delete remote files that no longer e
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -82,40 +83,40 @@ Uploads skip unchanged files by MD5 and can delete remote files that no longer e
   </defs>
   <rect width="960" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">RSS / Atom / Mastodon</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">feeds.yaml</text>
+  <rect data-id="sources" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="sources" x="120" y="56" text-anchor="middle" class="label">RSS / Atom / Mastodon</text>
+  <text data-id="sources" x="120" y="74" text-anchor="middle" class="sub">feeds.yaml</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Fetcher</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">conditional GET · reader mode</text>
+  <rect data-id="fetcher" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="fetcher" x="360" y="56" text-anchor="middle" class="label">Fetcher</text>
+  <text data-id="fetcher" x="360" y="74" text-anchor="middle" class="sub">conditional GET · reader mode</text>
 
-  <rect x="270" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="360" y="144" text-anchor="middle" class="label">SQLite</text>
-  <text x="360" y="162" text-anchor="middle" class="sub">raw items + state</text>
+  <rect data-id="store" x="270" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="store" x="360" y="144" text-anchor="middle" class="label">SQLite</text>
+  <text data-id="store" x="360" y="162" text-anchor="middle" class="sub">raw items + state</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Summariser</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">batches · SimHash merge</text>
+  <rect data-id="summarizer" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="summarizer" x="600" y="56" text-anchor="middle" class="label">Summariser</text>
+  <text data-id="summarizer" x="600" y="74" text-anchor="middle" class="sub">batches · SimHash merge</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Azure OpenAI</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">summaries</text>
+  <rect data-id="llm" x="510" y="118" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="llm" x="600" y="144" text-anchor="middle" class="label">Azure OpenAI</text>
+  <text data-id="llm" x="600" y="162" text-anchor="middle" class="sub">summaries</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Publisher</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">HTML + RSS 2.0 bulletins</text>
+  <rect data-id="publisher" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="publisher" x="840" y="56" text-anchor="middle" class="label">Publisher</text>
+  <text data-id="publisher" x="840" y="74" text-anchor="middle" class="sub">HTML + RSS 2.0 bulletins</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="840" y="144" text-anchor="middle" class="label">Azure Blob</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">optional static website</text>
+  <rect data-id="azure" x="750" y="118" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="azure" x="840" y="144" text-anchor="middle" class="label">Azure Blob</text>
+  <text data-id="azure" x="840" y="162" text-anchor="middle" class="sub">optional static website</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M360,90 L360,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,148 L466,148 Q480,148 480,134 L480,74 Q480,60 494,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M600,90 L600,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="sources" data-to="fetcher" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="fetcher" data-to="store" d="M360,90 L360,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="store" data-to="summarizer" d="M450,148 L466,148 Q480,148 480,134 L480,74 Q480,60 494,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="summarizer" data-to="llm" d="M600,90 L600,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="summarizer" data-to="publisher" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="publisher" data-to="azure" d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="198" text-anchor="middle" class="sub">asyncio pipeline - fetch, summarise, publish, upload</text>
 </svg>

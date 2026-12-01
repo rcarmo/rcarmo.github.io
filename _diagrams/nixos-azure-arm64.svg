@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,25 +46,25 @@
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Pinned Nix flake</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Azure guest modules</text>
+  <rect data-id="flake" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="flake" x="120" y="56" text-anchor="middle" class="label">Pinned Nix flake</text>
+  <text data-id="flake" x="120" y="74" text-anchor="middle" class="sub">Azure guest modules</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">VHD build</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Local or Azure Arm64</text>
+  <rect data-id="build" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="build" x="360" y="56" text-anchor="middle" class="label">VHD build</text>
+  <text data-id="build" x="360" y="74" text-anchor="middle" class="sub">Local or Azure Arm64</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Compute Gallery</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">Versioned image</text>
+  <rect data-id="gallery" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="gallery" x="600" y="56" text-anchor="middle" class="label">Compute Gallery</text>
+  <text data-id="gallery" x="600" y="74" text-anchor="middle" class="sub">Versioned image</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Verification VM</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Provision + grow disk</text>
+  <rect data-id="verify" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="verify" x="840" y="56" text-anchor="middle" class="label">Verification VM</text>
+  <text data-id="verify" x="840" y="74" text-anchor="middle" class="sub">Provision + grow disk</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="flake" data-to="build" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="build" data-to="gallery" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="gallery" data-to="verify" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">NixOS Arm64 image build and Azure provisioning checks</text>
 </svg>

@@ -54,6 +54,7 @@ A standalone Go mock server and a scriptable probe client test the RDP path with
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -81,31 +82,27 @@ A standalone Go mock server and a scriptable probe client test the RDP path with
   </defs>
   <rect width="720" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">MediaProjection</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Kotlin service · RGBA</text>
+  <rect data-id="capture" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="capture" x="120" y="56" text-anchor="middle" class="label">MediaProjection</text>
+  <text data-id="capture" x="120" y="74" text-anchor="middle" class="sub">Kotlin service · RGBA</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Go server core</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">gomobile · TLS · NLA</text>
+  <rect data-id="core" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="core" x="360" y="56" text-anchor="middle" class="label">Go server core</text>
+  <text data-id="core" x="360" y="74" text-anchor="middle" class="sub">gomobile · TLS · NLA</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="600" y="56" text-anchor="middle" class="label">RDP client</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">tested with FreeRDP</text>
+  <rect data-id="client" x="510" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="client" x="600" y="56" text-anchor="middle" class="label">RDP client</text>
+  <text data-id="client" x="600" y="74" text-anchor="middle" class="sub">tested with FreeRDP</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Accessibility</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">client input as gestures</text>
+  <rect data-id="a11y" x="510" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="a11y" x="600" y="144" text-anchor="middle" class="label">Accessibility</text>
+  <text data-id="a11y" x="600" y="162" text-anchor="middle" class="sub">client input as gestures</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="240" y="54" text-anchor="middle" class="sub">frames</text>
-  <path d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="480" y="54" text-anchor="middle" class="sub">RDP</text>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="capture" data-to="core" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="capture" data-to="core" x="240" y="52" text-anchor="middle" class="sub edge-label">frames</text>
+  <path data-from="core" data-to="client" d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="core" data-to="client" x="480" y="52" text-anchor="middle" class="sub edge-label">RDP</text>
+  <path data-from="core" data-to="a11y" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="360" y="198" text-anchor="middle" class="sub">Android RDP server prototype -- Kotlin capture and input around a Go server core bound with gomobile</text>
 </svg>
-
-## Posts
-- [Notes for May 3-10](https://taoofmac.com/space/notes/2026/05/10/1433) — 2026-05-10
-- [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03

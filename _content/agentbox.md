@@ -61,6 +61,7 @@ When the container runs in privileged mode, agents get their own Docker daemon.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -88,35 +89,35 @@ When the container runs in privileged mode, agents get their own Docker daemon.
   </defs>
   <rect width="818" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Remote client</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">SSH · mosh · RDP</text>
+  <rect data-id="client" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="client" x="120" y="56" text-anchor="middle" class="label">Remote client</text>
+  <text data-id="client" x="120" y="74" text-anchor="middle" class="sub">SSH · mosh · RDP</text>
 
-  <rect x="30" y="118" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="120" y="144" text-anchor="middle" class="label">webterm</text>
-  <text x="120" y="162" text-anchor="middle" class="sub">browser terminal</text>
+  <rect data-id="webterm" x="30" y="118" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="webterm" x="120" y="144" text-anchor="middle" class="label">webterm</text>
+  <text data-id="webterm" x="120" y="162" text-anchor="middle" class="sub">browser terminal</text>
 
   <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="319" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="409" y="56" text-anchor="middle" class="label">agentbox container</text>
-  <text x="409" y="74" text-anchor="middle" class="sub">Debian stable · opt-in services</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Agents</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">Copilot · Pi</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Tools</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">gh · bun · uv</text>
-  <rect x="458" y="98" width="82" height="48" rx="6" class="box-green"/>
-  <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Docker</text>
-  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">privileged</text>
+  <rect data-id="container" x="319" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="container" x="409" y="56" text-anchor="middle" class="label">agentbox container</text>
+  <text data-id="container" x="409" y="74" text-anchor="middle" class="sub">Debian stable · opt-in services</text>
+  <rect data-id="agents" x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="agents" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Agents</text>
+  <text data-id="agents" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">Copilot · Pi</text>
+  <rect data-id="tools" x="368" y="98" width="82" height="48" rx="6" class="box"/>
+  <text data-id="tools" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Tools</text>
+  <text data-id="tools" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">gh · bun · uv</text>
+  <rect data-id="dind" x="458" y="98" width="82" height="48" rx="6" class="box-green"/>
+  <text data-id="dind" x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Docker</text>
+  <text data-id="dind" x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">privileged</text>
 
-  <rect x="608" y="30" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="698" y="56" text-anchor="middle" class="label">/workspace</text>
-  <text x="698" y="74" text-anchor="middle" class="sub">mounted project folder</text>
+  <rect data-id="workspace" x="608" y="30" width="180" height="60" rx="8" class="box-warm"/>
+  <text data-id="workspace" x="698" y="56" text-anchor="middle" class="label">/workspace</text>
+  <text data-id="workspace" x="698" y="74" text-anchor="middle" class="sub">mounted project folder</text>
 
-  <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M210,148 L251,148 Q265,148 265,134 L265,74 Q265,60 279,60 L319,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M499,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="client" data-to="container" d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="webterm" data-to="container" d="M210,148 L251,148 Q265,148 265,134 L265,66 Q265,52 279,52 L319,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="container" data-to="workspace" d="M499,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="409" y="198" text-anchor="middle" class="sub">Coding-agent sandbox with opt-in SSH, RDP and Docker-in-Docker</text>
 </svg>

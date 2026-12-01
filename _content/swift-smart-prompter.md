@@ -63,6 +63,7 @@ Topics written in another language are translated on-device, falling back to the
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -91,25 +92,25 @@ Topics written in another language are translated on-device, falling back to the
   <rect width="968" height="178" class="bg" rx="8"/>
 
   <rect x="22" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="34" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="124" y="64" text-anchor="middle" class="label">Call audio</text>
-  <rect x="38" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="79" y="126" text-anchor="middle" class="label" style="font-size:11px">Microphone</text>
-  <rect x="128" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="169" y="126" text-anchor="middle" class="label" style="font-size:11px">System audio</text>
+  <rect data-id="audio" x="34" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="audio" x="124" y="64" text-anchor="middle" class="label">Call audio</text>
+  <rect data-id="mic" x="38" y="98" width="82" height="48" rx="6" class="box"/>
+  <text data-id="mic" x="79" y="126" text-anchor="middle" class="label" style="font-size:11px">Microphone</text>
+  <rect data-id="system" x="128" y="98" width="82" height="48" rx="6" class="box"/>
+  <text data-id="system" x="169" y="126" text-anchor="middle" class="label" style="font-size:11px">System audio</text>
 
-  <rect x="278" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="368" y="64" text-anchor="middle" class="label">Speech recognition</text>
+  <rect data-id="speech" x="278" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="speech" x="368" y="64" text-anchor="middle" class="label">Speech recognition</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="608" y="64" text-anchor="middle" class="label">Talking points</text>
+  <rect data-id="coverage" x="518" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="coverage" x="608" y="64" text-anchor="middle" class="label">Talking points</text>
 
-  <rect x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="848" y="64" text-anchor="middle" class="label">Floating cue</text>
+  <rect data-id="cue" x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="cue" x="848" y="64" text-anchor="middle" class="label">Floating cue</text>
 
-  <path d="M214,60 L278,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M458,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M698,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="audio" data-to="speech" d="M214,60 L278,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="speech" data-to="coverage" d="M458,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="coverage" data-to="cue" d="M698,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="484" y="174" text-anchor="middle" class="sub">On-device call transcription and meeting prompts</text>
 </svg>

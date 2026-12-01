@@ -54,6 +54,7 @@ Primary and alternate screen buffers, with cursor save and restore.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -81,32 +82,32 @@ Primary and alternate screen buffers, with cursor save and restore.
   </defs>
   <rect width="968" height="178" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Byte stream</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">PTY / SSH / pipe</text>
+  <rect data-id="input" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="input" x="120" y="56" text-anchor="middle" class="label">Byte stream</text>
+  <text data-id="input" x="120" y="74" text-anchor="middle" class="sub">PTY / SSH / pipe</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Escape parser</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">CSI · OSC · DCS</text>
+  <rect data-id="parser" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="parser" x="360" y="56" text-anchor="middle" class="label">Escape parser</text>
+  <text data-id="parser" x="360" y="74" text-anchor="middle" class="sub">CSI · OSC · DCS</text>
 
   <rect x="502" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="514" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="604" y="56" text-anchor="middle" class="label">Screen model</text>
-  <text x="604" y="74" text-anchor="middle" class="sub">cells · cursor · attrs</text>
-  <rect x="518" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">History</text>
-  <text x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">scroll buffer</text>
-  <rect x="608" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">Modes</text>
-  <text x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">DEC private</text>
+  <rect data-id="screen" x="514" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="screen" x="604" y="56" text-anchor="middle" class="label">Screen model</text>
+  <text data-id="screen" x="604" y="74" text-anchor="middle" class="sub">cells · cursor · attrs</text>
+  <rect data-id="scroll" x="518" y="98" width="82" height="48" rx="6" class="box"/>
+  <text data-id="scroll" x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">History</text>
+  <text data-id="scroll" x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">scroll buffer</text>
+  <rect data-id="modes" x="608" y="98" width="82" height="48" rx="6" class="box"/>
+  <text data-id="modes" x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">Modes</text>
+  <text data-id="modes" x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">DEC private</text>
 
-  <rect x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="848" y="56" text-anchor="middle" class="label">Consumer</text>
-  <text x="848" y="74" text-anchor="middle" class="sub">renderer / diff / snapshot</text>
+  <rect data-id="consumer" x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="consumer" x="848" y="56" text-anchor="middle" class="label">Consumer</text>
+  <text data-id="consumer" x="848" y="74" text-anchor="middle" class="sub">renderer / diff / snapshot</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L514,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M694,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="input" data-to="parser" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="parser" data-to="screen" d="M450,60 L514,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="screen" data-to="consumer" d="M694,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="484" y="174" text-anchor="middle" class="sub">Go terminal emulator library — VT100/VT220/VT520 screen model</text>
 </svg>

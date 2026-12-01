@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,32 +46,32 @@
   </defs>
   <rect width="728" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Input image</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">single RGB frame</text>
+  <rect data-id="input" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="input" x="120" y="56" text-anchor="middle" class="label">Input image</text>
+  <text data-id="input" x="120" y="74" text-anchor="middle" class="sub">single RGB frame</text>
 
-  <rect x="30" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="144" text-anchor="middle" class="label">SHARP weights</text>
-  <text x="120" y="162" text-anchor="middle" class="sub">Apple checkpoint</text>
+  <rect data-id="weights" x="30" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="weights" x="120" y="144" text-anchor="middle" class="label">SHARP weights</text>
+  <text data-id="weights" x="120" y="162" text-anchor="middle" class="sub">Apple checkpoint</text>
 
   <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="364" y="56" text-anchor="middle" class="label">macOS fallback</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">PyTorch + MPS</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">SHARP depth</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">monocular map</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Parallax warp</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">camera sweep</text>
+  <rect data-id="pipeline" x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="pipeline" x="364" y="56" text-anchor="middle" class="label">macOS fallback</text>
+  <text data-id="pipeline" x="364" y="74" text-anchor="middle" class="sub">PyTorch + MPS</text>
+  <rect data-id="anchor" x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="anchor" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">SHARP depth</text>
+  <text data-id="anchor" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">monocular map</text>
+  <rect data-id="fuse" x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="fuse" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Parallax warp</text>
+  <text data-id="fuse" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">camera sweep</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="56" text-anchor="middle" class="label">Swipe video</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">depth parallax</text>
+  <rect data-id="output" x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="output" x="608" y="56" text-anchor="middle" class="label">Swipe video</text>
+  <text data-id="output" x="608" y="74" text-anchor="middle" class="sub">depth parallax</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M210,148 L228,148 Q242,148 242,134 L242,74 Q242,60 256,60 L274,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="input" data-to="pipeline" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="weights" data-to="pipeline" d="M210,148 L228,148 Q242,148 242,134 L242,66 Q242,52 256,52 L274,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="pipeline" data-to="output" d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="364" y="198" text-anchor="middle" class="sub">SHARP depth drives a local parallax-video fallback on Apple Silicon</text>
 </svg>

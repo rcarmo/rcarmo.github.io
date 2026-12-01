@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,37 +46,37 @@
   </defs>
   <rect width="960" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">MCP clients</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Piclaw · other agents</text>
+  <rect data-id="agents" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="agents" x="120" y="56" text-anchor="middle" class="label">MCP clients</text>
+  <text data-id="agents" x="120" y="74" text-anchor="middle" class="sub">Piclaw · other agents</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Memento MCP</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">auth · roles · tools</text>
+  <rect data-id="mcp" x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="mcp" x="360" y="56" text-anchor="middle" class="label">Memento MCP</text>
+  <text data-id="mcp" x="360" y="74" text-anchor="middle" class="sub">auth · roles · tools</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Curator writes</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">review / direct · journal</text>
+  <rect data-id="writes" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="writes" x="600" y="56" text-anchor="middle" class="label">Curator writes</text>
+  <text data-id="writes" x="600" y="74" text-anchor="middle" class="sub">review / direct · journal</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Search / router</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">bounded read operations</text>
+  <rect data-id="reads" x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="reads" x="600" y="144" text-anchor="middle" class="label">Search / router</text>
+  <text data-id="reads" x="600" y="162" text-anchor="middle" class="sub">bounded read operations</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Git knowledge</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Markdown · history · ZIP</text>
+  <rect data-id="git" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="git" x="840" y="56" text-anchor="middle" class="label">Git knowledge</text>
+  <text data-id="git" x="840" y="74" text-anchor="middle" class="sub">Markdown · history · ZIP</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="144" text-anchor="middle" class="label">Derived indexes</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">search · graph · embeddings</text>
+  <rect data-id="index" x="750" y="118" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="index" x="840" y="144" text-anchor="middle" class="label">Derived indexes</text>
+  <text data-id="index" x="840" y="162" text-anchor="middle" class="sub">search · graph · embeddings</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M690,148 L750,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <text x="852" y="108" class="sub">rebuild</text>
+  <path data-from="agents" data-to="mcp" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="mcp" data-to="writes" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="mcp" data-to="reads" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="writes" data-to="git" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="reads" data-to="index" d="M690,148 L750,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="git" data-to="index" d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="git" data-to="index" x="848" y="114" text-anchor="start" class="sub edge-label">rebuild</text>
 
   <text x="480" y="198" text-anchor="middle" class="sub">Canonical Git knowledge, rebuildable search and authorised writes</text>
 </svg>

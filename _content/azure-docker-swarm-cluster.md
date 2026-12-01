@@ -52,6 +52,7 @@ Targets deploy a Swarm visualiser, a replicated or global web service and a Redi
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -79,41 +80,41 @@ Targets deploy a Swarm visualiser, a replicated or global web service and a Redi
   </defs>
   <rect width="960" height="290" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="120" y="56" text-anchor="middle" class="label">ARM template</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">cluster.json</text>
+  <rect data-id="arm-template" x="30" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="arm-template" x="120" y="56" text-anchor="middle" class="label">ARM template</text>
+  <text data-id="arm-template" x="120" y="74" text-anchor="middle" class="sub">cluster.json</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Shared storage</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Storage account + Azure Files</text>
+  <rect data-id="shared-storage" x="270" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="shared-storage" x="360" y="56" text-anchor="middle" class="label">Shared storage</text>
+  <text data-id="shared-storage" x="360" y="74" text-anchor="middle" class="sub">Storage account + Azure Files</text>
 
-  <rect x="270" y="118" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="144" text-anchor="middle" class="label">Masters</text>
-  <text x="360" y="162" text-anchor="middle" class="sub">availability set + NIC/PIP/NSG</text>
+  <rect data-id="masters" x="270" y="118" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="masters" x="360" y="144" text-anchor="middle" class="label">Masters</text>
+  <text data-id="masters" x="360" y="162" text-anchor="middle" class="sub">availability set + NIC/PIP/NSG</text>
 
-  <rect x="270" y="206" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="232" text-anchor="middle" class="label">Workers</text>
-  <text x="360" y="250" text-anchor="middle" class="sub">VM scale set + autoscale</text>
+  <rect data-id="workers" x="270" y="206" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="workers" x="360" y="232" text-anchor="middle" class="label">Workers</text>
+  <text data-id="workers" x="360" y="250" text-anchor="middle" class="sub">VM scale set + autoscale</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Network edge</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">VNet + public LB + inbound NAT</text>
+  <rect data-id="network-edge" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="network-edge" x="600" y="56" text-anchor="middle" class="label">Network edge</text>
+  <text data-id="network-edge" x="600" y="74" text-anchor="middle" class="sub">VNet + public LB + inbound NAT</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Cloud-init helpers</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">swarm init / join / leave</text>
+  <rect data-id="cloud-init-helpers" x="510" y="118" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="cloud-init-helpers" x="600" y="144" text-anchor="middle" class="label">Cloud-init helpers</text>
+  <text data-id="cloud-init-helpers" x="600" y="162" text-anchor="middle" class="sub">swarm init / join / leave</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Swarm cluster</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">masters + agents</text>
+  <rect data-id="swarm-cluster" x="750" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="swarm-cluster" x="840" y="56" text-anchor="middle" class="label">Swarm cluster</text>
+  <text data-id="swarm-cluster" x="840" y="74" text-anchor="middle" class="sub">masters + agents</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M210,60 L226,60 Q240,60 240,74 L240,134 Q240,148 254,148 L270,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M210,60 L226,60 Q240,60 240,74 L240,222 Q240,236 254,236 L270,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,148 L466,148 Q480,148 480,134 L480,74 Q480,60 494,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,236 L466,236 Q480,236 480,222 L480,162 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="arm-template" data-to="shared-storage" d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="arm-template" data-to="masters" d="M210,52 L226,52 Q240,52 240,66 L240,134 Q240,148 254,148 L270,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="arm-template" data-to="workers" d="M210,68 L219,68 Q228,68 228,77 L228,222 Q228,236 242,236 L270,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="masters" data-to="network-edge" d="M450,148 L466,148 Q480,148 480,134 L480,74 Q480,60 494,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="workers" data-to="cloud-init-helpers" d="M450,236 L466,236 Q480,236 480,222 L480,162 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="network-edge" data-to="swarm-cluster" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="cloud-init-helpers" data-to="swarm-cluster" d="M690,148 L706,148 Q720,148 720,134 L720,66 Q720,52 734,52 L750,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="286" text-anchor="middle" class="sub">actual ARM layout: storage, masters, worker VMSS, load balancer, autoscale, and cloud-init bootstrap scripts</text>
 </svg>

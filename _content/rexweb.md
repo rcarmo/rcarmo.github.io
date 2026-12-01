@@ -60,6 +60,7 @@ Covers Rex session management, tabs, tiled splits, input and output. Multi-user 
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -87,29 +88,25 @@ Covers Rex session management, tabs, tiled splits, input and output. Multi-user 
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Browser / Rex</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">One viewer per pane</text>
+  <rect data-id="clients" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="clients" x="120" y="56" text-anchor="middle" class="label">Browser / Rex</text>
+  <text data-id="clients" x="120" y="74" text-anchor="middle" class="sub">One viewer per pane</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Go service</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Sessions + VT state</text>
+  <rect data-id="service" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="service" x="360" y="56" text-anchor="middle" class="label">Go service</text>
+  <text data-id="service" x="360" y="74" text-anchor="middle" class="sub">Sessions + VT state</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">PTYs and shells</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">One service account</text>
+  <rect data-id="pty" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="pty" x="600" y="56" text-anchor="middle" class="label">PTYs and shells</text>
+  <text data-id="pty" x="600" y="74" text-anchor="middle" class="sub">One service account</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Workspace files</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Persist on disk</text>
+  <rect data-id="files" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="files" x="840" y="56" text-anchor="middle" class="label">Workspace files</text>
+  <text data-id="files" x="840" y="74" text-anchor="middle" class="sub">Persist on disk</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="clients" data-to="service" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="service" data-to="pty" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="pty" data-to="files" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">Shared shell sessions for browser and Rex clients</text>
 </svg>
-
-## Posts
-- [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
-- [Notes for November 9–13](https://taoofmac.com/space/notes/2026/11/13/2034) — 2026-11-13

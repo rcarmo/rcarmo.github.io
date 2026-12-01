@@ -56,6 +56,7 @@ No tools, read-only or full access, chosen in the plugin settings.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -83,35 +84,35 @@ No tools, read-only or full access, chosen in the plugin settings.
   </defs>
   <rect width="1200" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Desktop user</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Noctalia Shell</text>
+  <rect data-id="user" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="user" x="120" y="56" text-anchor="middle" class="label">Desktop user</text>
+  <text data-id="user" x="120" y="74" text-anchor="middle" class="sub">Noctalia Shell</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="56" text-anchor="middle" class="label">QML assistant panel</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">chat · settings · sessions</text>
+  <rect data-id="qml" x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="qml" x="360" y="56" text-anchor="middle" class="label">QML assistant panel</text>
+  <text data-id="qml" x="360" y="74" text-anchor="middle" class="sub">chat · settings · sessions</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Python bridge</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">local Unix socket</text>
+  <rect data-id="bridge" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="bridge" x="600" y="56" text-anchor="middle" class="label">Python bridge</text>
+  <text data-id="bridge" x="600" y="74" text-anchor="middle" class="sub">local Unix socket</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Pi RPC process</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">models · auth · agent loop</text>
+  <rect data-id="pi" x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="pi" x="840" y="56" text-anchor="middle" class="label">Pi RPC process</text>
+  <text data-id="pi" x="840" y="74" text-anchor="middle" class="sub">models · auth · agent loop</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="840" y="144" text-anchor="middle" class="label">Tool policy</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">off · read-only · full</text>
+  <rect data-id="tools" x="750" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="tools" x="840" y="144" text-anchor="middle" class="label">Tool policy</text>
+  <text data-id="tools" x="840" y="162" text-anchor="middle" class="sub">off · read-only · full</text>
 
-  <rect x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="1080" y="56" text-anchor="middle" class="label">Workspace</text>
-  <text x="1080" y="74" text-anchor="middle" class="sub">~/Build or home</text>
+  <rect data-id="workspace" x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="workspace" x="1080" y="56" text-anchor="middle" class="label">Workspace</text>
+  <text data-id="workspace" x="1080" y="74" text-anchor="middle" class="sub">~/Build or home</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M930,60 L990,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="user" data-to="qml" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="qml" data-to="bridge" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="bridge" data-to="pi" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="pi" data-to="workspace" d="M930,60 L990,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="pi" data-to="tools" d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="600" y="198" text-anchor="middle" class="sub">Noctalia panel backed by a local Pi RPC process</text>
 </svg>

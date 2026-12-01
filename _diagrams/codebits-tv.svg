@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,30 +46,30 @@
   </defs>
   <rect width="1200" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Slide folder</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">PNG · JPEG · GIF · BMP</text>
+  <rect data-id="slides" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="slides" x="120" y="56" text-anchor="middle" class="label">Slide folder</text>
+  <text data-id="slides" x="120" y="74" text-anchor="middle" class="sub">PNG · JPEG · GIF · BMP</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">server</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">~5 FPS JPEG frames</text>
+  <rect data-id="server" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="server" x="360" y="56" text-anchor="middle" class="label">server</text>
+  <text data-id="server" x="360" y="74" text-anchor="middle" class="sub">~5 FPS JPEG frames</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="600" y="56" text-anchor="middle" class="label">UDP multicast</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">224.0.0.250:5000 · TTL 1</text>
+  <rect data-id="mcast" x="510" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="mcast" x="600" y="56" text-anchor="middle" class="label">UDP multicast</text>
+  <text data-id="mcast" x="600" y="74" text-anchor="middle" class="sub">224.0.0.250:5000 · TTL 1</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="56" text-anchor="middle" class="label">proxy</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">reassembles frames</text>
+  <rect data-id="proxy" x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="proxy" x="840" y="56" text-anchor="middle" class="label">proxy</text>
+  <text data-id="proxy" x="840" y="74" text-anchor="middle" class="sub">reassembles frames</text>
 
-  <rect x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="1080" y="56" text-anchor="middle" class="label">Browser</text>
-  <text x="1080" y="74" text-anchor="middle" class="sub">MJPEG at /stream</text>
+  <rect data-id="browser" x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="browser" x="1080" y="56" text-anchor="middle" class="label">Browser</text>
+  <text data-id="browser" x="1080" y="74" text-anchor="middle" class="sub">MJPEG at /stream</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="slides" data-to="server" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="server" data-to="mcast" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="mcast" data-to="proxy" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="proxy" data-to="browser" d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="600" y="110" text-anchor="middle" class="sub">Slideshow frames multicast on the LAN and viewed as MJPEG in a browser</text>
 </svg>

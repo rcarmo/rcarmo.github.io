@@ -48,6 +48,7 @@ Python 3 with `zpool` from `zfsutils-linux` and `smartctl` from `smartmontools`;
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -75,32 +76,32 @@ Python 3 with `zpool` from `zfsutils-linux` and `smartctl` from `smartmontools`;
   </defs>
   <rect width="728" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">root crontab</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">scheduled run</text>
+  <rect data-id="cron" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="cron" x="120" y="56" text-anchor="middle" class="label">root crontab</text>
+  <text data-id="cron" x="120" y="74" text-anchor="middle" class="sub">scheduled run</text>
 
   <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="364" y="56" text-anchor="middle" class="label">monitor.py</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">Python standard library</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">zpool</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">pool status</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">smartctl</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">SMART · TBW</text>
+  <rect data-id="monitor" x="274" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text data-id="monitor" x="364" y="56" text-anchor="middle" class="label">monitor.py</text>
+  <text data-id="monitor" x="364" y="74" text-anchor="middle" class="sub">Python standard library</text>
+  <rect data-id="zpool" x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="zpool" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">zpool</text>
+  <text data-id="zpool" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">pool status</text>
+  <rect data-id="smartctl" x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="smartctl" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">smartctl</text>
+  <text data-id="smartctl" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">SMART · TBW</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="56" text-anchor="middle" class="label">Gotify</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">summary + disk alerts</text>
+  <rect data-id="gotify" x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="gotify" x="608" y="56" text-anchor="middle" class="label">Gotify</text>
+  <text data-id="gotify" x="608" y="74" text-anchor="middle" class="sub">summary + disk alerts</text>
 
-  <rect x="518" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="144" text-anchor="middle" class="label">Pushover</text>
-  <text x="608" y="162" text-anchor="middle" class="sub">summary + disk alerts</text>
+  <rect data-id="pushover" x="518" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="pushover" x="608" y="144" text-anchor="middle" class="label">Pushover</text>
+  <text data-id="pushover" x="608" y="162" text-anchor="middle" class="sub">summary + disk alerts</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L472,60 Q486,60 486,74 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="cron" data-to="monitor" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="monitor" data-to="gotify" d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="monitor" data-to="pushover" d="M454,52 L472,52 Q486,52 486,66 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="364" y="198" text-anchor="middle" class="sub">Pool and SMART checks sent as Gotify or Pushover alerts</text>
 </svg>

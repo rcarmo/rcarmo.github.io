@@ -54,6 +54,7 @@ Failures are written to `export_errors.log` in the export directory; progress go
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -81,35 +82,35 @@ Failures are written to `export_errors.log` in the export directory; progress go
   </defs>
   <rect width="818" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Photos library</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">PhotoKit, incl. iCloud</text>
+  <rect data-id="photos" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="photos" x="120" y="56" text-anchor="middle" class="label">Photos library</text>
+  <text data-id="photos" x="120" y="74" text-anchor="middle" class="sub">PhotoKit, incl. iCloud</text>
 
   <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="319" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="409" y="56" text-anchor="middle" class="label">PhotosExport CLI</text>
-  <text x="409" y="74" text-anchor="middle" class="sub">Swift command-line tool</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Assets</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">by creation year</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Resources</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">PHAssetResource</text>
-  <rect x="458" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Names</text>
-  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">timestamp + letter</text>
+  <rect data-id="cli" x="319" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="cli" x="409" y="56" text-anchor="middle" class="label">PhotosExport CLI</text>
+  <text data-id="cli" x="409" y="74" text-anchor="middle" class="sub">Swift command-line tool</text>
+  <rect data-id="assets" x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="assets" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Assets</text>
+  <text data-id="assets" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">by creation year</text>
+  <rect data-id="resources" x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="resources" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Resources</text>
+  <text data-id="resources" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">PHAssetResource</text>
+  <rect data-id="names" x="458" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="names" x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Names</text>
+  <text data-id="names" x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">timestamp + letter</text>
 
-  <rect x="608" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="698" y="56" text-anchor="middle" class="label">Output folders</text>
-  <text x="698" y="74" text-anchor="middle" class="sub">YYYY/MM files</text>
+  <rect data-id="output" x="608" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="output" x="698" y="56" text-anchor="middle" class="label">Output folders</text>
+  <text data-id="output" x="698" y="74" text-anchor="middle" class="sub">YYYY/MM files</text>
 
-  <rect x="608" y="118" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="698" y="144" text-anchor="middle" class="label">JSON sidecars</text>
-  <text x="698" y="162" text-anchor="middle" class="sub">optional --metadata</text>
+  <rect data-id="sidecars" x="608" y="118" width="180" height="60" rx="8" class="box-warm"/>
+  <text data-id="sidecars" x="698" y="144" text-anchor="middle" class="label">JSON sidecars</text>
+  <text data-id="sidecars" x="698" y="162" text-anchor="middle" class="sub">optional --metadata</text>
 
-  <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M499,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M499,60 L540,60 Q554,60 554,74 L554,134 Q554,148 568,148 L608,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="photos" data-to="cli" d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="cli" data-to="output" d="M499,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="cli" data-to="sidecars" d="M499,52 L540,52 Q554,52 554,66 L554,134 Q554,148 568,148 L608,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="409" y="198" text-anchor="middle" class="sub">Export a year or range of years from the Photos library into YYYY/MM folders</text>
 </svg>

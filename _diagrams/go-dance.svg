@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,26 +46,26 @@
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Browser</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">enrollment page</text>
+  <rect data-id="browser" x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="browser" x="120" y="56" text-anchor="middle" class="label">Browser</text>
+  <text data-id="browser" x="120" y="74" text-anchor="middle" class="sub">enrollment page</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Go HTTP server</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">embedded step-ca</text>
+  <rect data-id="server" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="server" x="360" y="56" text-anchor="middle" class="label">Go HTTP server</text>
+  <text data-id="server" x="360" y="74" text-anchor="middle" class="sub">embedded step-ca</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Private CA</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">root + intermediate</text>
+  <rect data-id="ca" x="510" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="ca" x="600" y="56" text-anchor="middle" class="label">Private CA</text>
+  <text data-id="ca" x="600" y="74" text-anchor="middle" class="sub">root + intermediate</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Certificates</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">TLS · mTLS · ACME</text>
+  <rect data-id="certs" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="certs" x="840" y="56" text-anchor="middle" class="label">Certificates</text>
+  <text data-id="certs" x="840" y="74" text-anchor="middle" class="sub">TLS · mTLS · ACME</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="240" y="54" text-anchor="middle" class="sub">HTTPS</text>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="browser" data-to="server" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="browser" data-to="server" x="240" y="52" text-anchor="middle" class="sub edge-label">HTTPS</text>
+  <path data-from="server" data-to="ca" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="ca" data-to="certs" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">Local-first private CA with web enrollment UI</text>
 </svg>

@@ -63,6 +63,7 @@ With no goroutine churn, garbage collection pressure stays around 700 bytes/s at
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -90,38 +91,35 @@ With no goroutine churn, garbage collection pressure stays around 700 bytes/s at
   </defs>
   <rect width="818" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Input text</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">query or document</text>
+  <rect data-id="text" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="text" x="120" y="56" text-anchor="middle" class="label">Input text</text>
+  <text data-id="text" x="120" y="74" text-anchor="middle" class="sub">query or document</text>
 
-  <rect x="30" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="144" text-anchor="middle" class="label">Model file</text>
-  <text x="120" y="162" text-anchor="middle" class="sub">.gtemodel FP32 or Q4</text>
+  <rect data-id="weights" x="30" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="weights" x="120" y="144" text-anchor="middle" class="label">Model file</text>
+  <text data-id="weights" x="120" y="162" text-anchor="middle" class="sub">.gtemodel FP32 or Q4</text>
 
   <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="319" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="409" y="56" text-anchor="middle" class="label">Embed pipeline</text>
-  <text x="409" y="74" text-anchor="middle" class="sub">AVX2+FMA or NEON</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Tokeniser</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">WordPiece</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Encoder</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">SIMD matmul</text>
-  <rect x="458" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Mean pool</text>
-  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">L2 normalise</text>
+  <rect data-id="pipeline" x="319" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="pipeline" x="409" y="56" text-anchor="middle" class="label">Embed pipeline</text>
+  <text data-id="pipeline" x="409" y="74" text-anchor="middle" class="sub">AVX2+FMA or NEON</text>
+  <rect data-id="tok" x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="tok" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Tokeniser</text>
+  <text data-id="tok" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">WordPiece</text>
+  <rect data-id="attn" x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="attn" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Encoder</text>
+  <text data-id="attn" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">SIMD matmul</text>
+  <rect data-id="pool" x="458" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="pool" x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Mean pool</text>
+  <text data-id="pool" x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">L2 normalise</text>
 
-  <rect x="608" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="698" y="56" text-anchor="middle" class="label">384-dim vector</text>
-  <text x="698" y="74" text-anchor="middle" class="sub">similarity · clustering</text>
+  <rect data-id="embedding" x="608" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="embedding" x="698" y="56" text-anchor="middle" class="label">384-dim vector</text>
+  <text data-id="embedding" x="698" y="74" text-anchor="middle" class="sub">similarity · clustering</text>
 
-  <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M210,148 L251,148 Q265,148 265,134 L265,74 Q265,60 279,60 L319,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M499,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="text" data-to="pipeline" d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="weights" data-to="pipeline" d="M210,148 L251,148 Q265,148 265,134 L265,66 Q265,52 279,52 L319,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="pipeline" data-to="embedding" d="M499,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="409" y="198" text-anchor="middle" class="sub">Pure Go GTE-Small: single static binary, one allocation per embedding</text>
 </svg>
-
-## Posts
-- [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03

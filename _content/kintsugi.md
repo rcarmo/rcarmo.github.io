@@ -66,6 +66,7 @@ A JSON API, disabled by default, with scoped bearer tokens and TLS required on n
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -93,32 +94,25 @@ A JSON API, disabled by default, with scoped bearer tokens and TLS required on n
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Browser workspace</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Agents, files, Git, editors</text>
+  <rect data-id="browser" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="browser" x="120" y="56" text-anchor="middle" class="label">Browser workspace</text>
+  <text data-id="browser" x="120" y="74" text-anchor="middle" class="sub">Agents, files, Git, editors</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Bun server</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Modules + live updates</text>
+  <rect data-id="server" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="server" x="360" y="56" text-anchor="middle" class="label">Bun server</text>
+  <text data-id="server" x="360" y="74" text-anchor="middle" class="sub">Modules + live updates</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Docker host</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">Workspace provisioning</text>
+  <rect data-id="docker" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="docker" x="600" y="56" text-anchor="middle" class="label">Docker host</text>
+  <text data-id="docker" x="600" y="74" text-anchor="middle" class="sub">Workspace provisioning</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Agent container</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Tools + workspace files</text>
+  <rect data-id="workspace" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="workspace" x="840" y="56" text-anchor="middle" class="label">Agent container</text>
+  <text data-id="workspace" x="840" y="74" text-anchor="middle" class="sub">Tools + workspace files</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="browser" data-to="server" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="server" data-to="docker" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="docker" data-to="workspace" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">Self-hosted coding-agent workspaces</text>
 </svg>
-
-## Posts
-- [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
-- [Apple Shoots Itself on Foot, Agentic Edition](https://taoofmac.com/space/blog/2026/11/28/1108) — 2026-11-28
-- [Notes for November 14–21](https://taoofmac.com/space/notes/2026/11/21/1704) — 2026-11-21
-- [Notes for October 12-17](https://taoofmac.com/space/notes/2026/10/17/1740) — 2026-10-17
-- [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10

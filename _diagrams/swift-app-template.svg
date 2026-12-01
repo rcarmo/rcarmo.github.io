@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,25 +46,25 @@
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">AppCore library</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">State · services · views</text>
+  <rect data-id="core" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="core" x="120" y="56" text-anchor="middle" class="label">AppCore library</text>
+  <text data-id="core" x="120" y="74" text-anchor="middle" class="sub">State · services · views</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Starter executable</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Scenes · commands</text>
+  <rect data-id="app" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="app" x="360" y="56" text-anchor="middle" class="label">Starter executable</text>
+  <text data-id="app" x="360" y="74" text-anchor="middle" class="sub">Scenes · commands</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">SwiftPM + scripts</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">Assemble · sign · harden</text>
+  <rect data-id="build" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="build" x="600" y="56" text-anchor="middle" class="label">SwiftPM + scripts</text>
+  <text data-id="build" x="600" y="74" text-anchor="middle" class="sub">Assemble · sign · harden</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">macOS app bundle</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Ad hoc or notarised</text>
+  <rect data-id="bundle" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="bundle" x="840" y="56" text-anchor="middle" class="label">macOS app bundle</text>
+  <text data-id="bundle" x="840" y="74" text-anchor="middle" class="sub">Ad hoc or notarised</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="core" data-to="app" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="app" data-to="build" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="build" data-to="bundle" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">SwiftPM build of a native macOS app without an Xcode project</text>
 </svg>

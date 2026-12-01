@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,36 +46,36 @@
   </defs>
   <rect width="1200" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Flash image</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">bootloader · app · partitions</text>
+  <rect data-id="flash" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="flash" x="120" y="56" text-anchor="middle" class="label">Flash image</text>
+  <text data-id="flash" x="120" y="74" text-anchor="middle" class="sub">bootloader · app · partitions</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Board profile</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">LCD · touch · memory · storage</text>
+  <rect data-id="profile" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="profile" x="360" y="56" text-anchor="middle" class="label">Board profile</text>
+  <text data-id="profile" x="360" y="74" text-anchor="middle" class="sub">LCD · touch · memory · storage</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Patched Mac ROM</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">Mac Plus v3</text>
+  <rect data-id="rom" x="510" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="rom" x="600" y="56" text-anchor="middle" class="label">Patched Mac ROM</text>
+  <text data-id="rom" x="600" y="74" text-anchor="middle" class="sub">Mac Plus v3</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="144" text-anchor="middle" class="label">LittleFS disk</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">HFS disk.img · read-only</text>
+  <rect data-id="disk" x="510" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="disk" x="600" y="144" text-anchor="middle" class="label">LittleFS disk</text>
+  <text data-id="disk" x="600" y="162" text-anchor="middle" class="sub">HFS disk.img · read-only</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="56" text-anchor="middle" class="label">umac + Musashi</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">68000 · 1MB Mac RAM</text>
+  <rect data-id="runtime" x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="runtime" x="840" y="56" text-anchor="middle" class="label">umac + Musashi</text>
+  <text data-id="runtime" x="840" y="74" text-anchor="middle" class="sub">68000 · 1MB Mac RAM</text>
 
-  <rect x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="1080" y="56" text-anchor="middle" class="label">RGB panel</text>
-  <text x="1080" y="74" text-anchor="middle" class="sub">rotated framebuffer · GT911</text>
+  <rect data-id="panel" x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="panel" x="1080" y="56" text-anchor="middle" class="label">RGB panel</text>
+  <text data-id="panel" x="1080" y="74" text-anchor="middle" class="sub">rotated framebuffer · GT911</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="flash" data-to="profile" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="profile" data-to="rom" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="profile" data-to="disk" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="rom" data-to="runtime" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="disk" data-to="runtime" d="M690,148 L706,148 Q720,148 720,134 L720,66 Q720,52 734,52 L750,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="runtime" data-to="panel" d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="600" y="198" text-anchor="middle" class="sub">Macintosh Plus emulation on the ESP32-S3 display board</text>
 </svg>

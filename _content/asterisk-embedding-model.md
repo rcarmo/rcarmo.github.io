@@ -51,6 +51,7 @@ The `dist` folder ships the INT8 ONNX model and tokenizer, plus a Q8_0 GGUF conv
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -78,27 +79,27 @@ The `dist` folder ships the INT8 ONNX model and tokenizer, plus a Q8_0 GGUF conv
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Text input</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">sentence / query</text>
+  <rect data-id="text-input" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="text-input" x="120" y="56" text-anchor="middle" class="label">Text input</text>
+  <text data-id="text-input" x="120" y="74" text-anchor="middle" class="sub">sentence / query</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Tokenizer</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">GPT-2 BPE</text>
+  <rect data-id="tokenizer" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="tokenizer" x="360" y="56" text-anchor="middle" class="label">Tokenizer</text>
+  <text data-id="tokenizer" x="360" y="74" text-anchor="middle" class="sub">GPT-2 BPE</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Asterisk encoder</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">2 layers · INT8 ONNX</text>
+  <rect data-id="encoder" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="encoder" x="600" y="56" text-anchor="middle" class="label">Asterisk encoder</text>
+  <text data-id="encoder" x="600" y="74" text-anchor="middle" class="sub">2 layers · INT8 ONNX</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">256-dim</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">vector</text>
+  <rect data-id="vector" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="vector" x="840" y="56" text-anchor="middle" class="label">256-dim</text>
+  <text data-id="vector" x="840" y="74" text-anchor="middle" class="sub">vector</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <text x="480" y="54" text-anchor="middle" class="sub">tokens</text>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="720" y="54" text-anchor="middle" class="sub">embed</text>
+  <path data-from="text-input" data-to="tokenizer" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="tokenizer" data-to="encoder" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="tokenizer" data-to="encoder" x="480" y="52" text-anchor="middle" class="sub edge-label">tokens</text>
+  <path data-from="encoder" data-to="vector" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="encoder" data-to="vector" x="720" y="52" text-anchor="middle" class="sub edge-label">embed</text>
 
   <text x="480" y="110" text-anchor="middle" class="sub">Compact sentence embeddings for semantic search, clustering and de-duplication</text>
 </svg>

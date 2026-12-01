@@ -52,6 +52,7 @@ No dependencies beyond Python itself.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -79,28 +80,28 @@ No dependencies beyond Python itself.
   </defs>
   <rect width="728" height="178" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="120" y="56" text-anchor="middle" class="label">IMAP server</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">IMAP or IMAP over SSL</text>
+  <rect data-id="imap-server" x="30" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="imap-server" x="120" y="56" text-anchor="middle" class="label">IMAP server</text>
+  <text data-id="imap-server" x="120" y="74" text-anchor="middle" class="sub">IMAP or IMAP over SSL</text>
 
   <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="364" y="56" text-anchor="middle" class="label">imapbackup</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">read-only IMAP session</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Scan mbox</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">Message-Ids</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Fetch new</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">BODY.PEEK</text>
+  <rect data-id="imapbackup" x="274" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text data-id="imapbackup" x="364" y="56" text-anchor="middle" class="label">imapbackup</text>
+  <text data-id="imapbackup" x="364" y="74" text-anchor="middle" class="sub">read-only IMAP session</text>
+  <rect data-id="scan" x="278" y="98" width="82" height="48" rx="6" class="box"/>
+  <text data-id="scan" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Scan mbox</text>
+  <text data-id="scan" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">Message-Ids</text>
+  <rect data-id="fetch" x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="fetch" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Fetch new</text>
+  <text data-id="fetch" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">BODY.PEEK</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="56" text-anchor="middle" class="label">Local mbox files</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">one file per folder</text>
+  <rect data-id="mbox" x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="mbox" x="608" y="56" text-anchor="middle" class="label">Local mbox files</text>
+  <text data-id="mbox" x="608" y="74" text-anchor="middle" class="sub">one file per folder</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="486" y="54" text-anchor="middle" class="sub">append</text>
+  <path data-from="imap-server" data-to="imapbackup" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="imapbackup" data-to="mbox" d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="imapbackup" data-to="mbox" x="486" y="52" text-anchor="middle" class="sub edge-label">append</text>
 
   <text x="364" y="174" text-anchor="middle" class="sub">Incremental runs append only messages whose Message-Id is not already saved</text>
 </svg>

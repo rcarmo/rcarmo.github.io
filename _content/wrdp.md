@@ -70,6 +70,7 @@ WRDP is installed from source on dedicated systemd Linux hosts, with socket acti
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -97,35 +98,35 @@ WRDP is installed from source on dedicated systemd Linux hosts, with socket acti
   </defs>
   <rect width="1200" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">RDP client</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">TLS · capabilities · channels</text>
+  <rect data-id="client" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="client" x="120" y="56" text-anchor="middle" class="label">RDP client</text>
+  <text data-id="client" x="120" y="74" text-anchor="middle" class="sub">TLS · capabilities · channels</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="56" text-anchor="middle" class="label">wrdp</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">IronRDP · auth · binding</text>
+  <rect data-id="server" x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="server" x="360" y="56" text-anchor="middle" class="label">wrdp</text>
+  <text data-id="server" x="360" y="74" text-anchor="middle" class="sub">IronRDP · auth · binding</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Session manager</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">start · reuse · supervise</text>
+  <rect data-id="session" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="session" x="600" y="56" text-anchor="middle" class="label">Session manager</text>
+  <text data-id="session" x="600" y="74" text-anchor="middle" class="sub">start · reuse · supervise</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="56" text-anchor="middle" class="label">User compositor</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">headless Wayland output</text>
+  <rect data-id="compositor" x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="compositor" x="840" y="56" text-anchor="middle" class="label">User compositor</text>
+  <text data-id="compositor" x="840" y="74" text-anchor="middle" class="sub">headless Wayland output</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="840" y="144" text-anchor="middle" class="label">Desktop channels</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">input · clipboard · audio</text>
+  <rect data-id="channels" x="750" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="channels" x="840" y="144" text-anchor="middle" class="label">Desktop channels</text>
+  <text data-id="channels" x="840" y="162" text-anchor="middle" class="sub">input · clipboard · audio</text>
 
-  <rect x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="1080" y="56" text-anchor="middle" class="label">Display path</text>
-  <text x="1080" y="74" text-anchor="middle" class="sub">DMA-BUF/SHM · H.264/bitmap</text>
+  <rect data-id="display" x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="display" x="1080" y="56" text-anchor="middle" class="label">Display path</text>
+  <text data-id="display" x="1080" y="74" text-anchor="middle" class="sub">DMA-BUF/SHM · H.264/bitmap</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="client" data-to="server" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="server" data-to="session" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="session" data-to="compositor" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="compositor" data-to="display" d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="compositor" data-to="channels" d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="600" y="198" text-anchor="middle" class="sub">Authenticated RDP connection to an isolated Wayland desktop</text>
 </svg>

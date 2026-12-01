@@ -55,6 +55,7 @@ Tagged releases publish an `amd64` and `arm64` image to `ghcr.io/rcarmo/bun-opds
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -82,30 +83,30 @@ Tagged releases publish an `amd64` and `arm64` image to `ghcr.io/rcarmo/bun-opds
   </defs>
   <rect width="720" height="188" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Calibre</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">metadata.db</text>
+  <rect data-id="calibre" x="30" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="calibre" x="120" y="56" text-anchor="middle" class="label">Calibre</text>
+  <text data-id="calibre" x="120" y="74" text-anchor="middle" class="sub">metadata.db</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">OPDS server</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Atom/XML feeds</text>
+  <rect data-id="opds-server" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="opds-server" x="360" y="56" text-anchor="middle" class="label">OPDS server</text>
+  <text data-id="opds-server" x="360" y="74" text-anchor="middle" class="sub">Atom/XML feeds</text>
 
-  <rect x="270" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="360" y="144" text-anchor="middle" class="label">kosync</text>
-  <text x="360" y="162" text-anchor="middle" class="sub">progress sync</text>
+  <rect data-id="kosync" x="270" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="kosync" x="360" y="144" text-anchor="middle" class="label">kosync</text>
+  <text data-id="kosync" x="360" y="162" text-anchor="middle" class="sub">progress sync</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">e-reader</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">XteInk · CrossPoint</text>
+  <rect data-id="e-reader" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="e-reader" x="600" y="56" text-anchor="middle" class="label">e-reader</text>
+  <text data-id="e-reader" x="600" y="74" text-anchor="middle" class="sub">XteInk · CrossPoint</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="144" text-anchor="middle" class="label">KOReader</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">reading position</text>
+  <rect data-id="koreader" x="510" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="koreader" x="600" y="144" text-anchor="middle" class="label">KOReader</text>
+  <text data-id="koreader" x="600" y="162" text-anchor="middle" class="sub">reading position</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M210,60 L226,60 Q240,60 240,74 L240,134 Q240,148 254,148 L270,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="calibre" data-to="opds-server" d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="calibre" data-to="kosync" d="M210,52 L226,52 Q240,52 240,66 L240,134 Q240,148 254,148 L270,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="opds-server" data-to="e-reader" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="kosync" data-to="koreader" d="M450,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
 
 </svg>

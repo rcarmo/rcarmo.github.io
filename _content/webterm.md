@@ -56,6 +56,7 @@ A draggable on-screen keybar with Ctrl, Alt, Shift and Fn modifiers for phones a
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -83,32 +84,32 @@ A draggable on-screen keybar with Ctrl, Alt, Shift and Fn modifiers for phones a
   </defs>
   <rect width="960" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Browser</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">ghostty-web · keybar</text>
+  <rect data-id="browser" x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="browser" x="120" y="56" text-anchor="middle" class="label">Browser</text>
+  <text data-id="browser" x="120" y="74" text-anchor="middle" class="sub">ghostty-web · keybar</text>
 
-  <rect x="30" y="118" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="144" text-anchor="middle" class="label">Session sources</text>
-  <text x="120" y="162" text-anchor="middle" class="sub">manifests · Docker labels</text>
+  <rect data-id="sources" x="30" y="118" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="sources" x="120" y="144" text-anchor="middle" class="label">Session sources</text>
+  <text data-id="sources" x="120" y="162" text-anchor="middle" class="sub">manifests · Docker labels</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Go HTTP server</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">WebSocket · SSE</text>
+  <rect data-id="server" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="server" x="360" y="56" text-anchor="middle" class="label">Go HTTP server</text>
+  <text data-id="server" x="360" y="74" text-anchor="middle" class="sub">WebSocket · SSE</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">PTY sessions</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">shells · docker exec</text>
+  <rect data-id="pty" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="pty" x="600" y="56" text-anchor="middle" class="label">PTY sessions</text>
+  <text data-id="pty" x="600" y="74" text-anchor="middle" class="sub">shells · docker exec</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="840" y="56" text-anchor="middle" class="label">go-te</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">screen state → PNG/SVG</text>
+  <rect data-id="gote" x="750" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="gote" x="840" y="56" text-anchor="middle" class="label">go-te</text>
+  <text data-id="gote" x="840" y="74" text-anchor="middle" class="sub">screen state → PNG/SVG</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="240" y="54" text-anchor="middle" class="sub">WS</text>
-  <path d="M210,148 L226,148 Q240,148 240,134 L240,74 Q240,60 254,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M840,90 L840,97 Q840,104 833,104 L383,104 Q376,104 376,97 L376,90" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="browser" data-to="server" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="browser" data-to="server" x="240" y="52" text-anchor="middle" class="sub edge-label">WS</text>
+  <path data-from="sources" data-to="server" d="M210,148 L226,148 Q240,148 240,134 L240,66 Q240,52 254,52 L270,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="server" data-to="pty" d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="pty" data-to="gote" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="gote" data-to="server" d="M750,52 L734,52 Q720,52 720,66 L720,76 Q720,90 706,90 L450,90" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="198" text-anchor="middle" class="sub">Go web terminal -- PTY sessions over WebSocket, dashboard thumbnails from go-te</text>
 </svg>

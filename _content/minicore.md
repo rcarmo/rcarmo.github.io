@@ -60,6 +60,7 @@ Needs Linux amd64, Docker Engine 28+, Compose 2.36+, Bun, Python 3.12+ and user-
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -87,25 +88,25 @@ Needs Linux amd64, Docker Engine 28+, Compose 2.36+, Bun, Python 3.12+ and user-
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Browser / MCP</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Workbench + tools</text>
+  <rect data-id="clients" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="clients" x="120" y="56" text-anchor="middle" class="label">Browser / MCP</text>
+  <text data-id="clients" x="120" y="74" text-anchor="middle" class="sub">Workbench + tools</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Python / uMCP</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Operator / God access</text>
+  <rect data-id="api" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="api" x="360" y="56" text-anchor="middle" class="label">Python / uMCP</text>
+  <text data-id="api" x="360" y="74" text-anchor="middle" class="sub">Operator / God access</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Restricted control</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">Diagnostics + fixed faults</text>
+  <rect data-id="control" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="control" x="600" y="56" text-anchor="middle" class="label">Restricted control</text>
+  <text data-id="control" x="600" y="74" text-anchor="middle" class="sub">Diagnostics + fixed faults</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">FRRouting lab</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Routers + endpoints</text>
+  <rect data-id="network" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="network" x="840" y="56" text-anchor="middle" class="label">FRRouting lab</text>
+  <text data-id="network" x="840" y="74" text-anchor="middle" class="sub">Routers + endpoints</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="clients" data-to="api" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="api" data-to="control" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="control" data-to="network" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">Routing diagnostics and separately authorised lab faults</text>
 </svg>

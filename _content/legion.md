@@ -69,6 +69,7 @@ OpenTelemetry metrics, restic backups with restore verification, health reportin
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -96,37 +97,37 @@ OpenTelemetry metrics, restic backups with restore verification, health reportin
   </defs>
   <rect width="968" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Clients</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">CLI · REST · Bun workers</text>
+  <rect data-id="clients" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="clients" x="120" y="56" text-anchor="middle" class="label">Clients</text>
+  <text data-id="clients" x="120" y="74" text-anchor="middle" class="sub">CLI · REST · Bun workers</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="56" text-anchor="middle" class="label">9P namespace</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">functions · sessions · cluster</text>
+  <rect data-id="namespace" x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="namespace" x="360" y="56" text-anchor="middle" class="label">9P namespace</text>
+  <text data-id="namespace" x="360" y="74" text-anchor="middle" class="sub">functions · sessions · cluster</text>
 
   <rect x="502" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="514" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="604" y="56" text-anchor="middle" class="label">Durable execution</text>
-  <text x="604" y="74" text-anchor="middle" class="sub">event-sourced workloads</text>
-  <rect x="518" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">Agent loop</text>
-  <text x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">resume turns</text>
-  <rect x="608" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">Functions</text>
-  <text x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">WASM · Bun</text>
+  <rect data-id="execution" x="514" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="execution" x="604" y="56" text-anchor="middle" class="label">Durable execution</text>
+  <text data-id="execution" x="604" y="74" text-anchor="middle" class="sub">event-sourced workloads</text>
+  <rect data-id="agents" x="518" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="agents" x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">Agent loop</text>
+  <text data-id="agents" x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">resume turns</text>
+  <rect data-id="functions" x="608" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="functions" x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">Functions</text>
+  <text data-id="functions" x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">WASM · Bun</text>
 
-  <rect x="758" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="848" y="56" text-anchor="middle" class="label">Event store</text>
-  <text x="848" y="74" text-anchor="middle" class="sub">SQLite · fjall · blob CAS</text>
+  <rect data-id="store" x="758" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="store" x="848" y="56" text-anchor="middle" class="label">Event store</text>
+  <text data-id="store" x="848" y="74" text-anchor="middle" class="sub">SQLite · fjall · blob CAS</text>
 
-  <rect x="758" y="118" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="848" y="144" text-anchor="middle" class="label">Legion cluster</text>
-  <text x="848" y="162" text-anchor="middle" class="sub">Raft · iroh QUIC · mDNS</text>
+  <rect data-id="cluster" x="758" y="118" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="cluster" x="848" y="144" text-anchor="middle" class="label">Legion cluster</text>
+  <text data-id="cluster" x="848" y="162" text-anchor="middle" class="sub">Raft · iroh QUIC · mDNS</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L514,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M694,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M848,90 L848,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="clients" data-to="namespace" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="namespace" data-to="execution" d="M450,60 L514,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="execution" data-to="store" d="M694,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="store" data-to="cluster" d="M848,90 L848,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="484" y="198" text-anchor="middle" class="sub">Durable agents and functions on a self-forming Raft cluster</text>
 </svg>

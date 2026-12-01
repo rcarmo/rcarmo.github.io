@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,35 +46,35 @@
   </defs>
   <rect width="960" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">57 Go applets</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">pkg/applets · ash · sed · awk</text>
+  <rect data-id="source" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="source" x="120" y="56" text-anchor="middle" class="label">57 Go applets</text>
+  <text data-id="source" x="120" y="74" text-anchor="middle" class="sub">pkg/applets · ash · sed · awk</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">go build</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">multi-call dispatcher</text>
+  <rect data-id="gobuild" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="gobuild" x="360" y="56" text-anchor="middle" class="label">go build</text>
+  <text data-id="gobuild" x="360" y="74" text-anchor="middle" class="sub">multi-call dispatcher</text>
 
-  <rect x="270" y="118" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="144" text-anchor="middle" class="label">TinyGo</text>
-  <text x="360" y="162" text-anchor="middle" class="sub">wasip1 target</text>
+  <rect data-id="tinygo" x="270" y="118" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="tinygo" x="360" y="144" text-anchor="middle" class="label">TinyGo</text>
+  <text data-id="tinygo" x="360" y="162" text-anchor="middle" class="sub">wasip1 target</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Native busybox</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">all applets</text>
+  <rect data-id="native" x="510" y="30" width="180" height="60" rx="8" class="box-warm"/>
+  <text data-id="native" x="600" y="56" text-anchor="middle" class="label">Native busybox</text>
+  <text data-id="native" x="600" y="74" text-anchor="middle" class="sub">all applets</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="600" y="144" text-anchor="middle" class="label">busybox.wasm</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">4.7 MB · 2.0 MB optimised</text>
+  <rect data-id="wasm" x="510" y="118" width="180" height="60" rx="8" class="box-warm"/>
+  <text data-id="wasm" x="600" y="144" text-anchor="middle" class="label">busybox.wasm</text>
+  <text data-id="wasm" x="600" y="162" text-anchor="middle" class="sub">4.7 MB · 2.0 MB optimised</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="144" text-anchor="middle" class="label">WASI runtime</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">wasmtime · pre-opened dirs</text>
+  <rect data-id="runtime" x="750" y="118" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="runtime" x="840" y="144" text-anchor="middle" class="label">WASI runtime</text>
+  <text data-id="runtime" x="840" y="162" text-anchor="middle" class="sub">wasmtime · pre-opened dirs</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M210,60 L226,60 Q240,60 240,74 L240,134 Q240,148 254,148 L270,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,148 L750,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="source" data-to="gobuild" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="source" data-to="tinygo" d="M210,52 L226,52 Q240,52 240,66 L240,134 Q240,148 254,148 L270,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="gobuild" data-to="native" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="tinygo" data-to="wasm" d="M450,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="wasm" data-to="runtime" d="M690,148 L750,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="198" text-anchor="middle" class="sub">BusyBox utilities in Go, built natively or to WASM for sandboxed agent execution</text>
 </svg>

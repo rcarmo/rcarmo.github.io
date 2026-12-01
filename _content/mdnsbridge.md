@@ -56,6 +56,7 @@ Other DNS queries go to a configured upstream over UDP, with TCP fallback for tr
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -83,27 +84,27 @@ Other DNS queries go to a configured upstream over UDP, with TCP fallback for tr
   </defs>
   <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">DNS client</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Tailscale / resolver</text>
+  <rect data-id="client" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="client" x="120" y="56" text-anchor="middle" class="label">DNS client</text>
+  <text data-id="client" x="120" y="74" text-anchor="middle" class="sub">Tailscale / resolver</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">mdnsbridge</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Go DNS server</text>
+  <rect data-id="bridge" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="bridge" x="360" y="56" text-anchor="middle" class="label">mdnsbridge</text>
+  <text data-id="bridge" x="360" y="74" text-anchor="middle" class="sub">Go DNS server</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="600" y="56" text-anchor="middle" class="label">avahi-resolve</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">mDNS / Bonjour</text>
+  <rect data-id="avahi" x="510" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="avahi" x="600" y="56" text-anchor="middle" class="label">avahi-resolve</text>
+  <text data-id="avahi" x="600" y="74" text-anchor="middle" class="sub">mDNS / Bonjour</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">.local host</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">resolved address</text>
+  <rect data-id="host" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="host" x="840" y="56" text-anchor="middle" class="label">.local host</text>
+  <text data-id="host" x="840" y="74" text-anchor="middle" class="sub">resolved address</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="240" y="54" text-anchor="middle" class="sub">DNS</text>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <text x="480" y="54" text-anchor="middle" class="sub">mDNS</text>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="client" data-to="bridge" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="client" data-to="bridge" x="240" y="52" text-anchor="middle" class="sub edge-label">DNS</text>
+  <path data-from="bridge" data-to="avahi" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="bridge" data-to="avahi" x="480" y="52" text-anchor="middle" class="sub edge-label">mDNS</text>
+  <path data-from="avahi" data-to="host" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="110" text-anchor="middle" class="sub">DNS → mDNS bridge for .local hostnames over Tailscale</text>
 </svg>

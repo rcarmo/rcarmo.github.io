@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,35 +46,35 @@
   </defs>
   <rect width="960" height="290" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="56" text-anchor="middle" class="label">kata-compose.yaml</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">app definition</text>
+  <rect data-id="kata-compose-yaml" x="30" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="kata-compose-yaml" x="120" y="56" text-anchor="middle" class="label">kata-compose.yaml</text>
+  <text data-id="kata-compose-yaml" x="120" y="74" text-anchor="middle" class="sub">app definition</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="360" y="56" text-anchor="middle" class="label">kata wrapper</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">expand helpers + merge config</text>
+  <rect data-id="kata-wrapper" x="270" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="kata-wrapper" x="360" y="56" text-anchor="middle" class="label">kata wrapper</text>
+  <text data-id="kata-wrapper" x="360" y="74" text-anchor="middle" class="sub">expand helpers + merge config</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Runtime helpers</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">Python · Node · PHP · Bun</text>
+  <rect data-id="runtime-helpers" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="runtime-helpers" x="600" y="56" text-anchor="middle" class="label">Runtime helpers</text>
+  <text data-id="runtime-helpers" x="600" y="74" text-anchor="middle" class="sub">Python · Node · PHP · Bun</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Generated compose</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">.docker-compose.yaml</text>
+  <rect data-id="generated-compose" x="510" y="118" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="generated-compose" x="600" y="144" text-anchor="middle" class="label">Generated compose</text>
+  <text data-id="generated-compose" x="600" y="162" text-anchor="middle" class="sub">.docker-compose.yaml</text>
 
-  <rect x="510" y="206" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="232" text-anchor="middle" class="label">App layout</text>
-  <text x="600" y="250" text-anchor="middle" class="sub">code · data · config · logs</text>
+  <rect data-id="app-layout" x="510" y="206" width="180" height="60" rx="8" class="box"/>
+  <text data-id="app-layout" x="600" y="232" text-anchor="middle" class="label">App layout</text>
+  <text data-id="app-layout" x="600" y="250" text-anchor="middle" class="sub">code · data · config · logs</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Deploy</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Compose / Swarm</text>
+  <rect data-id="deploy" x="750" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="deploy" x="840" y="56" text-anchor="middle" class="label">Deploy</text>
+  <text data-id="deploy" x="840" y="74" text-anchor="middle" class="sub">Compose / Swarm</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,222 Q480,236 494,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="kata-compose-yaml" data-to="kata-wrapper" d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="kata-wrapper" data-to="runtime-helpers" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="kata-wrapper" data-to="generated-compose" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="kata-wrapper" data-to="app-layout" d="M450,68 L459,68 Q468,68 468,77 L468,222 Q468,236 482,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="generated-compose" data-to="deploy" d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="286" text-anchor="middle" class="sub">optional Traefik routing and deploy hooks sit on top of a predictable per-app Docker layout</text>
 </svg>

@@ -67,6 +67,7 @@ Some families, including Qwen3-TTS, LFM2, Hunyuan3D, Trellis2 and Z-Image, range
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -94,51 +95,44 @@ Some families, including Qwen3-TTS, LFM2, Hunyuan3D, Trellis2 and Z-Image, range
   </defs>
   <rect width="984" height="178" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Model weights</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">safetensors / GGUF</text>
+  <rect data-id="weights" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="weights" x="120" y="56" text-anchor="middle" class="label">Model weights</text>
+  <text data-id="weights" x="120" y="74" text-anchor="middle" class="sub">safetensors / GGUF</text>
 
   <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="364" y="56" text-anchor="middle" class="label">Model execution</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">model-specific graphs</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Model code</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">layers / loops</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Shared state</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">tensor / KV</text>
+  <rect data-id="dag" x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="dag" x="364" y="56" text-anchor="middle" class="label">Model execution</text>
+  <text data-id="dag" x="364" y="74" text-anchor="middle" class="sub">model-specific graphs</text>
+  <rect data-id="pattern" x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="pattern" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Model code</text>
+  <text data-id="pattern" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">layers / loops</text>
+  <rect data-id="fuse" x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="fuse" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Shared state</text>
+  <text data-id="fuse" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">tensor / KV</text>
 
   <rect x="510" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="522" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="612" y="64" text-anchor="middle" class="label">Compute backends</text>
-  <rect x="526" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="567" y="119" text-anchor="middle" class="label" style="font-size:11px">CPU kernels</text>
-  <text x="567" y="133" text-anchor="middle" class="sub" style="font-size:9px">Go + assembly</text>
-  <rect x="616" y="98" width="82" height="48" rx="6" class="box-slate"/>
-  <text x="657" y="119" text-anchor="middle" class="label" style="font-size:11px">NVIDIA</text>
-  <text x="657" y="133" text-anchor="middle" class="sub" style="font-size:9px">driver / PTX</text>
+  <rect data-id="backends" x="522" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="backends" x="612" y="64" text-anchor="middle" class="label">Compute backends</text>
+  <rect data-id="simd" x="526" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="simd" x="567" y="119" text-anchor="middle" class="label" style="font-size:11px">CPU kernels</text>
+  <text data-id="simd" x="567" y="133" text-anchor="middle" class="sub" style="font-size:9px">Go + assembly</text>
+  <rect data-id="gpu" x="616" y="98" width="82" height="48" rx="6" class="box-slate"/>
+  <text data-id="gpu" x="657" y="119" text-anchor="middle" class="label" style="font-size:11px">NVIDIA</text>
+  <text data-id="gpu" x="657" y="133" text-anchor="middle" class="sub" style="font-size:9px">driver / PTX</text>
 
   <rect x="758" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="770" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="860" y="64" text-anchor="middle" class="label">Inference tools</text>
-  <rect x="774" y="98" width="82" height="48" rx="6" class="box-orange"/>
-  <text x="815" y="119" text-anchor="middle" class="label" style="font-size:11px">Text</text>
-  <text x="815" y="133" text-anchor="middle" class="sub" style="font-size:9px">LLMs / vectors</text>
-  <rect x="864" y="98" width="82" height="48" rx="6" class="box-orange"/>
-  <text x="905" y="119" text-anchor="middle" class="label" style="font-size:11px">Speech</text>
-  <text x="905" y="133" text-anchor="middle" class="sub" style="font-size:9px">text / speakers</text>
+  <rect data-id="models" x="770" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="models" x="860" y="64" text-anchor="middle" class="label">Inference tools</text>
+  <rect data-id="llama" x="774" y="98" width="82" height="48" rx="6" class="box-orange"/>
+  <text data-id="llama" x="815" y="119" text-anchor="middle" class="label" style="font-size:11px">Text</text>
+  <text data-id="llama" x="815" y="133" text-anchor="middle" class="sub" style="font-size:9px">LLMs / vectors</text>
+  <rect data-id="bert" x="864" y="98" width="82" height="48" rx="6" class="box-orange"/>
+  <text data-id="bert" x="905" y="119" text-anchor="middle" class="label" style="font-size:11px">Speech</text>
+  <text data-id="bert" x="905" y="133" text-anchor="middle" class="sub" style="font-size:9px">text / speakers</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L522,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M702,60 L770,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="weights" data-to="dag" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="dag" data-to="backends" d="M454,60 L522,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="backends" data-to="models" d="M702,60 L770,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="492" y="174" text-anchor="middle" class="sub">Shared loaders and kernels for local model inference</text>
 </svg>
-
-## Posts
-- [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
-- [The MilkV Jupiter 2/SpacemiT K3](https://taoofmac.com/space/reviews/2026/06/11/1830) — 2026-06-11
-- [Notes for May 3-10](https://taoofmac.com/space/notes/2026/05/10/1433) — 2026-05-10
-- [The Local AI Moat](https://taoofmac.com/space/blog/2026/05/09/2130) — 2026-05-09
-- [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03

@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,30 +46,30 @@
   </defs>
   <rect width="960" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Media file</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">MP4 / MOV / MP3 / MKV</text>
+  <rect data-id="media-file" x="30" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="media-file" x="120" y="56" text-anchor="middle" class="label">Media file</text>
+  <text data-id="media-file" x="120" y="74" text-anchor="middle" class="sub">MP4 / MOV / MP3 / MKV</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="56" text-anchor="middle" class="label">ffmpeg</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">extract 16 kHz mono WAV</text>
+  <rect data-id="ffmpeg" x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="ffmpeg" x="360" y="56" text-anchor="middle" class="label">ffmpeg</text>
+  <text data-id="ffmpeg" x="360" y="74" text-anchor="middle" class="sub">extract 16 kHz mono WAV</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Azure Speech</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">batch transcription</text>
+  <rect data-id="azure-speech" x="510" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="azure-speech" x="600" y="56" text-anchor="middle" class="label">Azure Speech</text>
+  <text data-id="azure-speech" x="600" y="74" text-anchor="middle" class="sub">batch transcription</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Transcript data</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">normalised JSON</text>
+  <rect data-id="transcript" x="750" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text data-id="transcript" x="840" y="56" text-anchor="middle" class="label">Transcript data</text>
+  <text data-id="transcript" x="840" y="74" text-anchor="middle" class="sub">normalised JSON</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="144" text-anchor="middle" class="label">Subtitles</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">optional WebVTT</text>
+  <rect data-id="subtitles" x="750" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="subtitles" x="840" y="144" text-anchor="middle" class="label">Subtitles</text>
+  <text data-id="subtitles" x="840" y="162" text-anchor="middle" class="sub">optional WebVTT</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L706,60 Q720,60 720,74 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="media-file" data-to="ffmpeg" d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="ffmpeg" data-to="azure-speech" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="azure-speech" data-to="transcript" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="azure-speech" data-to="subtitles" d="M690,52 L706,52 Q720,52 720,66 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="198" text-anchor="middle" class="sub">batch transcription returns speaker-attributed JSON and optional WebVTT</text>
 </svg>

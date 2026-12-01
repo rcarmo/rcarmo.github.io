@@ -52,6 +52,7 @@ Copies the scripts and entries into place, clears `~/.cache/thumbnails` and rest
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -79,37 +80,37 @@ Copies the scripts and entries into place, clears `~/.cache/thumbnails` and rest
   </defs>
   <rect width="960" height="290" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Nautilus</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">GNOME 42+ · bwrap</text>
+  <rect data-id="nautilus" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="nautilus" x="120" y="56" text-anchor="middle" class="label">Nautilus</text>
+  <text data-id="nautilus" x="120" y="74" text-anchor="middle" class="sub">GNOME 42+ · bwrap</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="360" y="56" text-anchor="middle" class="label">.thumbnailer</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">MIME type to script</text>
+  <rect data-id="entries" x="270" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text data-id="entries" x="360" y="56" text-anchor="middle" class="label">.thumbnailer</text>
+  <text data-id="entries" x="360" y="74" text-anchor="middle" class="sub">MIME type to script</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">3MF / G-code</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">embedded slicer PNG</text>
+  <rect data-id="slicer" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="slicer" x="600" y="56" text-anchor="middle" class="label">3MF / G-code</text>
+  <text data-id="slicer" x="600" y="74" text-anchor="middle" class="sub">embedded slicer PNG</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="144" text-anchor="middle" class="label">SCAD / STL</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">openscad · xvfb-run</text>
+  <rect data-id="scad" x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="scad" x="600" y="144" text-anchor="middle" class="label">SCAD / STL</text>
+  <text data-id="scad" x="600" y="162" text-anchor="middle" class="sub">openscad · xvfb-run</text>
 
-  <rect x="510" y="206" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="600" y="232" text-anchor="middle" class="label">Blend</text>
-  <text x="600" y="250" text-anchor="middle" class="sub">blender-thumbnailer</text>
+  <rect data-id="blend" x="510" y="206" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="blend" x="600" y="232" text-anchor="middle" class="label">Blend</text>
+  <text data-id="blend" x="600" y="250" text-anchor="middle" class="sub">blender-thumbnailer</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">PNG thumbnail</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">~/.cache/thumbnails</text>
+  <rect data-id="thumb" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="thumb" x="840" y="56" text-anchor="middle" class="label">PNG thumbnail</text>
+  <text data-id="thumb" x="840" y="74" text-anchor="middle" class="sub">~/.cache/thumbnails</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,222 Q480,236 494,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,236 L706,236 Q720,236 720,222 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="nautilus" data-to="entries" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="entries" data-to="slicer" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="entries" data-to="scad" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="entries" data-to="blend" d="M450,68 L459,68 Q468,68 468,77 L468,222 Q468,236 482,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="slicer" data-to="thumb" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="scad" data-to="thumb" d="M690,148 L706,148 Q720,148 720,134 L720,66 Q720,52 734,52 L750,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="blend" data-to="thumb" d="M690,236 L699,236 Q708,236 708,227 L708,82 Q708,68 722,68 L750,68" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="286" text-anchor="middle" class="sub">GNOME thumbnailers for 3D printing formats</text>
 </svg>

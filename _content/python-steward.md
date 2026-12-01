@@ -56,6 +56,7 @@ Finds and loads `SKILL.md` files in the workspace.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -83,35 +84,35 @@ Finds and loads `SKILL.md` files in the workspace.
   </defs>
   <rect width="960" height="290" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Front ends</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">CLI · REPL · ACP</text>
+  <rect data-id="front" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="front" x="120" y="56" text-anchor="middle" class="label">Front ends</text>
+  <text data-id="front" x="120" y="74" text-anchor="middle" class="sub">CLI · REPL · ACP</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Runner</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">tool loop · max steps</text>
+  <rect data-id="runner" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="runner" x="360" y="56" text-anchor="middle" class="label">Runner</text>
+  <text data-id="runner" x="360" y="74" text-anchor="middle" class="sub">tool loop · max steps</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="600" y="56" text-anchor="middle" class="label">LLM provider</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">Azure · OpenAI · echo</text>
+  <rect data-id="llm" x="510" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="llm" x="600" y="56" text-anchor="middle" class="label">LLM provider</text>
+  <text data-id="llm" x="600" y="74" text-anchor="middle" class="sub">Azure · OpenAI · echo</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Tool registry</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">schemas from type hints</text>
+  <rect data-id="tools" x="510" y="118" width="180" height="60" rx="8" class="box-teal"/>
+  <text data-id="tools" x="600" y="144" text-anchor="middle" class="label">Tool registry</text>
+  <text data-id="tools" x="600" y="162" text-anchor="middle" class="sub">schemas from type hints</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="144" text-anchor="middle" class="label">Workspace</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">files · shell · git</text>
+  <rect data-id="ws" x="750" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="ws" x="840" y="144" text-anchor="middle" class="label">Workspace</text>
+  <text data-id="ws" x="840" y="162" text-anchor="middle" class="sub">files · shell · git</text>
 
-  <rect x="750" y="206" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="840" y="232" text-anchor="middle" class="label">MCP servers</text>
-  <text x="840" y="250" text-anchor="middle" class="sub">.steward/mcp.json</text>
+  <rect data-id="mcp" x="750" y="206" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="mcp" x="840" y="232" text-anchor="middle" class="label">MCP servers</text>
+  <text data-id="mcp" x="840" y="250" text-anchor="middle" class="sub">.steward/mcp.json</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,148 L706,148 Q720,148 720,162 L720,222 Q720,236 734,236 L750,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="front" data-to="runner" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="runner" data-to="llm" d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="runner" data-to="tools" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="tools" data-to="ws" d="M690,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="tools" data-to="mcp" d="M690,140 L706,140 Q720,140 720,154 L720,222 Q720,236 734,236 L750,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="286" text-anchor="middle" class="sub">Python CLI agent -- tool loop over Azure OpenAI or OpenAI-compatible models</text>
 </svg>

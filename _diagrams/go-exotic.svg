@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,36 +46,36 @@
   </defs>
   <rect width="1200" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">CLI / dashboard</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">plan · peers · routes · run</text>
+  <rect data-id="user" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="user" x="120" y="56" text-anchor="middle" class="label">CLI / dashboard</text>
+  <text data-id="user" x="120" y="74" text-anchor="middle" class="sub">plan · peers · routes · run</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Go service</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">local HTTP API</text>
+  <rect data-id="server" x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="server" x="360" y="56" text-anchor="middle" class="label">Go service</text>
+  <text data-id="server" x="360" y="74" text-anchor="middle" class="sub">local HTTP API</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Placement planner</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">memory-weighted layers</text>
+  <rect data-id="planner" x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="planner" x="600" y="56" text-anchor="middle" class="label">Placement planner</text>
+  <text data-id="planner" x="600" y="74" text-anchor="middle" class="sub">memory-weighted layers</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Simulator</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">routes · orchestration checks</text>
+  <rect data-id="sim" x="750" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="sim" x="840" y="56" text-anchor="middle" class="label">Simulator</text>
+  <text data-id="sim" x="840" y="74" text-anchor="middle" class="sub">routes · orchestration checks</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="144" text-anchor="middle" class="label">Local executor</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">go-pherence · opt-in</text>
+  <rect data-id="runtime" x="750" y="118" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="runtime" x="840" y="144" text-anchor="middle" class="label">Local executor</text>
+  <text data-id="runtime" x="840" y="162" text-anchor="middle" class="sub">go-pherence · opt-in</text>
 
-  <rect x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="1080" y="56" text-anchor="middle" class="label">Preview / result</text>
-  <text x="1080" y="74" text-anchor="middle" class="sub">JSON · D3 dashboard</text>
+  <rect data-id="output" x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="output" x="1080" y="56" text-anchor="middle" class="label">Preview / result</text>
+  <text data-id="output" x="1080" y="74" text-anchor="middle" class="sub">JSON · D3 dashboard</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M690,60 L706,60 Q720,60 720,74 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M930,148 L946,148 Q960,148 960,134 L960,74 Q960,60 974,60 L990,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="user" data-to="server" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="server" data-to="planner" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="planner" data-to="sim" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="planner" data-to="runtime" d="M690,52 L706,52 Q720,52 720,66 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="sim" data-to="output" d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="runtime" data-to="output" d="M930,148 L946,148 Q960,148 960,134 L960,66 Q960,52 974,52 L990,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="600" y="198" text-anchor="middle" class="sub">Deterministic shard planning with gated local execution</text>
 </svg>

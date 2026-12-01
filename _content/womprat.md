@@ -56,6 +56,7 @@ One `.exe`, with no installer or administrator rights, that needs the WebView2 r
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -83,35 +84,35 @@ One `.exe`, with no installer or administrator rights, that needs the WebView2 r
   </defs>
   <rect width="1058" height="178" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Desktop user</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Windows ARM64 / x64 · Linux</text>
+  <rect data-id="user" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="user" x="120" y="56" text-anchor="middle" class="label">Desktop user</text>
+  <text data-id="user" x="120" y="74" text-anchor="middle" class="sub">Windows ARM64 / x64 · Linux</text>
 
   <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="319" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="409" y="56" text-anchor="middle" class="label">Womprat</text>
-  <text x="409" y="74" text-anchor="middle" class="sub">Go · WebView2 / WebKitGTK</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-green"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">SSH tabs</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">host-key pinning</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-accent"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Browser tabs</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">loopback proxy</text>
-  <rect x="458" y="98" width="82" height="48" rx="6" class="box-orange"/>
-  <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">VNC / RDP</text>
-  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">WebSocket bridge</text>
+  <rect data-id="app" x="319" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="app" x="409" y="56" text-anchor="middle" class="label">Womprat</text>
+  <text data-id="app" x="409" y="74" text-anchor="middle" class="sub">Go · WebView2 / WebKitGTK</text>
+  <rect data-id="ssh" x="278" y="98" width="82" height="48" rx="6" class="box-green"/>
+  <text data-id="ssh" x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">SSH tabs</text>
+  <text data-id="ssh" x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">host-key pinning</text>
+  <rect data-id="browser" x="368" y="98" width="82" height="48" rx="6" class="box-accent"/>
+  <text data-id="browser" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Browser tabs</text>
+  <text data-id="browser" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">loopback proxy</text>
+  <rect data-id="remote" x="458" y="98" width="82" height="48" rx="6" class="box-orange"/>
+  <text data-id="remote" x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">VNC / RDP</text>
+  <text data-id="remote" x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">WebSocket bridge</text>
 
-  <rect x="608" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="698" y="56" text-anchor="middle" class="label">tsnet</text>
-  <text x="698" y="74" text-anchor="middle" class="sub">embedded node · fails closed</text>
+  <rect data-id="tsnet" x="608" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="tsnet" x="698" y="56" text-anchor="middle" class="label">tsnet</text>
+  <text data-id="tsnet" x="698" y="74" text-anchor="middle" class="sub">embedded node · fails closed</text>
 
-  <rect x="848" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="938" y="56" text-anchor="middle" class="label">Tailnet</text>
-  <text x="938" y="74" text-anchor="middle" class="sub">hosts + services</text>
+  <rect data-id="tailnet" x="848" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="tailnet" x="938" y="56" text-anchor="middle" class="label">Tailnet</text>
+  <text data-id="tailnet" x="938" y="74" text-anchor="middle" class="sub">hosts + services</text>
 
-  <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M499,60 L608,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M788,60 L848,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="user" data-to="app" d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="app" data-to="tsnet" d="M499,60 L608,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="tsnet" data-to="tailnet" d="M788,60 L848,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="529" y="174" text-anchor="middle" class="sub">Single-binary tailnet client - SSH, web, VNC and RDP tabs over an embedded tsnet node</text>
 </svg>

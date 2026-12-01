@@ -65,6 +65,7 @@ The build matrix produces a settings-reset image alongside the left and right ha
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -92,35 +93,35 @@ The build matrix produces a settings-reset image alongside the left and right ha
   </defs>
   <rect width="960" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">User keymap</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Base · Sym · Nav · Adjust</text>
+  <rect data-id="keymap" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="keymap" x="120" y="56" text-anchor="middle" class="label">User keymap</text>
+  <text data-id="keymap" x="120" y="74" text-anchor="middle" class="sub">Base · Sym · Nav · Adjust</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Build matrix</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">left · right · settings reset</text>
+  <rect data-id="matrix" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="matrix" x="360" y="56" text-anchor="middle" class="label">Build matrix</text>
+  <text data-id="matrix" x="360" y="74" text-anchor="middle" class="sub">left · right · settings reset</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">GitHub Actions</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">ZMK firmware build</text>
+  <rect data-id="ci" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="ci" x="600" y="56" text-anchor="middle" class="label">GitHub Actions</text>
+  <text data-id="ci" x="600" y="74" text-anchor="middle" class="sub">ZMK firmware build</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="600" y="144" text-anchor="middle" class="label">ZMK Studio</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">USB RPC · locked</text>
+  <rect data-id="studio" x="510" y="118" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="studio" x="600" y="144" text-anchor="middle" class="label">ZMK Studio</text>
+  <text data-id="studio" x="600" y="162" text-anchor="middle" class="sub">USB RPC · locked</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">UF2 firmware</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">XIAO BLE halves</text>
+  <rect data-id="firmware" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="firmware" x="840" y="56" text-anchor="middle" class="label">UF2 firmware</text>
+  <text data-id="firmware" x="840" y="74" text-anchor="middle" class="sub">XIAO BLE halves</text>
 
-  <rect x="750" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="840" y="144" text-anchor="middle" class="label">Live keymap</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">layer edits without reflashing</text>
+  <rect data-id="runtime" x="750" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="runtime" x="840" y="144" text-anchor="middle" class="label">Live keymap</text>
+  <text data-id="runtime" x="840" y="162" text-anchor="middle" class="sub">layer edits without reflashing</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,148 L750,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="keymap" data-to="matrix" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="matrix" data-to="ci" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="ci" data-to="firmware" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="firmware" data-to="runtime" d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="studio" data-to="runtime" d="M690,148 L750,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="480" y="198" text-anchor="middle" class="sub">Totem keymap build and live Studio editing</text>
 </svg>

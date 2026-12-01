@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,15 +46,15 @@
   </defs>
   <rect width="480" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Previous core</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">68030 / 68040</text>
+  <rect data-id="previous-core" x="30" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="previous-core" x="120" y="56" text-anchor="middle" class="label">Previous core</text>
+  <text data-id="previous-core" x="120" y="74" text-anchor="middle" class="sub">68030 / 68040</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="360" y="56" text-anchor="middle" class="label">ARM64 Host</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Orange Pi</text>
+  <rect data-id="arm64-host" x="270" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="arm64-host" x="360" y="56" text-anchor="middle" class="label">ARM64 Host</text>
+  <text data-id="arm64-host" x="360" y="74" text-anchor="middle" class="sub">Orange Pi</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="previous-core" data-to="arm64-host" d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="240" y="110" text-anchor="middle" class="sub">macemu-jit</text>
 </svg>

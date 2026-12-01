@@ -52,6 +52,7 @@ Runs on Python 3.10 or later with BeautifulSoup and html5lib alone; lxml is an o
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -79,32 +80,32 @@ Runs on Python 3.10 or later with BeautifulSoup and html5lib alone; lxml is an o
   </defs>
   <rect width="968" height="178" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Raw HTML</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">web page / email</text>
+  <rect data-id="html" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="html" x="120" y="56" text-anchor="middle" class="label">Raw HTML</text>
+  <text data-id="html" x="120" y="74" text-anchor="middle" class="sub">web page / email</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">html5lib parser</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">spec-compliant DOM</text>
+  <rect data-id="parser" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="parser" x="360" y="56" text-anchor="middle" class="label">html5lib parser</text>
+  <text data-id="parser" x="360" y="74" text-anchor="middle" class="sub">spec-compliant DOM</text>
 
   <rect x="502" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="514" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="604" y="56" text-anchor="middle" class="label">Block scorer</text>
-  <text x="604" y="74" text-anchor="middle" class="sub">text density · link ratio</text>
-  <rect x="518" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">Strip</text>
-  <text x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">ads · nav · junk</text>
-  <rect x="608" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">Normalize</text>
-  <text x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">whitespace · tags</text>
+  <rect data-id="scorer" x="514" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="scorer" x="604" y="56" text-anchor="middle" class="label">Block scorer</text>
+  <text data-id="scorer" x="604" y="74" text-anchor="middle" class="sub">text density · link ratio</text>
+  <rect data-id="strip" x="518" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="strip" x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">Strip</text>
+  <text data-id="strip" x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">ads · nav · junk</text>
+  <rect data-id="norm" x="608" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text data-id="norm" x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">Normalize</text>
+  <text data-id="norm" x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">whitespace · tags</text>
 
-  <rect x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="848" y="56" text-anchor="middle" class="label">Clean article</text>
-  <text x="848" y="74" text-anchor="middle" class="sub">sanitized HTML</text>
+  <rect data-id="article" x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="article" x="848" y="56" text-anchor="middle" class="label">Clean article</text>
+  <text data-id="article" x="848" y="74" text-anchor="middle" class="sub">sanitized HTML</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L514,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M694,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="html" data-to="parser" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="parser" data-to="scorer" d="M450,60 L514,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="scorer" data-to="article" d="M694,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="484" y="174" text-anchor="middle" class="sub">Readability decruft — extract article content from any web page</text>
 </svg>

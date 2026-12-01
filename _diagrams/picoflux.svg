@@ -18,6 +18,7 @@
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
+    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -45,36 +46,36 @@
   </defs>
   <rect width="1200" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">RSS / Atom feeds</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">scheduled refresh</text>
+  <rect data-id="feeds" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="feeds" x="120" y="56" text-anchor="middle" class="label">RSS / Atom feeds</text>
+  <text data-id="feeds" x="120" y="74" text-anchor="middle" class="sub">scheduled refresh</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Miniflux services</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">fetch · parse · scrape</text>
+  <rect data-id="fetch" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="fetch" x="360" y="56" text-anchor="middle" class="label">Miniflux services</text>
+  <text data-id="fetch" x="360" y="74" text-anchor="middle" class="sub">fetch · parse · scrape</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="56" text-anchor="middle" class="label">SQLite database</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">WAL · foreign keys</text>
+  <rect data-id="db" x="510" y="30" width="180" height="60" rx="8" class="box"/>
+  <text data-id="db" x="600" y="56" text-anchor="middle" class="label">SQLite database</text>
+  <text data-id="db" x="600" y="74" text-anchor="middle" class="sub">WAL · foreign keys</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="144" text-anchor="middle" class="label">FTS5 search</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">triggers · BM25 · recency</text>
+  <rect data-id="fts" x="510" y="118" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="fts" x="600" y="144" text-anchor="middle" class="label">FTS5 search</text>
+  <text data-id="fts" x="600" y="162" text-anchor="middle" class="sub">triggers · BM25 · recency</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Picoflux server</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">web · REST · Fever · GReader</text>
+  <rect data-id="api" x="750" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="api" x="840" y="56" text-anchor="middle" class="label">Picoflux server</text>
+  <text data-id="api" x="840" y="74" text-anchor="middle" class="sub">web · REST · Fever · GReader</text>
 
-  <rect x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="1080" y="56" text-anchor="middle" class="label">Readers</text>
-  <text x="1080" y="74" text-anchor="middle" class="sub">browser · mobile clients</text>
+  <rect data-id="clients" x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="clients" x="1080" y="56" text-anchor="middle" class="label">Readers</text>
+  <text data-id="clients" x="1080" y="74" text-anchor="middle" class="sub">browser · mobile clients</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M600,90 L600,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="feeds" data-to="fetch" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="fetch" data-to="db" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="db" data-to="fts" d="M600,90 L600,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="db" data-to="api" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="fts" data-to="api" d="M690,148 L706,148 Q720,148 720,134 L720,66 Q720,52 734,52 L750,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="api" data-to="clients" d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="600" y="198" text-anchor="middle" class="sub">Miniflux feed processing with embedded SQLite storage</text>
 </svg>
