@@ -327,16 +327,31 @@ function buildOgCardSvg(opts: {
 
 const RSVG_CONVERT = ['/home/linuxbrew/.linuxbrew/bin/rsvg-convert', 'rsvg-convert'].find(p => { try { return Bun.spawnSync([p,'--version']).exitCode === 0; } catch { return false; } }) ?? 'rsvg-convert';
 
+// PNG rendering spawns one rsvg-convert per card (~100 ms each, mostly
+// process start-up), so queue the jobs and run them in parallel at the end.
+type PngJob = { svgPath: string; pngPath: string; failed: string; missing: string; removeSvg: boolean };
+const pngJobs: PngJob[] = [];
+
+async function renderPngJobs(): Promise<void> {
+  const queue = [...pngJobs];
+  const worker = async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      try {
+        const proc = Bun.spawn([RSVG_CONVERT, '-w', '1280', '-h', '640', '-o', job.pngPath, job.svgPath], { stdout: 'ignore', stderr: 'pipe' });
+        if (await proc.exited !== 0) console.warn(`  ⚠ ${job.failed}: ${await new Response(proc.stderr).text()}`);
+        if (job.removeSvg) unlinkSync(job.svgPath);
+      } catch {
+        console.warn(`  ⚠ rsvg-convert not available, skipping ${job.missing}`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, navigator.hardwareConcurrency || 4) }, worker));
+}
+
 function writeOgCard(name: string, svg: string): void {
   const svgPath = join(OG_OUT, `${name}.svg`);
-  const pngPath = join(OG_OUT, `${name}.png`);
   writeFileSync(svgPath, svg);
-  try {
-    const result = Bun.spawnSync([RSVG_CONVERT, '-w', '1280', '-h', '640', '-o', pngPath, svgPath]);
-    if (result.exitCode !== 0) console.warn(`  ⚠ rsvg-convert failed for ${name}: ${result.stderr}`);
-  } catch(e) {
-    console.warn(`  ⚠ rsvg-convert not available, skipping PNG for ${name}`);
-  }
+  pngJobs.push({ svgPath, pngPath: join(OG_OUT, `${name}.png`), failed: `rsvg-convert failed for ${name}`, missing: `PNG for ${name}`, removeSvg: false });
 }
 
 // ── Social card (1280×640, GitHub OG-style) ─────────────────────────────────
@@ -408,14 +423,8 @@ function writeSocialCard(id: string, svg: string): void {
   const svgPath = join(dir, 'social.svg');
   const pngPath = join(dir, 'social.png');
   writeFileSync(svgPath, svg);
-  try {
-    const result = Bun.spawnSync([RSVG_CONVERT, '-w', '1280', '-h', '640', '-o', pngPath, svgPath]);
-    if (result.exitCode !== 0) console.warn(`  ⚠ social card failed for ${id}: ${result.stderr}`);
-    // Remove intermediate SVG
-    unlinkSync(svgPath);
-  } catch(e) {
-    console.warn(`  ⚠ rsvg-convert not available, skipping social card for ${id}`);
-  }
+  // The intermediate SVG is removed once its PNG has been rendered.
+  pngJobs.push({ svgPath, pngPath, failed: `social card failed for ${id}`, missing: `social card for ${id}`, removeSvg: true });
 }
 
 function buildMetaTags(opts: {
@@ -1179,5 +1188,8 @@ for (const p of projects) {
 const indexHtml = proseDashesHtml(buildIndex(projects));
 writeFileSync(join(siteRoot, "index.html"), indexHtml);
 console.log(`  ✓ index.html`);
+
+await renderPngJobs();
+console.log(`  ✓ ${pngJobs.length} PNG cards`);
 
 console.log(`\nBuilt ${built} project pages, skipped ${readdirSync(CONTENT).filter(f=>f.endsWith('.md')).length - built}`);
