@@ -19,7 +19,7 @@ Start with `MAINTENANCE.md`: it is the handover runbook for page format, adding 
 
 ## Source and output
 
-`_content/`, `_diagrams/` and curated assets are source. Never edit generated HTML or remove curated assets as cleanup. `build.ts` stages a complete publishable site outside the checkout; it does not update tracked `assets/og` snapshots.
+`_content/`, `_diagrams/` and curated assets are source. Never edit generated HTML or remove curated assets as cleanup. `build.ts` stages a complete publishable site outside the checkout, including the generated `assets/og` cards; none are kept in the repository.
 
 ## Project-owned temporary paths
 
