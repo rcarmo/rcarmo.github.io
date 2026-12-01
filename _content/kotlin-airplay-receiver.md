@@ -55,7 +55,6 @@ Licensed under GPLv3 because of the retained native Playfair component. Vendored
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -112,7 +111,7 @@ Licensed under GPLv3 because of the retained native Playfair component. Vendored
 
   <path data-from="sender" data-to="app" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path data-from="app" data-to="video" d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path data-from="app" data-to="audio" d="M454,52 L472,52 Q486,52 486,66 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="app" data-to="audio" d="M454,60 L472,60 Q486,60 486,74 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path data-from="video" data-to="screen" d="M698,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="484" y="198" text-anchor="middle" class="sub">AirPlay mirroring to a Lenovo ThinkSmart View</text>

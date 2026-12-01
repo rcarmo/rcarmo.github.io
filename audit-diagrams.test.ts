@@ -183,7 +183,7 @@ describe("diagram SVG audit",()=>{
       {id:"a",label:"A",column:0,row:0},{id:"b",label:"B",column:0,row:1},{id:"c",label:"C",column:0,row:2},
     ],edges:[{from:"a",to:"c"},{from:"b",to:"a"}]};
     const svg=renderDiagram(graph);
-    expect(svg).toMatch(/data-from="a" data-to="c" d="M132,90 L132,99 Q/);
+    expect(svg).toContain('data-from="a" data-to="c" d="M210,60 L220,60 Q230,60 230,70 L230,226 Q230,236 220,236 L210,236"');
     expect(svg).toContain('data-from="b" data-to="a" d="M120,118 L120,90"');
     expect(await rules(graph,svg)).not.toContain("edge-through-node");
     expect(await rules(graph,svg)).not.toContain("edge-through-endpoint");
@@ -201,10 +201,62 @@ describe("diagram SVG audit",()=>{
     const graph:Graph={nodes:[{id:"group",label:"Group",column:0,row:0,children:[{id:"left",label:"Left"},{id:"right",label:"Right"}]}],edges:[{from:"group",to:"left"},{from:"left",to:"group"}]};
     const svg=renderDiagram(graph);
     expect(svg).toMatch(/data-from="group" data-to="left" d="M79,90 L79,98"/);
-    expect(svg).toMatch(/data-from="left" data-to="group" d="M79,98 L79,90"/);
+    expect(svg).toMatch(/data-from="left" data-to="group" d="M93,98 L93,90"/);
     const found=await rules(graph,svg);
     expect(found).not.toContain("edge-through-endpoint");
     expect(found).not.toContain("edge-through-node");
+    expect(found).not.toContain("edge-overlap");
+  });
+
+  test("converges fan-out and fan-in edges onto shared trunks without overlap warnings",async()=>{
+    const graph:Graph={
+      nodes:[
+        {id:"src",label:"Source",column:0,row:1},
+        {id:"t1",label:"Tier 1",column:1,row:0},
+        {id:"t2",label:"Tier 2",column:1,row:1},
+        {id:"t3",label:"Tier 3",column:1,row:2},
+        {id:"dst",label:"Result",column:2,row:1},
+      ],
+      edges:[
+        {from:"src",to:"t1"},{from:"src",to:"t2"},{from:"src",to:"t3"},
+        {from:"t1",to:"dst"},{from:"t2",to:"dst"},{from:"t3",to:"dst"},
+      ],
+    };
+    const svg=renderDiagram(graph);
+    expect(svg.match(/M210,148 /g)?.length).toBe(3);
+    expect(svg.match(/510,148"/g)?.length).toBe(3);
+    expect([...await rules(graph,svg)]).toEqual([]);
+  });
+
+  test("picks minimal-bend fallback routes and widens grouped label gaps",async()=>{
+    const reciprocal:Graph={
+      nodes:[{id:"r",label:"Root",column:0,row:0},{id:"a",label:"A",column:1,row:0},{id:"b",label:"B",column:2,row:0}],
+      edges:[{from:"r",to:"a"},{from:"a",to:"b"},{from:"b",to:"a"}],
+    };
+    const recSvg=renderDiagram(reciprocal);
+    expect(recSvg).toContain('data-from="a" data-to="b" d="M450,60 L510,60"');
+    expect(recSvg).toContain('data-from="b" data-to="a" d="M510,74 L450,74"');
+    expect([...await rules(reciprocal,recSvg)]).toEqual([]);
+
+    const uLoop:Graph={
+      nodes:[
+        {id:"r",label:"Root",column:0,row:0},
+        {id:"a",label:"A",column:1,row:0},{id:"mid",label:"Mid",column:2,row:0},{id:"c",label:"C",column:3,row:0},
+      ],
+      edges:[{from:"r",to:"a"},{from:"a",to:"mid"},{from:"mid",to:"c"},{from:"c",to:"a"}],
+    };
+    const uSvg=renderDiagram(uLoop);
+    expect(uSvg).toContain('data-from="c" data-to="a" d="M840,90 L840,100 Q840,110 830,110 L370,110 Q360,110 360,100 L360,90"');
+    expect([...await rules(uLoop,uSvg)]).toEqual([]);
+
+    const groupedLabel:Graph={
+      nodes:[
+        {id:"g",label:"Group",column:0,row:0,children:[{id:"c1",label:"C1"},{id:"c2",label:"C2"}]},
+        {id:"next",label:"Next",column:1,row:0},
+      ],
+      edges:[{from:"g",to:"next",label:"native code"}],
+    };
+    expect([...await rules(groupedLabel,renderDiagram(groupedLabel))]).toEqual([]);
   });
 
   test("routes between sibling children through their facing side ports",async()=>{

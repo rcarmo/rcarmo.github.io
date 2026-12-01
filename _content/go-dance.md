@@ -49,7 +49,6 @@ Linux and Windows binaries for AMD64 and ARM64, `linux/amd64` and `linux/arm64` 
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -94,7 +93,7 @@ Linux and Windows binaries for AMD64 and ARM64, `linux/amd64` and `linux/arm64` 
   <text data-id="certs" x="840" y="74" text-anchor="middle" class="sub">TLS · mTLS · ACME</text>
 
   <path data-from="browser" data-to="server" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text data-from="browser" data-to="server" x="240" y="52" text-anchor="middle" class="sub edge-label">HTTPS</text>
+  <text data-from="browser" data-to="server" x="240" y="54" text-anchor="middle" class="sub edge-label">HTTPS</text>
   <path data-from="server" data-to="ca" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path data-from="ca" data-to="certs" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 

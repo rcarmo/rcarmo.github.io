@@ -50,7 +50,6 @@ A FastAPI app for uploading an image and downloading the resulting video.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -102,7 +101,7 @@ A FastAPI app for uploading an image and downloading the resulting video.
   <text data-id="output" x="608" y="74" text-anchor="middle" class="sub">depth parallax</text>
 
   <path data-from="input" data-to="pipeline" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path data-from="weights" data-to="pipeline" d="M210,148 L228,148 Q242,148 242,134 L242,66 Q242,52 256,52 L274,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="weights" data-to="pipeline" d="M210,148 L228,148 Q242,148 242,134 L242,74 Q242,60 256,60 L274,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path data-from="pipeline" data-to="output" d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
   <text x="364" y="198" text-anchor="middle" class="sub">SHARP depth drives a local parallax-video fallback on Apple Silicon</text>

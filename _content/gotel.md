@@ -52,7 +52,6 @@ Receives traces on the usual ports: gRPC on 4317 and HTTP on 4318.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -101,7 +100,7 @@ Receives traces on the usual ports: gRPC on 4317 and HTTP on 4318.
   <text data-id="web" x="1080" y="74" text-anchor="middle" class="sub">Bun · port 3000</text>
 
   <path data-from="sources" data-to="collector" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text data-from="sources" data-to="collector" x="240" y="52" text-anchor="middle" class="sub edge-label">OTLP</text>
+  <text data-from="sources" data-to="collector" x="240" y="54" text-anchor="middle" class="sub edge-label">OTLP</text>
   <path data-from="collector" data-to="sqlite" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path data-from="sqlite" data-to="api" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path data-from="api" data-to="web" d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>

@@ -48,7 +48,6 @@ Python 3 with `zpool` from `zfsutils-linux` and `smartctl` from `smartmontools`;
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -101,7 +100,7 @@ Python 3 with `zpool` from `zfsutils-linux` and `smartctl` from `smartmontools`;
 
   <path data-from="cron" data-to="monitor" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path data-from="monitor" data-to="gotify" d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path data-from="monitor" data-to="pushover" d="M454,52 L472,52 Q486,52 486,66 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="monitor" data-to="pushover" d="M454,60 L472,60 Q486,60 486,74 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="364" y="198" text-anchor="middle" class="sub">Pool and SMART checks sent as Gotify or Pushover alerts</text>
 </svg>

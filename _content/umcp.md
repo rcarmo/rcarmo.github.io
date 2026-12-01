@@ -34,7 +34,7 @@ Name a method `tool_<name>` or `prompt_<name>` and it is discovered, described a
 - [Creating Per-Project MCP Servers](https://taoofmac.com/space/blog/2025/10/04/1111) — 2025-10-04
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 178">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 986 178">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -54,7 +54,6 @@ Name a method `tool_<name>` or `prompt_<name>` and it is discovered, described a
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -80,7 +79,7 @@ Name a method `tool_<name>` or `prompt_<name>` and it is discovered, described a
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="968" height="178" class="bg" rx="8"/>
+  <rect width="986" height="178" class="bg" rx="8"/>
 
   <rect data-id="code" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
   <text data-id="code" x="120" y="56" text-anchor="middle" class="label">Your Python code</text>
@@ -97,18 +96,18 @@ Name a method `tool_<name>` or `prompt_<name>` and it is discovered, described a
   <text data-id="schema" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Schema gen</text>
   <text data-id="schema" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">type hints</text>
 
-  <rect data-id="transport" x="518" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text data-id="transport" x="608" y="56" text-anchor="middle" class="label">Transport</text>
-  <text data-id="transport" x="608" y="74" text-anchor="middle" class="sub">stdio · SSE · TCP</text>
+  <rect data-id="transport" x="536" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="transport" x="626" y="56" text-anchor="middle" class="label">Transport</text>
+  <text data-id="transport" x="626" y="74" text-anchor="middle" class="sub">stdio · SSE · TCP</text>
 
-  <rect data-id="client" x="758" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text data-id="client" x="848" y="56" text-anchor="middle" class="label">MCP client</text>
-  <text data-id="client" x="848" y="74" text-anchor="middle" class="sub">Claude · Copilot · Pi</text>
+  <rect data-id="client" x="776" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="client" x="866" y="56" text-anchor="middle" class="label">MCP client</text>
+  <text data-id="client" x="866" y="74" text-anchor="middle" class="sub">Claude · Copilot · Pi</text>
 
   <path data-from="code" data-to="server" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path data-from="server" data-to="transport" d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <text data-from="server" data-to="transport" x="486" y="52" text-anchor="middle" class="sub edge-label">JSON-RPC</text>
-  <path data-from="transport" data-to="client" d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="server" data-to="transport" d="M454,60 L536,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="server" data-to="transport" x="501" y="54" text-anchor="middle" class="sub edge-label">JSON-RPC</text>
+  <path data-from="transport" data-to="client" d="M716,60 L776,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="484" y="174" text-anchor="middle" class="sub">Zero-dependency Python MCP framework — convention over decoration</text>
+  <text x="493" y="174" text-anchor="middle" class="sub">Zero-dependency Python MCP framework — convention over decoration</text>
 </svg>

@@ -54,7 +54,6 @@ Failures are written to `export_errors.log` in the export directory; progress go
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -110,7 +109,7 @@ Failures are written to `export_errors.log` in the export directory; progress go
 
   <path data-from="photos" data-to="cli" d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path data-from="cli" data-to="output" d="M499,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path data-from="cli" data-to="sidecars" d="M499,52 L540,52 Q554,52 554,66 L554,134 Q554,148 568,148 L608,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="cli" data-to="sidecars" d="M499,60 L540,60 Q554,60 554,74 L554,134 Q554,148 568,148 L608,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="409" y="198" text-anchor="middle" class="sub">Export a year or range of years from the Photos library into YYYY/MM folders</text>
 </svg>

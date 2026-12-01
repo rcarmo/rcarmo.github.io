@@ -357,6 +357,8 @@ function svgChecks(graph: GraphDef, svg: ParsedSvg, mapped: Map<string,Box>, fin
   }
   for(let i=0;i<count;i++)for(let j=i+1;j<count;j++){
     const a=graph.edges[i],b=graph.edges[j];
+    // Fan-out (same source) and fan-in (same target) converge on a shared trunk.
+    if(a.from===b.from||a.to===b.to)continue;
     const overlap=svg.edges[i].points.slice(1).some((p,x)=>svg.edges[j].points.slice(1).some((q,y)=>{
       const ap=svg.edges[i].points[x],bp=svg.edges[j].points[y];
       const vertical=ap.x===p.x&&bp.x===q.x&&Math.abs(ap.x-bp.x)<1;
@@ -365,7 +367,7 @@ function svgChecks(graph: GraphDef, svg: ParsedSvg, mapped: Map<string,Box>, fin
     }));
     if(overlap)findings.push(finding("warning","edge-overlap",`Edges ${a.from}->${a.to} and ${b.from}->${b.to} share a collinear segment`,`${a.from}-${a.to}-${b.from}-${b.to}`));
 
-    if(a.from===b.from||a.from===b.to||a.to===b.from||a.to===b.to)continue;
+    if(a.from===b.to||a.to===b.from)continue;
     const pa=svg.edges[i].points,pb=svg.edges[j].points;let cross:Point|null=null;
     for(let x=0;x<pa.length-1&&!cross;x++)for(let y=0;y<pb.length-1&&!cross;y++){const p=segmentIntersection(pa[x],pa[x+1],pb[y],pb[y+1]);if(p)cross=p;}
     if(cross)findings.push(finding("review","edge-crossing",`Edges ${a.from}->${a.to} and ${b.from}->${b.to} intersect`,`${a.from}-${a.to}-${b.from}-${b.to}`,{point:cross}));

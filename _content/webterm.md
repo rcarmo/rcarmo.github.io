@@ -56,7 +56,6 @@ A draggable on-screen keybar with Ctrl, Alt, Shift and Fn modifiers for phones a
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -105,11 +104,11 @@ A draggable on-screen keybar with Ctrl, Alt, Shift and Fn modifiers for phones a
   <text data-id="gote" x="840" y="74" text-anchor="middle" class="sub">screen state → PNG/SVG</text>
 
   <path data-from="browser" data-to="server" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text data-from="browser" data-to="server" x="240" y="52" text-anchor="middle" class="sub edge-label">WS</text>
-  <path data-from="sources" data-to="server" d="M210,148 L226,148 Q240,148 240,134 L240,66 Q240,52 254,52 L270,52" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="browser" data-to="server" x="240" y="54" text-anchor="middle" class="sub edge-label">WS</text>
+  <path data-from="sources" data-to="server" d="M210,148 L226,148 Q240,148 240,134 L240,74 Q240,60 254,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path data-from="server" data-to="pty" d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path data-from="pty" data-to="gote" d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path data-from="gote" data-to="server" d="M750,52 L734,52 Q720,52 720,66 L720,76 Q720,90 706,90 L450,90" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="gote" data-to="server" d="M840,90 L840,100 Q840,110 830,110 L370,110 Q360,110 360,100 L360,90" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="480" y="198" text-anchor="middle" class="sub">Go web terminal -- PTY sessions over WebSocket, dashboard thumbnails from go-te</text>
 </svg>

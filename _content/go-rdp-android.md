@@ -54,7 +54,6 @@ A standalone Go mock server and a scriptable probe client test the RDP path with
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -99,10 +98,10 @@ A standalone Go mock server and a scriptable probe client test the RDP path with
   <text data-id="a11y" x="600" y="162" text-anchor="middle" class="sub">client input as gestures</text>
 
   <path data-from="capture" data-to="core" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text data-from="capture" data-to="core" x="240" y="52" text-anchor="middle" class="sub edge-label">frames</text>
+  <text data-from="capture" data-to="core" x="240" y="54" text-anchor="middle" class="sub edge-label">frames</text>
   <path data-from="core" data-to="client" d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text data-from="core" data-to="client" x="480" y="52" text-anchor="middle" class="sub edge-label">RDP</text>
-  <path data-from="core" data-to="a11y" d="M450,52 L466,52 Q480,52 480,66 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="core" data-to="client" x="480" y="54" text-anchor="middle" class="sub edge-label">RDP</text>
+  <path data-from="core" data-to="a11y" d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="360" y="198" text-anchor="middle" class="sub">Android RDP server prototype -- Kotlin capture and input around a Go server core bound with gomobile</text>
 </svg>

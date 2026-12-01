@@ -35,7 +35,7 @@ A built-in VNC server with keyboard and mouse input for remote control.
 - [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1005 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -55,7 +55,6 @@ A built-in VNC server with keyboard and mouse input for remote control.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -81,7 +80,7 @@ A built-in VNC server with keyboard and mouse input for remote control.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="968" height="202" class="bg" rx="8"/>
+  <rect width="1005" height="202" class="bg" rx="8"/>
 
   <rect data-id="guest" x="30" y="30" width="180" height="60" rx="8" class="box-warm"/>
   <text data-id="guest" x="120" y="56" text-anchor="middle" class="label">68K / PPC</text>
@@ -98,23 +97,23 @@ A built-in VNC server with keyboard and mouse input for remote control.
   <text data-id="ss" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">SheepShaver</text>
   <text data-id="ss" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">PowerPC</text>
 
-  <rect data-id="host" x="518" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text data-id="host" x="608" y="56" text-anchor="middle" class="label">Linux arm64 host</text>
-  <text data-id="host" x="608" y="74" text-anchor="middle" class="sub">e.g. Raspberry Pi</text>
+  <rect data-id="host" x="555" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text data-id="host" x="645" y="56" text-anchor="middle" class="label">Linux arm64 host</text>
+  <text data-id="host" x="645" y="74" text-anchor="middle" class="sub">e.g. Raspberry Pi</text>
 
-  <rect data-id="display" x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text data-id="display" x="848" y="56" text-anchor="middle" class="label">SDL2 display</text>
-  <text data-id="display" x="848" y="74" text-anchor="middle" class="sub">framebuffer / KMS</text>
+  <rect data-id="display" x="795" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="display" x="885" y="56" text-anchor="middle" class="label">SDL2 display</text>
+  <text data-id="display" x="885" y="74" text-anchor="middle" class="sub">framebuffer / KMS</text>
 
-  <rect data-id="vnc" x="758" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text data-id="vnc" x="848" y="144" text-anchor="middle" class="label">VNC server</text>
-  <text data-id="vnc" x="848" y="162" text-anchor="middle" class="sub">remote access</text>
+  <rect data-id="vnc" x="795" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="vnc" x="885" y="144" text-anchor="middle" class="label">VNC server</text>
+  <text data-id="vnc" x="885" y="162" text-anchor="middle" class="sub">remote access</text>
 
   <path data-from="guest" data-to="jits" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path data-from="jits" data-to="host" d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text data-from="jits" data-to="host" x="486" y="28" text-anchor="middle" class="sub edge-label">native code</text>
-  <path data-from="host" data-to="display" d="M698,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path data-from="host" data-to="vnc" d="M698,52 L714,52 Q728,52 728,66 L728,134 Q728,148 742,148 L758,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="jits" data-to="host" d="M454,60 L555,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="jits" data-to="host" x="511" y="54" text-anchor="middle" class="sub edge-label">native code</text>
+  <path data-from="host" data-to="display" d="M735,60 L795,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="host" data-to="vnc" d="M735,60 L751,60 Q765,60 765,74 L765,134 Q765,148 779,148 L795,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
-  <text x="484" y="198" text-anchor="middle" class="sub">Experimental ARM64 JITs for Basilisk II (68K) and SheepShaver (PowerPC) on Linux</text>
+  <text x="502.5" y="198" text-anchor="middle" class="sub">Experimental ARM64 JITs for Basilisk II (68K) and SheepShaver (PowerPC) on Linux</text>
 </svg>

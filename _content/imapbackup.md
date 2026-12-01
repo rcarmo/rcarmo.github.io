@@ -32,7 +32,7 @@ Folder names become dotted file names, or a Thunderbird-style `.sbd` directory l
 No dependencies beyond Python itself.
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 178">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 734 178">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -52,7 +52,6 @@ No dependencies beyond Python itself.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -78,7 +77,7 @@ No dependencies beyond Python itself.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="728" height="178" class="bg" rx="8"/>
+  <rect width="734" height="178" class="bg" rx="8"/>
 
   <rect data-id="imap-server" x="30" y="30" width="180" height="60" rx="8" class="box-indigo"/>
   <text data-id="imap-server" x="120" y="56" text-anchor="middle" class="label">IMAP server</text>
@@ -95,13 +94,13 @@ No dependencies beyond Python itself.
   <text data-id="fetch" x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Fetch new</text>
   <text data-id="fetch" x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">BODY.PEEK</text>
 
-  <rect data-id="mbox" x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text data-id="mbox" x="608" y="56" text-anchor="middle" class="label">Local mbox files</text>
-  <text data-id="mbox" x="608" y="74" text-anchor="middle" class="sub">one file per folder</text>
+  <rect data-id="mbox" x="524" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="mbox" x="614" y="56" text-anchor="middle" class="label">Local mbox files</text>
+  <text data-id="mbox" x="614" y="74" text-anchor="middle" class="sub">one file per folder</text>
 
   <path data-from="imap-server" data-to="imapbackup" d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path data-from="imapbackup" data-to="mbox" d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text data-from="imapbackup" data-to="mbox" x="486" y="52" text-anchor="middle" class="sub edge-label">append</text>
+  <path data-from="imapbackup" data-to="mbox" d="M454,60 L524,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="imapbackup" data-to="mbox" x="495" y="54" text-anchor="middle" class="sub edge-label">append</text>
 
-  <text x="364" y="174" text-anchor="middle" class="sub">Incremental runs append only messages whose Message-Id is not already saved</text>
+  <text x="367" y="174" text-anchor="middle" class="sub">Incremental runs append only messages whose Message-Id is not already saved</text>
 </svg>

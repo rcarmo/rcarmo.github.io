@@ -30,7 +30,7 @@ OpenAI, Azure OpenAI or a local model through LM Studio, chosen in `.env`.
 - [Notes for February 2-7](https://taoofmac.com/space/notes/2026/02/07/2000) — 2026-02-07
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1002 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -50,7 +50,6 @@ OpenAI, Azure OpenAI or a local model through LM Studio, chosen in `.env`.
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: 13px; font-weight: 600; }
     .sub { font-size: 11px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -76,7 +75,7 @@ OpenAI, Azure OpenAI or a local model through LM Studio, chosen in `.env`.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="968" height="202" class="bg" rx="8"/>
+  <rect width="1002" height="202" class="bg" rx="8"/>
 
   <rect x="22" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
   <rect data-id="browser" x="34" y="30" width="180" height="60" rx="8" class="box-accent"/>
@@ -88,33 +87,33 @@ OpenAI, Azure OpenAI or a local model through LM Studio, chosen in `.env`.
   <text data-id="chat" x="169" y="119" text-anchor="middle" class="label" style="font-size:11px">Chat sidebar</text>
   <text data-id="chat" x="169" y="133" text-anchor="middle" class="sub" style="font-size:9px">agent replies</text>
 
-  <rect data-id="server" x="278" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text data-id="server" x="368" y="56" text-anchor="middle" class="label">Bun server</text>
-  <text data-id="server" x="368" y="74" text-anchor="middle" class="sub">HTTP + WebSocket</text>
+  <rect data-id="server" x="302" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="server" x="392" y="56" text-anchor="middle" class="label">Bun server</text>
+  <text data-id="server" x="392" y="74" text-anchor="middle" class="sub">HTTP + WebSocket</text>
 
-  <rect data-id="agent" x="518" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text data-id="agent" x="608" y="56" text-anchor="middle" class="label">Agent loop</text>
-  <text data-id="agent" x="608" y="74" text-anchor="middle" class="sub">pattern + chat message</text>
+  <rect data-id="agent" x="542" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="agent" x="632" y="56" text-anchor="middle" class="label">Agent loop</text>
+  <text data-id="agent" x="632" y="74" text-anchor="middle" class="sub">pattern + chat message</text>
 
-  <rect data-id="tools" x="518" y="118" width="180" height="60" rx="8" class="box-teal"/>
-  <text data-id="tools" x="608" y="144" text-anchor="middle" class="label">Agent tools</text>
-  <text data-id="tools" x="608" y="162" text-anchor="middle" class="sub">set_pattern · play · set_tempo</text>
+  <rect data-id="tools" x="542" y="118" width="180" height="60" rx="8" class="box-teal"/>
+  <text data-id="tools" x="632" y="144" text-anchor="middle" class="label">Agent tools</text>
+  <text data-id="tools" x="632" y="162" text-anchor="middle" class="sub">set_pattern · play · set_tempo</text>
 
-  <rect data-id="llm" x="758" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text data-id="llm" x="848" y="56" text-anchor="middle" class="label">LLM provider</text>
-  <text data-id="llm" x="848" y="74" text-anchor="middle" class="sub">OpenAI / Azure / LM Studio</text>
+  <rect data-id="llm" x="792" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text data-id="llm" x="882" y="56" text-anchor="middle" class="label">LLM provider</text>
+  <text data-id="llm" x="882" y="74" text-anchor="middle" class="sub">OpenAI / Azure / LM Studio</text>
 
-  <rect data-id="audio" x="758" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text data-id="audio" x="848" y="144" text-anchor="middle" class="label">Web Audio</text>
-  <text data-id="audio" x="848" y="162" text-anchor="middle" class="sub">in-browser synthesis</text>
+  <rect data-id="audio" x="792" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="audio" x="882" y="144" text-anchor="middle" class="label">Web Audio</text>
+  <text data-id="audio" x="882" y="162" text-anchor="middle" class="sub">in-browser synthesis</text>
 
-  <path data-from="browser" data-to="server" d="M214,60 L278,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text data-from="browser" data-to="server" x="246" y="52" text-anchor="middle" class="sub edge-label">WebSocket</text>
-  <path data-from="server" data-to="agent" d="M458,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path data-from="agent" data-to="llm" d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path data-from="agent" data-to="tools" d="M608,90 L608,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path data-from="tools" data-to="audio" d="M698,148 L758,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <text data-from="tools" data-to="audio" x="728" y="140" text-anchor="middle" class="sub edge-label">playback</text>
+  <path data-from="browser" data-to="server" d="M214,60 L302,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text data-from="browser" data-to="server" x="264" y="54" text-anchor="middle" class="sub edge-label">WebSocket</text>
+  <path data-from="server" data-to="agent" d="M482,60 L542,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="agent" data-to="llm" d="M722,60 L792,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="agent" data-to="tools" d="M632,90 L632,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="tools" data-to="audio" d="M722,148 L792,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="tools" data-to="audio" x="757" y="142" text-anchor="middle" class="sub edge-label">playback</text>
 
-  <text x="484" y="198" text-anchor="middle" class="sub">Live coding with Strudel and an agent that edits the pattern through tools</text>
+  <text x="501" y="198" text-anchor="middle" class="sub">Live coding with Strudel and an agent that edits the pattern through tools</text>
 </svg>

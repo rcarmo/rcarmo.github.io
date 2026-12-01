@@ -1,11 +1,10 @@
-#!/usr/bin/env bun
 /**
- * diagram-render.ts — Build-time SVG diagram renderer.
+ * Diagram Renderer — JSON graph definition → clean inline SVG
  *
- * Input: JSON graph definition (nodes + edges)
+ * Input: JSON with nodes (grouped into columns/stages) and directed edges
  * Output: SVG with auto-layout (left-to-right), orthogonal arrows, dark/light theme
  *
- * Usage: bun diagram-render.ts <input.json> [output.svg]
+ * Usage: bun diagram-render.ts input.json [output.svg]
  *        or import { renderDiagram } from "./diagram-render.ts"
  */
 
@@ -68,7 +67,6 @@ interface GraphDef {
 
 // ── Layout constants ─────────────────────────────────────────────────────────
 
-const COL_WIDTH = 200;
 const COL_GAP = 60;
 const ROW_HEIGHT = 72;
 const ROW_GAP = 16;
@@ -85,7 +83,7 @@ const ARROW_R = 14;       // rounded corner radius for orthogonal bends
 const FONT_LABEL = 13;
 const FONT_SUB = 11;
 
-// ── Layout engine ────────────────────────────────────────────────────────────
+// ── Layout computation ───────────────────────────────────────────────────────
 
 interface LayoutNode {
   id: string;
@@ -108,10 +106,11 @@ interface LayoutNode {
 
 interface LayoutChild {
   id: string;
+  parentId: string;
+  parentCol: number;
   label: string;
   sub: string;
   style: string;
-  parentCol: number;
   x: number;
   y: number;
   w: number;
@@ -120,14 +119,21 @@ interface LayoutChild {
   cy: number;
 }
 
-function layoutNodes(nodes: NodeDef[]): { laid: LayoutNode[]; cols: number; maxY: number } {
+function layoutNodes(nodes: NodeDef[], edges: EdgeDef[] = []): { laid: LayoutNode[]; cols: number; maxY: number } {
   const byCol = new Map<number, NodeDef[]>();
+  const colById = new Map<string, number>();
+  const hasGroupById = new Set<string>();
   let autoCol = 0;
 
   for (const n of nodes) {
     const col = n.column ?? autoCol++;
     if (!byCol.has(col)) byCol.set(col, []);
     byCol.get(col)!.push({ ...n, column: col });
+    colById.set(n.id, col);
+    if (n.children?.length) {
+      hasGroupById.add(n.id);
+      for (const c of n.children) colById.set(c.id, col);
+    }
   }
 
   // Pass 1: compute the widest node in each column
@@ -143,13 +149,28 @@ function layoutNodes(nodes: NodeDef[]): { laid: LayoutNode[]; cols: number; maxY
     colMaxW.set(col, maxW);
   }
 
-  // Compute column X positions based on actual widths
+  // Compute column X positions, widening only gaps that carry a wide horizontal label
   const sortedCols = [...byCol.keys()].sort((a, b) => a - b);
+  const colIdx = new Map(sortedCols.map((c, i) => [c, i]));
+  const gapAfter = new Map<number, number>();
+  for (const e of edges) {
+    if (!e.label) continue;
+    const fc = colById.get(e.from), tc = colById.get(e.to);
+    if (fc === undefined || tc === undefined) continue;
+    const fi = colIdx.get(fc)!, ti = colIdx.get(tc)!;
+    if (Math.abs(ti - fi) !== 1) continue;
+    const leftCol = sortedCols[Math.min(fi, ti)];
+    const pad = (hasGroupById.has(fi < ti ? e.from : e.to) ? CHILD_PAD : 0) +
+                (hasGroupById.has(fi < ti ? e.to : e.from) ? CHILD_PAD : 0);
+    const needed = edgeLabelWidth(e.label) + 16 + pad;
+    if (needed > (gapAfter.get(leftCol) ?? COL_GAP)) gapAfter.set(leftCol, needed);
+  }
+
   const colX = new Map<number, number>();
   let curX = PAD_X;
   for (const col of sortedCols) {
     colX.set(col, curX);
-    curX += (colMaxW.get(col) || BOX_W) + COL_GAP;
+    curX += (colMaxW.get(col) || BOX_W) + (gapAfter.get(col) ?? COL_GAP);
   }
 
   // Pass 2: layout nodes with proper X positions
@@ -157,7 +178,8 @@ function layoutNodes(nodes: NodeDef[]): { laid: LayoutNode[]; cols: number; maxY
   let maxCol = 0;
   let maxY = 0;
 
-  for (const [col, colNodes] of byCol) {
+  for (const col of sortedCols) {
+    const colNodes = byCol.get(col)!;
     colNodes.sort((a, b) => (a.row ?? 0) - (b.row ?? 0));
     let nextY = PAD_Y;
     const baseX = colX.get(col) || PAD_X;
@@ -169,12 +191,10 @@ function layoutNodes(nodes: NodeDef[]): { laid: LayoutNode[]; cols: number; maxY
 
       let layoutChildren: LayoutChild[] | undefined;
       let groupH = BOX_H;
-      let groupW = BOX_W;
 
       if (hasChildren) {
         const kids = n.children!;
         const totalChildW = kids.length * CHILD_W + (kids.length - 1) * CHILD_GAP;
-        groupW = Math.max(BOX_W, totalChildW + CHILD_PAD * 2);
         const childStartX = baseX + (colW - totalChildW) / 2;
         const childY = y + BOX_H + CHILD_PAD;
         groupH = BOX_H + CHILD_PAD + CHILD_H + CHILD_PAD;
@@ -183,10 +203,11 @@ function layoutNodes(nodes: NodeDef[]): { laid: LayoutNode[]; cols: number; maxY
           const cx = childStartX + i * (CHILD_W + CHILD_GAP);
           return {
             id: c.id,
+            parentId: n.id,
+            parentCol: col,
             label: c.label,
             sub: c.sub || '',
             style: resolveStyle(c),
-            parentCol: col,
             x: cx, y: childY,
             w: CHILD_W, h: CHILD_H,
             cx: cx + CHILD_W / 2,
@@ -224,6 +245,10 @@ function layoutNodes(nodes: NodeDef[]): { laid: LayoutNode[]; cols: number; maxY
 }
 
 // ── Orthogonal arrow routing ─────────────────────────────────────────────────
+// Standard forward edges use orthoPath so fan-outs and fan-ins converge on a
+// shared horizontal stem and column-gap spine. Only edges whose standard route
+// would cross a box, or that point backwards to an earlier column, fall back
+// to gap/channel routing below.
 
 type Pt = [number, number];
 interface Rect { id: string; x: number; y: number; w: number; h: number }
@@ -231,9 +256,47 @@ type AnyNode = LayoutNode | LayoutChild;
 
 const innerX = (n: AnyNode) => 'parentX' in n ? n.parentX : n.x;
 const innerW = (n: AnyNode) => 'parentW' in n ? n.parentW : n.w;
-const colOf = (n: AnyNode) => 'col' in n ? n.col : n.parentCol;
 const rightOf = (n: AnyNode) => innerX(n) + innerW(n);
 const leftOf = (n: AnyNode) => innerX(n);
+const colOf = (n: AnyNode) => 'col' in n ? n.col : n.parentCol;
+
+function orthoPath(from: AnyNode, to: AnyNode, r: number): string {
+  const fromCol = colOf(from);
+  const toCol = colOf(to);
+  const isSameCol = fromCol >= 0 && toCol >= 0 && fromCol === toCol;
+
+  if (isSameCol) {
+    const down = to.cy >= from.cy;
+    const x = from.cx;
+    const y1 = down ? from.y + from.h : from.y;
+    const y2 = down ? to.y : to.y + to.h;
+    return `M${x},${y1} L${x},${y2}`;
+  }
+
+  // Horizontal with vertical offset — use inner parent rect bounds so fan-out
+  // and fan-in edges share a single clean stem and vertical spine.
+  const x1 = rightOf(from);
+  const y1 = from.cy;
+  const x2 = leftOf(to);
+  const y2 = to.cy;
+
+  if (Math.abs(y1 - y2) < 2) {
+    return `M${x1},${y1} L${x2},${y2}`;
+  }
+
+  const mx = Math.round((x1 + x2) / 2);
+  const dy = y2 > y1 ? 1 : -1;
+  const ar = Math.min(r, Math.abs(y2 - y1) / 2, Math.abs(mx - x1) / 2);
+
+  return [
+    `M${x1},${y1}`,
+    `L${mx - ar},${y1}`,
+    `Q${mx},${y1} ${mx},${y1 + dy * ar}`,
+    `L${mx},${y2 - dy * ar}`,
+    `Q${mx},${y2} ${mx + ar},${y2}`,
+    `L${x2},${y2}`,
+  ].join(' ');
+}
 
 function roundedPath(raw: Pt[], r: number): string {
   const pts = raw.filter((p, i) => i === 0 || p[0] !== raw[i - 1][0] || p[1] !== raw[i - 1][1])
@@ -251,7 +314,6 @@ function roundedPath(raw: Pt[], r: number): string {
   return out.join(' ');
 }
 
-// Axis-aligned segments only; the 1.5 px inset matches the diagram audit.
 function segmentHits(a: Pt, b: Pt, r: Rect, inset = 1.5): boolean {
   return Math.max(a[0], b[0]) > r.x + inset && Math.min(a[0], b[0]) < r.x + r.w - inset &&
     Math.max(a[1], b[1]) > r.y + inset && Math.min(a[1], b[1]) < r.y + r.h - inset;
@@ -259,11 +321,6 @@ function segmentHits(a: Pt, b: Pt, r: Rect, inset = 1.5): boolean {
 
 function clear(pts: Pt[], obstacles: Rect[], skip: Set<string>, checkEndpoints = false): boolean {
   return pts.every((p, i) => i === 0 || obstacles.every(o => (skip.has(o.id) && !checkEndpoints) || !segmentHits(pts[i - 1], p, o)));
-}
-
-function colBounds(laid: LayoutNode[], col: number): { left: number; right: number } {
-  const nodes = laid.filter(n => n.col === col);
-  return { left: Math.min(...nodes.map(n => n.x)), right: Math.max(...nodes.map(n => n.x + n.w)) };
 }
 
 function overlapsCollinear(a1: Pt, a2: Pt, b1: Pt, b2: Pt, min = 4): boolean {
@@ -274,170 +331,232 @@ function overlapsCollinear(a1: Pt, a2: Pt, b1: Pt, b2: Pt, min = 4): boolean {
   return false;
 }
 
-function routeOverlaps(a: Pt[], b: Pt[]): boolean {
-  for (let i = 1; i < a.length; i++) for (let j = 1; j < b.length; j++)
-    if (overlapsCollinear(a[i - 1], a[i], b[j - 1], b[j])) return true;
+function sharesNonConvergingSegment(pts: Pt[], fromId: string, toId: string, placed: { from: string; to: string; pts: Pt[] }[]): boolean {
+  for (const other of placed) {
+    // Edges sharing a source (fan-out) or target (fan-in) are meant to converge.
+    if (other.from === fromId || other.to === toId) continue;
+    for (let i = 1; i < pts.length; i++) for (let j = 1; j < other.pts.length; j++)
+      if (overlapsCollinear(pts[i - 1], pts[i], other.pts[j - 1], other.pts[j])) return true;
+  }
   return false;
 }
 
-function directRoute(from: AnyNode, to: AnyNode): Pt[] {
-  const fc = colOf(from), tc = colOf(to);
-  if (fc === tc) {
-    const down = to.cy >= from.cy;
-    return [[from.cx, down ? from.y + from.h : from.y], [to.cx, down ? to.y : to.y + to.h]];
-  }
-  const forward = tc > fc;
-  const x1 = forward ? rightOf(from) : leftOf(from);
-  const x2 = forward ? leftOf(to) : rightOf(to);
+function defaultPoints(from: AnyNode, to: AnyNode): Pt[] {
+  const x1 = rightOf(from), x2 = leftOf(to);
   if (Math.abs(from.cy - to.cy) < 2) return [[x1, from.cy], [x2, to.cy]];
   const mx = Math.round((x1 + x2) / 2);
   return [[x1, from.cy], [mx, from.cy], [mx, to.cy], [x2, to.cy]];
 }
 
-function routeCandidates(from: AnyNode, to: AnyNode, laid: LayoutNode[], obstacles: Rect[]): Pt[][] {
-  const fc = colOf(from), tc = colOf(to), skip = new Set([from.id, to.id]);
-  const result: Pt[][] = [];
-  if (fc === tc) {
-    const fromParent = 'parentCol' in from;
-    const toParent = 'parentCol' in to;
-    const sameGroupParentChild = (fromParent && !toParent && from.parentCol === to.col)
-      || (toParent && !fromParent && to.parentCol === from.col);
-    if (sameGroupParentChild) {
-      const parent = fromParent ? to : from, child = fromParent ? from : to;
-      const overlapLeft = Math.max(innerX(parent), child.x), overlapRight = Math.min(rightOf(parent), child.x + child.w);
-      if (overlapLeft <= overlapRight) {
-        const x = Math.round((overlapLeft + overlapRight) / 2);
-        const parentToChild: Pt[] = [[x, parent.y + parent.h], [x, child.y]];
-        const route = from === parent ? parentToChild : [...parentToChild].reverse();
-        if (clear(route, obstacles, skip, true)) result.push(route);
+function sameColRoute(from: AnyNode, to: AnyNode, laid: LayoutNode[], obstacles: Rect[], placed: { from: string; to: string; pts: Pt[] }[]): Pt[] | null {
+  const skip = new Set([from.id, to.id]);
+  const fromChild = 'parentId' in from, toChild = 'parentId' in to;
+  if ((fromChild && !toChild && from.parentId === to.id) || (toChild && !fromChild && to.parentId === from.id)) {
+    const parent = fromChild ? to : from, child = fromChild ? from : to;
+    const lo = Math.max(innerX(parent), child.x) + 8, hi = Math.min(rightOf(parent), child.x + child.w) - 8;
+    if (lo <= hi) {
+      const mid = Math.round((lo + hi) / 2);
+      for (const x of [mid, mid + 14, mid - 14]) {
+        if (x < lo || x > hi) continue;
+        const pts: Pt[] = from === parent ? [[x, parent.y + parent.h], [x, child.y]] : [[x, child.y], [x, parent.y + parent.h]];
+        if (clear(pts, obstacles, skip, true) && !sharesNonConvergingSegment(pts, from.id, to.id, placed)) return pts;
       }
     }
-    // Same-row children use their facing side ports; this avoids a diagonal
-    // through the source/target interiors before the lane search begins.
-    if (Math.abs(from.cy - to.cy) < 2 && Math.abs(from.cx - to.cx) > 2) {
-      const rightward = to.cx > from.cx;
-      const startX = rightward ? rightOf(from) : leftOf(from);
-      const endX = rightward ? leftOf(to) : rightOf(to);
-      const sideRoute: Pt[] = [[startX, from.cy], [endX, to.cy]];
-      if (clear(sideRoute, obstacles, skip, true)) result.push(sideRoute);
-    }
-    const down = to.cy >= from.cy;
-    const y1 = down ? from.y + from.h : from.y;
-    const y2 = down ? to.y : to.y + to.h;
-    if (Math.abs(from.cx - to.cx) < 2) {
-      const direct: Pt[] = [[from.cx, y1], [to.cx, y2]];
-      if (clear(direct, obstacles, skip, true)) result.push(direct);
-    }
-    const bounds = colBounds(laid, fc);
-    for (const offset of [6, 18, 30]) for (const side of [-1, 1]) for (const port of [12, -12, 0]) {
-      const lane = side < 0 ? bounds.left - offset : bounds.right + offset;
-      const fromX = from.cx + port, toX = to.cx + port;
-      const fromApproach = y1 + (down ? 12 + offset : -12 - offset);
-      const toApproach = y2 + (down ? -12 - offset : 12 + offset);
-      const pts: Pt[] = [[fromX, y1], [fromX, fromApproach], [lane, fromApproach], [lane, toApproach], [toX, toApproach], [toX, y2]];
-      if (clear(pts, obstacles, skip, true)) result.push(pts);
-    }
-    return result;
   }
+  if (Math.abs(from.cy - to.cy) < 2 && Math.abs(from.cx - to.cx) > 2) {
+    const right = to.cx > from.cx;
+    const pts: Pt[] = [[right ? rightOf(from) : leftOf(from), from.cy], [right ? leftOf(to) : rightOf(to), to.cy]];
+    if (clear(pts, obstacles, skip, true) && !sharesNonConvergingSegment(pts, from.id, to.id, placed)) return pts;
+  }
+  const down = to.cy >= from.cy;
+  const y1 = down ? from.y + from.h : from.y;
+  const y2 = down ? to.y : to.y + to.h;
+  if (Math.abs(from.cx - to.cx) < 2) {
+    const direct: Pt[] = [[from.cx, y1], [to.cx, y2]];
+    if (clear(direct, obstacles, skip, true) && !sharesNonConvergingSegment(direct, from.id, to.id, placed)) return direct;
+  }
+  const colNodes = laid.filter(n => n.col === colOf(from));
+  const colLeft = Math.min(...colNodes.map(n => n.x)), colRight = Math.max(...colNodes.map(n => n.x + n.w));
+  if (Math.abs(from.cx - to.cx) < 2) {
+    for (const dx of [14, -14]) {
+      const shifted: Pt[] = [[from.cx + dx, y1], [to.cx + dx, y2]];
+      if (clear(shifted, obstacles, skip, true) && !sharesNonConvergingSegment(shifted, from.id, to.id, placed)) return shifted;
+    }
+  }
+  // 2-bend C-route out of the box sides around an intervening row.
+  for (const offset of [20, 32]) for (const side of [1, -1]) {
+    const lane = side > 0 ? colRight + offset : colLeft - offset;
+    const sx = side > 0 ? rightOf(from) : leftOf(from);
+    const tx = side > 0 ? rightOf(to) : leftOf(to);
+    const pts: Pt[] = [[sx, from.cy], [lane, from.cy], [lane, to.cy], [tx, to.cy]];
+    if (clear(pts, obstacles, skip, true) && !sharesNonConvergingSegment(pts, from.id, to.id, placed)) return pts;
+  }
+  return null;
+}
 
+function fallbackRoute(from: AnyNode, to: AnyNode, laid: LayoutNode[], obstacles: Rect[], placed: { from: string; to: string; pts: Pt[] }[]): Pt[] | null {
+  const skip = new Set([from.id, to.id]);
+  const fc = colOf(from), tc = colOf(to);
   const forward = tc > fc;
-  const direct = directRoute(from, to);
-  if (forward && clear(direct, obstacles, skip)) result.push(direct);
-  const portOffsets = [0, -8, 8, -16, 16];
-  if (forward) for (const sourceOffset of portOffsets) for (const targetOffset of portOffsets) {
-    if (!sourceOffset && !targetOffset) continue;
-    const y1 = from.cy + sourceOffset, y2 = to.cy + targetOffset;
-    const x1 = rightOf(from), x2 = leftOf(to), mx = Math.round((x1+x2)/2);
-    const pts: Pt[] = Math.abs(y1-y2)<2 ? [[x1,y1],[x2,y2]] : [[x1,y1],[mx,y1],[mx,y2],[x2,y2]];
-    if (clear(pts,obstacles,skip)) result.push(pts);
-  }
-  const lo = Math.min(fc, tc), hi = Math.max(fc, tc);
-  const cols = [...new Set(laid.map(n => n.col))].filter(c => c >= lo && c <= hi).sort((a,b)=>a-b);
-  const gaps = cols.slice(0, -1).map((c, i) => Math.round((colBounds(laid, c).right + colBounds(laid, cols[i + 1]).left) / 2));
-  const ordered = forward ? [...gaps].reverse() : gaps;
   const x1 = forward ? rightOf(from) : leftOf(from);
   const x2 = forward ? leftOf(to) : rightOf(to);
-  for (const sourceOffset of portOffsets) for (const targetOffset of portOffsets) {
-    const y1 = from.cy + sourceOffset, y2 = (forward ? to.cy : to.y + to.h - 8) + targetOffset;
-    for (const shift of [0, -12, 12, -24, 24]) for (const base of ordered) {
-      const gx = base + shift;
-      const pts: Pt[] = [[x1, y1], [gx, y1], [gx, y2], [x2, y2]];
-      if (clear(pts, obstacles, skip)) result.push(pts);
+  const ok = (pts: Pt[]) => clear(pts, obstacles, skip, true) && !sharesNonConvergingSegment(pts, from.id, to.id, placed);
+
+  // 0 bends: straight horizontal anywhere in the vertical overlap of both boxes.
+  const overlapTop = Math.max(from.y + 12, to.y + 12);
+  const overlapBottom = Math.min(from.y + from.h - 12, to.y + to.h - 12);
+  if (overlapTop <= overlapBottom) {
+    const mid = Math.round((from.cy + to.cy) / 2);
+    for (const y of [mid, mid + 14, mid - 14]) {
+      if (y < overlapTop || y > overlapBottom) continue;
+      const straight: Pt[] = [[x1, y], [x2, y]];
+      if (ok(straight)) return straight;
     }
   }
-  if (!gaps.length) return result;
-  const spanned = laid.filter(n => n.col >= lo && n.col <= hi);
-  const topY = Math.min(...spanned.map(n => n.y));
-  // Prefer an upper channel when a grouped target makes the lower channel
-  // impassable. Both source and target stubs enter along the side normal.
-  for (const shift of [0, 12, 24, 36]) {
-    const channelY = Math.max(6, topY - 14 - shift);
-    const fromSide = forward ? rightOf(from) : leftOf(from);
-    const toSide = forward ? leftOf(to) : rightOf(to);
-    const firstGap = forward ? gaps[0] - shift / 2 : gaps[gaps.length - 1] + shift / 2;
-    const lastGap = forward ? gaps[gaps.length - 1] + 8 + shift / 2 : gaps[0] - 8 - shift / 2;
-    const sourceY = from.cy + (shift / 6 - 3);
-    const targetY = to.y - 12 - shift / 3;
-    const pts: Pt[] = [[fromSide, sourceY], [firstGap, sourceY], [firstGap, channelY], [lastGap, channelY], [lastGap, targetY], [to.cx, targetY], [to.cx, to.y]];
-    if (clear(pts, obstacles, skip)) result.push(pts);
+
+  // 1 bend: L-route (horizontal out of source into target top/bottom, or vertical out of source into target side).
+  if (Math.abs(to.cy - from.cy) >= 20) {
+    const toEdgeY = to.cy > from.cy ? to.y : to.y + to.h;
+    if ((forward && to.cx > x1 + 14) || (!forward && to.cx < x1 - 14)) {
+      const l1: Pt[] = [[x1, from.cy], [to.cx, from.cy], [to.cx, toEdgeY]];
+      if (ok(l1)) return l1;
+    }
+    const fromEdgeY = to.cy > from.cy ? from.y + from.h : from.y;
+    if ((forward && x2 > from.cx + 14) || (!forward && x2 < from.cx - 14)) {
+      const l2: Pt[] = [[from.cx, fromEdgeY], [from.cx, to.cy], [x2, to.cy]];
+      if (ok(l2)) return l2;
+    }
   }
-  const baseY = Math.max(...spanned.map(n => n.y + (n.groupH || n.h))) + 14;
+
+  const lo = Math.min(fc, tc), hi = Math.max(fc, tc);
+  const left = (c: number) => Math.min(...laid.filter(n => n.col === c).map(n => n.x));
+  const right = (c: number) => Math.max(...laid.filter(n => n.col === c).map(n => n.x + n.w));
+  const cols = [...new Set(laid.map(n => n.col))].filter(c => c >= lo && c <= hi).sort((a, b) => a - b);
+  const gaps = cols.slice(0, -1).map((c, i) => Math.round((right(c) + left(cols[i + 1])) / 2));
+  if (!gaps.length) return null;
+
+  // 2 bends: Z-route through a clear column gap.
+  const baseY2 = forward ? to.cy : to.y + to.h - 8;
+  for (const dy of [0, 12, -12]) for (const gx of forward ? [...gaps].reverse() : gaps) {
+    const pts: Pt[] = [[x1, from.cy + dy], [gx, from.cy + dy], [gx, baseY2 + (forward ? dy : 0)], [x2, baseY2 + (forward ? dy : 0)]];
+    if (ok(pts)) return pts;
+  }
+
+  const spanned = laid.filter(n => n.col >= lo && n.col <= hi);
+  const baseBottom = Math.max(...spanned.map(n => n.y + (n.groupH || n.h)));
   const side = forward ? 1 : -1;
   const nearGap = forward ? gaps[gaps.length - 1] : gaps[0];
-  const toBottom = to.y + to.h;
-  for (const shift of [0, 14, 28, 42]) {
-    const channelY = baseY + shift;
-    const gx = nearGap + side * (12 + shift / 2);
-    const ex = to.cx - side * (16 + shift / 3);
-    const approachY = toBottom + 14 + shift;
-    for (const startOffset of [-16, -8, 0, 8, 16]) {
-      const sx = from.cx + startOffset;
-      const fromSide = forward ? rightOf(from) : leftOf(from);
-      const entryGap = forward ? gaps[0] + startOffset / 2 : gaps[gaps.length - 1] + startOffset / 2;
-      const sidePts: Pt[] = [[fromSide, from.cy + startOffset / 2], [entryGap, from.cy + startOffset / 2], [entryGap, channelY], [gx, channelY], [gx, approachY], [ex, approachY], [ex, toBottom]];
-      if (clear(sidePts, obstacles, skip)) result.push(sidePts);
-      const pts: Pt[] = [[sx, from.y + from.h], [sx, channelY], [gx, channelY], [gx, approachY], [ex, approachY], [ex, toBottom]];
-      if (clear(pts, obstacles, skip)) result.push(pts);
+  const firstGap = forward ? gaps[0] : gaps[gaps.length - 1];
+  const fromHasKids = 'children' in from && !!from.children?.length;
+  const toHasKids = 'children' in to && !!to.children?.length;
+
+  // 2 bends: clean U-route below the spanned columns (bottom out -> across -> bottom in).
+  if (!fromHasKids && !toHasKids) {
+    for (const step of [0, 1, 2]) {
+      const channelY = baseBottom + 20 + step * 16;
+      const dx = step * 12;
+      const u: Pt[] = [[from.cx + dx, from.y + from.h], [from.cx + dx, channelY], [to.cx - side * dx, channelY], [to.cx - side * dx, to.y + to.h]];
+      if (ok(u)) return u;
     }
   }
-  return result;
-}
 
-interface LabelBox { x: number; y: number; w: number; h: number }
-const edgeLabelWidth = (text: string) => Math.ceil([...text].length * 5.7 + 4);
-
-function boxesOverlap(a: LabelBox, b: LabelBox, padding = 2): boolean {
-  return a.x-padding < b.x+b.w && a.x+a.w+padding > b.x && a.y-padding < b.y+b.h && a.y+a.h+padding > b.y;
-}
-
-function labelPoint(text: string, route: Pt[], reserved: Pt[][], placed: LabelBox[], obstacles: Rect[], widthLimit: number, heightLimit: number): { x: number; y: number; anchor: string; box: LabelBox } {
-  const width = edgeLabelWidth(text), height = 13;
-  const segments = route.slice(1).map((b, i) => ({ a: route[i], b, len: Math.hypot(b[0]-route[i][0], b[1]-route[i][1]) }))
-    .filter(s => s.len >= 12).sort((a,b)=>b.len-a.len);
-  for (const seg of segments) {
-    const horizontal = seg.a[1] === seg.b[1];
-    if (reserved.some(r => r.slice(1).some((b,i)=>overlapsCollinear(seg.a,seg.b,r[i],b)))) continue;
-    for (const ratio of [0.5, 0.3, 0.7]) {
-      const p = { x: Math.round(seg.a[0]+(seg.b[0]-seg.a[0])*ratio), y: Math.round(seg.a[1]+(seg.b[1]-seg.a[1])*ratio) };
-      const offsets = horizontal ? [-8, -32, -48, 13, 38, 54] : [0, 16, -16, 32, -32, 48];
-      const placements = horizontal
-        ? offsets.map(offset => ({ x:p.x, baseline:p.y+offset, anchor:"middle" }))
-        : offsets.flatMap(offset => [{ x:p.x+8, baseline:p.y+offset, anchor:"start" }, { x:p.x-8, baseline:p.y+offset, anchor:"end" }]);
-      for (const {x,baseline,anchor} of placements) {
-        const box = { x:anchor==="middle"?x-width/2:anchor==="end"?x-width:x, y:baseline-height, w:width, h:height };
-        const outside = box.x < 2 || box.y < 2 || box.x + box.w > widthLimit - 2 || box.y + box.h > heightLimit - 2;
-        const hits = outside || obstacles.some(o => boxesOverlap(box,o)) || placed.some(other => boxesOverlap(box,other));
-        if (!hits) return { x, y:baseline, anchor, box };
+  // 3 bends: bottom channel converging onto target's column-gap spine and side port,
+  // or leaving a grouped source's side into the bottom channel and target's bottom.
+  for (const step of [0, 1, 2]) {
+    const channelY = baseBottom + 20 + step * 16;
+    if (!fromHasKids) {
+      for (const gx of [nearGap, nearGap + side * (12 + step * 8)]) {
+        const intoSide: Pt[] = [[from.cx + step * 10, from.y + from.h], [from.cx + step * 10, channelY], [gx, channelY], [gx, to.cy], [x2, to.cy]];
+        if (ok(intoSide)) return intoSide;
       }
     }
+    if (!toHasKids) {
+      const fg = firstGap - side * (step ? 12 : 0);
+      const fromSide: Pt[] = [[x1, from.cy], [fg, from.cy], [fg, channelY], [to.cx - side * step * 12, channelY], [to.cx - side * step * 12, to.y + to.h]];
+      if (ok(fromSide)) return fromSide;
+    }
   }
-  const a=route[0],b=route[1]||a;
-  const x=Math.max(width/2+2,Math.min(widthLimit-width/2-2,Math.round((a[0]+b[0])/2)));
-  const y=Math.max(height+2,Math.min(heightLimit-2,Math.round((a[1]+b[1])/2)-7));
-  return {x,y,anchor:"middle",box:{x:x-width/2,y:y-height,w:width,h:height}};
+
+  // 4 bends: when both endpoints block bottom entry/exit, use side ports via both gaps.
+  for (const step of [0, 1, 2]) {
+    const channelY = baseBottom + 20 + step * 16;
+    const fg = firstGap - side * (12 + step * 8);
+    const gx = nearGap + side * (step ? 12 + step * 8 : 0);
+    const pts: Pt[] = [[x1, from.cy], [fg, from.cy], [fg, channelY], [gx, channelY], [gx, to.cy], [x2, to.cy]];
+    if (ok(pts)) return pts;
+  }
+
+  // Last resort: upper channel when every bottom route is blocked.
+  const topY = Math.min(...spanned.map(n => n.y));
+  for (const step of [0, 1]) {
+    const channelY = Math.max(12, topY - 16 - step * 14);
+    const pts: Pt[] = [[from.cx, from.y], [from.cx, channelY], [to.cx, channelY], [to.cx, to.y]];
+    if (ok(pts)) return pts;
+    const fg = firstGap - side * 10, lg = nearGap + side * 10;
+    const sidePts: Pt[] = [[x1, from.cy], [fg, from.cy], [fg, channelY], [lg, channelY], [lg, to.cy], [x2, to.cy]];
+    if (ok(sidePts)) return sidePts;
+  }
+  return null;
 }
 
-// ── SVG rendering ────────────────────────────────────────────────────────────
+// ── Edge label placement ─────────────────────────────────────────────────────
+
+interface LabelBox { x: number; y: number; w: number; h: number }
+const edgeLabelWidth = (text: string) => Math.ceil([...text].length * 6.2 + 4);
+const boxesHit = (a: LabelBox, b: LabelBox, pad = 2) =>
+  a.x - pad < b.x + b.w && a.x + a.w + pad > b.x && a.y - pad < b.y + b.h && a.y + a.h + pad > b.y;
+
+function placeLabel(
+  text: string, from: AnyNode, to: AnyNode, pts: Pt[], outDegree: number,
+  placed: LabelBox[], obstacles: Rect[], totalW: number, totalH: number,
+): { x: number; y: number; anchor: string; box: LabelBox } {
+  const w = edgeLabelWidth(text), h = 13;
+  const make = (x: number, y: number, anchor: string) => {
+    const bx = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+    return { x, y, anchor, box: { x: bx, y: y - 11, w, h } };
+  };
+  const fits = (box: LabelBox) =>
+    box.x >= 2 && box.y >= 2 && box.x + box.w <= totalW - 2 && box.y + box.h <= totalH - 2 &&
+    !obstacles.some(o => boxesHit(box, o)) && !placed.some(p => boxesHit(box, p));
+
+  const sameCol = colOf(from) === colOf(to);
+  const candidates: { x: number; y: number; anchor: string }[] = [];
+
+  if (sameCol && pts.length === 2 && pts[0][0] === pts[1][0]) {
+    candidates.push({ x: pts[0][0] + 12, y: Math.round((pts[0][1] + pts[1][1]) / 2) + 4, anchor: 'start' });
+  } else if (pts.length === 2 && pts[0][1] === pts[1][1]) {
+    // Centre in the visible gap outside any dashed child-group border.
+    const gapLeft = ('children' in from && from.children?.length) ? from.x + from.w + CHILD_PAD : rightOf(from);
+    const gapRight = ('children' in to && to.children?.length) ? to.x - CHILD_PAD : leftOf(to);
+    const lx = gapRight > gapLeft ? Math.round((gapLeft + gapRight) / 2) : Math.round((pts[0][0] + pts[1][0]) / 2);
+    candidates.push({ x: lx, y: pts[0][1] - 6, anchor: 'middle' }, { x: lx, y: pts[0][1] + 16, anchor: 'middle' });
+  } else if (pts.length === 4 && pts[0][1] === pts[1][1] && pts[2][1] === pts[3][1]) {
+    const mx = pts[1][0];
+    if (outDegree > 1 && Math.abs(to.cy - from.cy) > 10) {
+      // Fan-out branch: label near the target branch rather than the shared top stem.
+      candidates.push({ x: mx - 6, y: pts[2][1] - 4, anchor: 'end' });
+    }
+    candidates.push({ x: mx, y: Math.round(Math.min(from.cy, to.cy)) - 6, anchor: 'middle' });
+  }
+
+  const segs = pts.slice(1).map((b, i) => ({ a: pts[i], b, len: Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1]) }))
+    .filter(s => s.len >= 16).sort((a, b) => b.len - a.len);
+  for (const s of segs) {
+    const mx = Math.round((s.a[0] + s.b[0]) / 2), my = Math.round((s.a[1] + s.b[1]) / 2);
+    if (s.a[1] === s.b[1]) candidates.push({ x: mx, y: my - 6, anchor: 'middle' }, { x: mx, y: my + 15, anchor: 'middle' });
+    else candidates.push({ x: mx + 8, y: my + 4, anchor: 'start' }, { x: mx - 8, y: my + 4, anchor: 'end' });
+  }
+
+  for (const c of candidates) {
+    const m = make(c.x, c.y, c.anchor);
+    if (fits(m.box)) return m;
+  }
+  const a = pts[0], b = pts[1] || a;
+  const x = Math.max(Math.ceil(w / 2) + 2, Math.min(totalW - Math.ceil(w / 2) - 2, Math.round((a[0] + b[0]) / 2)));
+  const y = Math.max(13, Math.min(totalH - 3, Math.round((a[1] + b[1]) / 2) - 6));
+  return make(x, y, 'middle');
+}
+
 // ── SVG rendering ────────────────────────────────────────────────────────────
 
 const THEME_CSS = `
@@ -459,7 +578,6 @@ const THEME_CSS = `
     text { font-family: -apple-system, "Segoe UI", Helvetica, sans-serif; }
     .label { font-size: ${FONT_LABEL}px; font-weight: 600; }
     .sub { font-size: ${FONT_SUB}px; }
-    .edge-label { font-size: 10px; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: transparent; }
       .box { fill: #1a1e2a; stroke: #505050; }
@@ -478,9 +596,8 @@ const THEME_CSS = `
     }`;
 
 export function renderDiagram(graph: GraphDef): string {
-  const { laid, cols, maxY } = layoutNodes(graph.nodes);
-  // Build node map including children
-  const nodeMap = new Map<string, LayoutNode | LayoutChild>();
+  const { laid, maxY } = layoutNodes(graph.nodes, graph.edges);
+  const nodeMap = new Map<string, AnyNode>();
   for (const n of laid) {
     nodeMap.set(n.id, n);
     if (n.children) for (const c of n.children) nodeMap.set(c.id, c);
@@ -490,49 +607,72 @@ export function renderDiagram(graph: GraphDef): string {
     { id: n.id, x: n.parentX, y: n.y, w: n.parentW, h: n.h },
     ...(n.children || []).map(c => ({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h })),
   ]);
-  const routes = new Map<EdgeDef, Pt[]>();
-  const usedRoutes: Pt[][] = [];
+  const outDegree = new Map<string, number>();
+  for (const e of graph.edges) outDegree.set(e.from, (outDegree.get(e.from) || 0) + 1);
+
+  const routes = new Map<EdgeDef, { d: string; pts: Pt[] }>();
+  const placed: { from: string; to: string; pts: Pt[] }[] = [];
   let routedMaxX = 0, routedMaxY = 0;
+
   for (const e of graph.edges) {
     const from = nodeMap.get(e.from), to = nodeMap.get(e.to);
     if (!from || !to) continue;
-    const candidates = routeCandidates(from, to, laid, obstacles);
-    const parentChild = ('parentCol' in from && laid.find(n => n.id === e.to)?.children?.some(c => c.id === e.from))
-      || ('parentCol' in to && laid.find(n => n.id === e.from)?.children?.some(c => c.id === e.to));
-    const pts = (parentChild && candidates[0])
-      || candidates.find(candidate => !usedRoutes.some(route => routeOverlaps(candidate, route)))
-      || candidates[0]
-      || directRoute(from, to);
-    routes.set(e, pts);
-    usedRoutes.push(pts);
-    routedMaxX = Math.max(routedMaxX, ...pts.map(p => p[0]));
-    routedMaxY = Math.max(routedMaxY, ...pts.map(p => p[1]));
+    const fc = colOf(from), tc = colOf(to);
+    const skip = new Set([from.id, to.id]);
+
+    if (fc === tc) {
+      const pts = sameColRoute(from, to, laid, obstacles, placed);
+      if (pts) {
+        const d = pts.length === 2 ? `M${pts[0][0]},${pts[0][1]} L${pts[1][0]},${pts[1][1]}` : roundedPath(pts, ARROW_R);
+        routes.set(e, { d, pts });
+        placed.push({ from: e.from, to: e.to, pts });
+        routedMaxX = Math.max(routedMaxX, ...pts.map(p => p[0]));
+        routedMaxY = Math.max(routedMaxY, ...pts.map(p => p[1]));
+        continue;
+      }
+    }
+
+    if (tc > fc) {
+      const def = defaultPoints(from, to);
+      if (clear(def, obstacles, skip)) {
+        routes.set(e, { d: orthoPath(from, to, ARROW_R), pts: def });
+        placed.push({ from: e.from, to: e.to, pts: def });
+        continue;
+      }
+    }
+
+    const fb = fallbackRoute(from, to, laid, obstacles, placed);
+    if (fb) {
+      routes.set(e, { d: roundedPath(fb, ARROW_R), pts: fb });
+      placed.push({ from: e.from, to: e.to, pts: fb });
+      routedMaxX = Math.max(routedMaxX, ...fb.map(p => p[0]));
+      routedMaxY = Math.max(routedMaxY, ...fb.map(p => p[1]));
+    } else {
+      const def = defaultPoints(from, to);
+      routes.set(e, { d: orthoPath(from, to, ARROW_R), pts: def });
+    }
   }
 
-  // Compute total width accounting for nodes wider than COL_WIDTH
   let maxRight = 0;
-  for (const n of laid) {
-    maxRight = Math.max(maxRight, n.x + n.w);
+  for (const n of laid) maxRight = Math.max(maxRight, n.x + n.w);
+  for (const { e, label } of graph.edges.map(e => ({ e, label: e.label })).filter(x => x.label)) {
+    const r = routes.get(e);
+    if (r) maxRight = Math.max(maxRight, Math.round((r.pts[0][0] + (r.pts[1]?.[0] ?? r.pts[0][0])) / 2) + Math.ceil(edgeLabelWidth(label!) / 2) - PAD_X + 4);
   }
   const totalW = Math.max(maxRight, routedMaxX) + PAD_X;
-  const routeBottom = routedMaxY ? routedMaxY + (graph.edges.some(edge => edge.label) ? 18 : 4) : 0;
-  const totalH = Math.max(maxY + (graph.title ? 24 : 10), routeBottom + (graph.title ? 24 : 0));
+  const totalH = Math.max(maxY, routedMaxY ? routedMaxY + 4 : 0) + (graph.title ? 24 : 10);
 
   // Nodes SVG
   const nodesSvg = laid.map(n => {
     const labelY = n.sub ? n.y + n.h / 2 - 4 : n.y + n.h / 2 + 4;
     const subY = n.y + n.h / 2 + 14;
-    // If node has children, centre the parent rect within the column
-    const hasKids = n.children && n.children.length > 0;
     const parts = [
       `  <rect data-id="${esc(n.id)}" x="${n.parentX}" y="${n.y}" width="${n.parentW}" height="${n.h}" rx="${BOX_RX}" class="${n.style}"/>`,
       `  <text data-id="${esc(n.id)}" x="${n.cx}" y="${labelY}" text-anchor="middle" class="label">${esc(n.label)}</text>`,
       n.sub ? `  <text data-id="${esc(n.id)}" x="${n.cx}" y="${subY}" text-anchor="middle" class="sub">${esc(n.sub)}</text>` : '',
     ];
 
-    // Render children group
     if (n.children && n.children.length) {
-      // Dashed group container around parent + children
       const gx = n.x - CHILD_PAD;
       const gy = n.y - CHILD_PAD;
       const gw = n.w + CHILD_PAD * 2;
@@ -558,24 +698,22 @@ export function renderDiagram(graph: GraphDef): string {
   const edgesSvg = graph.edges.map(e => {
     const from = nodeMap.get(e.from);
     const to = nodeMap.get(e.to);
-    if (!from || !to) return `<!-- missing: ${e.from} → ${e.to} -->`;
+    const route = routes.get(e);
+    if (!from || !to || !route) return `<!-- missing: ${e.from} → ${e.to} -->`;
 
     const color = e.color || (e.accent ? '#3b82f6' : '#5070a0');
     const markerId = e.accent ? 'ahs' : 'ah';
-    const pts = routes.get(e)!;
-    const d = roundedPath(pts, ARROW_R);
-    let svg = `  <path data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="${d}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" marker-end="url(#${markerId})"/>`;
+    let svg = `  <path data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="${route.d}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" marker-end="url(#${markerId})"/>`;
 
     if (e.label) {
-      const otherRoutes = usedRoutes.filter(route => route !== pts);
-      const { x, y, anchor, box } = labelPoint(e.label, pts, otherRoutes, placedLabels, obstacles, totalW, totalH);
-      placedLabels.push(box);
-      svg += `\n  <text data-from="${esc(e.from)}" data-to="${esc(e.to)}" x="${x}" y="${y}" text-anchor="${anchor}" class="sub edge-label">${esc(e.label)}</text>`;
+      const lbl = placeLabel(e.label, from, to, route.pts, outDegree.get(e.from) || 1, placedLabels, obstacles, totalW, totalH);
+      placedLabels.push(lbl.box);
+      const anchor = lbl.anchor === 'start' ? '' : ` text-anchor="${lbl.anchor}"`;
+      svg += `\n  <text data-from="${esc(e.from)}" data-to="${esc(e.to)}" x="${lbl.x}" y="${lbl.y}"${anchor} class="sub edge-label">${esc(e.label)}</text>`;
     }
     return svg;
   }).join('\n');
 
-  // Title
   const titleSvg = graph.title
     ? `  <text x="${totalW / 2}" y="${totalH - 4}" text-anchor="middle" class="sub">${esc(graph.title)}</text>`
     : '';
