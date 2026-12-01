@@ -52,10 +52,10 @@ Local routing, semantic ranking, cited answers and proposal drafting are optiona
 An optional graph view shows links, provenance and proposals. It is disabled by default and unauthenticated when enabled, so keep it on a trusted development network.
 
 ## Posts
+- [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
+- [Notes for October 18-24](https://taoofmac.com/space/notes/2026/10/24/2003) — 2026-10-24
 - [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
 - [Building Piclaw on Top of an Opinionated Coding Agent](https://taoofmac.com/space/blog/2026/08/21/2218) — 2026-08-21
-- [Notes for August 3–8](https://taoofmac.com/space/notes/2026/08/08/1200) — 2026-08-08
-- [Marked Down](https://taoofmac.com/space/blog/2026/07/21/1840) — 2026-07-21
 - [Notes for July 13–19](https://taoofmac.com/space/notes/2026/07/19/1500) — 2026-07-19
 
 ## Diagram

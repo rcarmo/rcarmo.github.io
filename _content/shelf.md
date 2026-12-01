@@ -47,10 +47,10 @@ Uses Contacts, Accessibility, Automation and Full Disk Access permissions. Ad-ho
 The original Python/PyObjC implementation and py2app build remain available under `legacy/`.
 
 ## Posts
+- [Notes for November 14–21](https://taoofmac.com/space/notes/2026/11/21/1704) — 2026-11-21
+- [Anatomy of Apple’s Personal Knowledge Graph](https://taoofmac.com/space/links/2026/11/08/1657) — 2026-11-08
 - [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
 - [The Return of Shelf](https://taoofmac.com/space/blog/2026/07/10/1330) — 2026-07-10
-- [Git, you varmints!](https://taoofmac.com/space/blog/2010/12/30/1245) — 2010-12-30
-- [Moderately Quiet Evening](https://taoofmac.com/space/blog/2010/12/23/2240) — 2010-12-23
 - [Tiny Nodes](https://taoofmac.com/space/blog/2010/12/08/2322) — 2010-12-08
 
 ## Diagram

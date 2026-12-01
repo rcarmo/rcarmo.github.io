@@ -38,6 +38,7 @@ The web UI shows queue status, item detail, attempt history, and retry or refetc
 
 ## Posts
 - [Notes for August 3–8](https://taoofmac.com/space/notes/2026/08/08/1200) — 2026-08-08
+- [Notes for April 6-12](https://taoofmac.com/space/notes/2026/04/12/1700) — 2026-04-12
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 202">

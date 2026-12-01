@@ -35,6 +35,7 @@ Snapshots wait for queued video updates to drain, which avoids mid-update frames
 
 ## Posts
 - [The M5Stack Tab5](https://taoofmac.com/space/reviews/2026/07/18/1920) — 2026-07-18
+- [Shoehorning... R-Type into the ESP32](https://taoofmac.com/space/blog/2026/06/17/1200) — 2026-06-17
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 114">

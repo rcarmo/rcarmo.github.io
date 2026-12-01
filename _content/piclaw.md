@@ -59,11 +59,11 @@ English, Simplified Chinese and Japanese interfaces, with layouts for desktop br
 - [Portainer settings](assets/screenshots/piclaw/00030piclaw.jpeg) — Add-on configuration with keychain integration
 
 ## Posts
+- [Say No To Infinite Software](https://taoofmac.com/space/blog/2026/11/26/2056) — 2026-11-26
+- [Notes for November 14–21](https://taoofmac.com/space/notes/2026/11/21/1704) — 2026-11-21
+- [The Price of a Token](https://taoofmac.com/space/blog/2026/10/26/2150) — 2026-10-26
 - [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
-- [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
-- [Notes for August 17–23](https://taoofmac.com/space/notes/2026/08/23/1519) — 2026-08-23
 - [Building Piclaw on Top of an Opinionated Coding Agent](https://taoofmac.com/space/blog/2026/08/21/2218) — 2026-08-21
-- [The Chuwi MiniBook X N150, One Year Later](https://taoofmac.com/space/reviews/2026/07/25/1700) — 2026-07-25
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300">

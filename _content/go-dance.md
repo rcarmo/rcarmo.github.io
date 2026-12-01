@@ -28,6 +28,9 @@ Per-platform pages for installing the root certificate on macOS, iOS, Windows an
 ### 📦 Release builds
 Linux and Windows binaries for AMD64 and ARM64, `linux/amd64` and `linux/arm64` container images, and a Nix flake. There are no macOS release builds.
 
+## Posts
+- [Notes for November 1–8](https://taoofmac.com/space/notes/2026/11/08/1521) — 2026-11-08
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
   <style>

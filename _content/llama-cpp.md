@@ -39,6 +39,9 @@ Iris Xe is only used for Gemma's cold prefill. Full and partial generation offlo
 
 ## Posts
 - [The LattePanda Sigma](https://taoofmac.com/space/reviews/2026/09/13/1700) — 2026-09-13
+- [Notes for August 9–16](https://taoofmac.com/space/notes/2026/08/16/1900) — 2026-08-16
+- [Maple-Preview](https://taoofmac.com/space/links/2026/08/05/0909) — 2026-08-05
+- [Squeezing Open Models At Scale](https://taoofmac.com/space/links/2026/08/04/1335) — 2026-08-04
 - [My AI Model Tier List for mid-2026](https://taoofmac.com/space/blog/2026/07/11/1500) — 2026-07-11
 
 ## Diagram

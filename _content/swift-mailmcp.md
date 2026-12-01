@@ -40,6 +40,11 @@ The Dock icon or menu bar envelope opens a status window with the endpoint and m
 ### Local setup
 Streamable HTTP on loopback with a bearer token. Builds need a persistent signing identity; `make authorize` requests Mail Automation permission, and `make start` and `make status` launch and check the app.
 
+## Posts
+- [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
+- [Apple Shoots Itself on Foot, Agentic Edition](https://taoofmac.com/space/blog/2026/11/28/1108) — 2026-11-28
+- [Notes for November 14–21](https://taoofmac.com/space/notes/2026/11/21/1704) — 2026-11-21
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
   <style>

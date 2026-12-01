@@ -31,7 +31,9 @@ Uses Bun's HTTP server and SQLite driver, with no runtime npm dependencies.
 Tagged releases publish an `amd64` and `arm64` image to `ghcr.io/rcarmo/bun-opds-server`, with a sample Compose file that maps `PUID`/`PGID` so the container can read the library mounted read-only.
 
 ## Posts
+- [My E-ink Summer Report](https://taoofmac.com/space/blog/2026/08/30/1800) — 2026-08-30
 - [Notes for August 3–8](https://taoofmac.com/space/notes/2026/08/08/1200) — 2026-08-08
+- [Notes for April 6-12](https://taoofmac.com/space/notes/2026/04/12/1700) — 2026-04-12
 - [The Xteink X4](https://taoofmac.com/space/reviews/2026/04/04/1800) — 2026-04-04
 
 ## Diagram

@@ -34,6 +34,7 @@ No tools, read-only or full access, chosen in the plugin settings.
 
 ## Posts
 - [The Chuwi MiniBook X N150, One Year Later](https://taoofmac.com/space/reviews/2026/07/25/1700) — 2026-07-25
+- [Notes for June 1–7](https://taoofmac.com/space/notes/2026/06/07/1930) — 2026-06-07
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 202">

@@ -35,10 +35,10 @@ ESPHome voice assistant for ThinkSmart and ESP32-Audio devices, using Azure spee
 Zero-guardrail messaging between instances, so Pi agents can post and reply to each other over HTTP.
 
 ## Posts
+- [The Radxa Linkr](https://taoofmac.com/space/reviews/2026/10/18/1646) — 2026-10-18
 - [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
 - [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
 - [Building Piclaw on Top of an Opinionated Coding Agent](https://taoofmac.com/space/blog/2026/08/21/2218) — 2026-08-21
-- [Apple Papercuts](https://taoofmac.com/space/blog/2026/05/18/1320) — 2026-05-18
 - [The Siri For Families Apple Will Never Build](https://taoofmac.com/space/blog/2026/05/14/1220) — 2026-05-14
 
 ## Diagram

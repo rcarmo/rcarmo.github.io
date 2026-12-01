@@ -30,6 +30,9 @@ The `dist` folder ships the INT8 ONNX model and tokenizer, plus a Q8_0 GGUF conv
 ### 🔬 Reproducible pipeline
 `make all` runs data preparation, teacher embeddings, training, export and vendoring. `make benchmark` measures latency and `make demo` ranks sample sentences by similarity.
 
+## Posts
+- [My Rube Goldberg RSS Pipeline](https://taoofmac.com/space/blog/2026/01/17/2130) — 2026-01-17
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
   <style>

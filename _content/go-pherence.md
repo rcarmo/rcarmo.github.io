@@ -47,9 +47,9 @@ Model loaders, tensor operations and execution backends can be used from Go appl
 Some families, including Qwen3-TTS, LFM2, Hunyuan3D, Trellis2 and Z-Image, range from metadata and preprocessing support to partial execution. The [supported-model guide](https://github.com/rcarmo/go-pherence/blob/main/docs/models/supported-models.md) lists the runnable models and their limits.
 
 ## Posts
-- [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
+- [Notes for October 4-11](https://taoofmac.com/space/notes/2026/10/11/1355) — 2026-10-11
+- [The LattePanda Sigma](https://taoofmac.com/space/reviews/2026/09/13/1700) — 2026-09-13
 - [The MilkV Jupiter 2/SpacemiT K3](https://taoofmac.com/space/reviews/2026/06/11/1830) — 2026-06-11
-- [Notes for May 3-10](https://taoofmac.com/space/notes/2026/05/10/1433) — 2026-05-10
 - [The Local AI Moat](https://taoofmac.com/space/blog/2026/05/09/2130) — 2026-05-09
 - [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03
 

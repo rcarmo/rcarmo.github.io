@@ -40,6 +40,10 @@ Persistent, redacted task history includes conversions, scheduled downloads and 
 ### Compatibility paths
 The repository also keeps an older read-only stdio/HTTP server, which the supplied Dockerfile builds, and a JSON-RPC helper used by tests. Neither exposes mutation tools.
 
+## Posts
+- [Notes for September 6-12](https://taoofmac.com/space/notes/2026/09/12/1000) — 2026-09-12
+- [Notes for August 3–8](https://taoofmac.com/space/notes/2026/08/08/1200) — 2026-08-08
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">
   <style>

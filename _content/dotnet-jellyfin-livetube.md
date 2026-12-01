@@ -35,6 +35,10 @@ Caches guide thumbnails locally; signed video and audio URLs are resolved at pla
 ### Scope
 Targets Jellyfin 10.11.x on .NET 9. Proxy tokens are held in memory and change when Jellyfin restarts.
 
+## Posts
+- [The LattePanda Sigma](https://taoofmac.com/space/reviews/2026/09/13/1700) — 2026-09-13
+- [Notes for August 3–8](https://taoofmac.com/space/notes/2026/08/08/1200) — 2026-08-08
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">
   <style>
