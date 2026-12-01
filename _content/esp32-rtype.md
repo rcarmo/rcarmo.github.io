@@ -8,33 +8,30 @@ tagline: Display-first Irem R-Type emulator experiment for ESP32-S3 and ESP32-P4
 ---
 
 ## About
-`esp32-rtype` is a deliberately narrow attempt to run Irem R-Type's V30/M72 hardware path on an ESP32. The primary target is the ESP32-8048S043C, an ESP32-S3 board with a 480x800 RGB panel; the M5Stack Tab5 and its ESP32-P4 remain a secondary target.
+`esp32-rtype` is a display-first emulator experiment for Irem's R-Type on M72 arcade hardware, running on an ESP32. The primary target is the ESP32-8048S043C, an ESP32-S3 board with an 800x480 RGB panel; the M5Stack Tab5 and its ESP32-P4 are kept as a secondary profile.
 
-The goal is to run the live V30/M72 video path on inexpensive hardware and compare it against a host renderer, not to build a general MAME port. Audio, physical controls, menus and save states are outside the current scope.
+The live V30/M72 R-Type path runs on the ESP32-S3 board, and its output is checked against a host renderer. Audio, physical controls, menus, save states and general MAME compatibility are out of scope for now.
 
 ## How it works
-The main CPU ROM is flash-mapped from a dedicated partition and graphics ROMs are loaded from SPI flash. Work, video, sprite, palette and sound RAM occupy sparse PSRAM-backed regions around the current V30/M72 execution path.
+The main CPU ROM is flash-mapped from a dedicated partition and the graphics ROMs are loaded from SPI flash. Work, video, sprite, palette and sound RAM are mapped into sparse PSRAM-backed regions.
 
-Rendering follows M72 tile priorities, sprite-list traversal and palette semantics. On the ESP32-S3, snapshots are taken only after the M72 update queue drains, then handed to the RGB panel with direct framebuffer output and triple source framebuffers. The 800x480 display carries a proportionally scaled 720x480 game image.
+Rendering follows MAME's M72 tile priority masks, sprite-list traversal and palette RAM semantics. On the ESP32-S3, frames are snapshotted only after the M72 update queue drains, then handed to the panel with direct framebuffer output and triple source framebuffers. The game image is scaled proportionally to 720x480 and placed at an offset of 40 pixels on the 800x480 display.
 
 ## Features
 ### Live V30/M72 path
-Runs the live R-Type V30/M72 path on ESP32-S3 hardware rather than replaying captured frames.
+The V30 CPU and M72 video emulation run on the ESP32-S3 itself.
 
 ### Flash and PSRAM layout
-CPU and graphics ROMs remain in flash; the larger mutable M72 regions use PSRAM.
+CPU and graphics ROMs stay in flash; the larger mutable M72 regions use PSRAM.
 
 ### M72 video semantics
-Tile priority masks, sprite traversal and palette RAM follow the host and firmware MAME-style renderer semantics.
+Host and firmware renderers share MAME-style tile priority masks, sprite traversal and palette RAM handling.
 
-### Stable frame capture
-Snapshots happen after queued video updates drain, avoiding mid-update frames with cleared background attributes.
+### Complete frames
+Snapshots wait for queued video updates to drain, which avoids mid-update frames with cleared background attributes.
 
 ### Host comparison
-The repository includes host and firmware renderers plus a comparison workflow for checking displayed output.
-
-### Deliberately limited scope
-No audio output, controls, menus, save states or wider MAME compatibility.
+`make compare-s3-host` compares the firmware's displayed output with the host renderer.
 
 ## Posts
 - [The M5Stack Tab5](https://taoofmac.com/space/reviews/2026/07/18/1920) — 2026-07-18

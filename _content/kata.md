@@ -2,38 +2,38 @@
 section: cloud-infra
 status: active
 created: 2025-12-19
-tagline: Tiny micro-PaaS wrapper around Docker Compose or Swarm with implicit Traefik routing and git-push deploy hooks.
+tagline: A tiny micro-PaaS wrapper around Docker Compose or Swarm, with optional Traefik routing and git push deploys.
 logo: assets/logos-opt/kata.png
 ---
 
 ## About
-kata is a lightweight deployment wrapper for Docker that sits somewhere between a hand-written `docker-compose.yml` and a full platform. It reads a `kata-compose.yaml`, generates the final `.docker-compose.yaml`, and deploys the app either via Docker Compose or Docker Swarm. The current implementation focuses on simple per-app layouts, predictable directory structure, and optional HTTP routing through Traefik.
+kata is a small deployment wrapper for Docker, somewhere between a hand-written `docker-compose.yml` and a full platform. It reads an app's `kata-compose.yaml`, generates the final `.docker-compose.yaml`, and deploys the app with Docker Compose or Docker Swarm. It is a single Python script (`kata.py`) that needs Python 3.12 or later with `click` and `pyyaml`, and focuses on simple per-app layouts, a predictable directory structure and optional HTTP routing through Traefik.
 
-Related background: [Go](https://taoofmac.com/space/dev/golang).
+Related background: [Python](https://taoofmac.com/space/dev/python).
 
 ## Motivation
 I wanted something like [`piku`](piku) but to help me manage _only_ Docker containers, and there was nothing out there that was simple enough to read in 30m.
 
 ## How it works
-For each app, `kata` parses a `kata-compose.yaml`, expands runtime helpers, merges environment variables from config files and service definitions, and writes a generated `.docker-compose.yaml` into the app directory. 
+For each app, `kata` parses `kata-compose.yaml`, expands runtime helpers, merges environment variables from config files and service definitions, and writes `.docker-compose.yaml` into the app directory on every deploy. Pushing to the app's bare repository runs the same deploy from a post-receive hook.
 
-It can then launch the stack using Compose or Swarm, attach the routed service to a shared Traefik network, and inject the labels needed for host-based routing. It also manages the standard per-app directories for code, data, config, logs, virtualenv/runtime state, and `git` bare repositories.
+It then starts the stack with `docker compose up -d`, or `docker stack deploy` when Swarm is active. If the app has a `traefik:` block, kata adds the routing labels to the target service, attaches it to the shared `traefik-proxy` network and starts a shared Traefik container if none is running. It also manages the per-app directories for code, data, config, logs, runtime state and bare git repositories.
 
 ## Features
 ### 🐳 Compose or Swarm deploys
-Auto-selects Docker Compose or Docker Swarm per application, with an override when you need one mode explicitly.
+Picks Compose or Swarm from the host's Swarm state, with a per-app override in the file or through `kata mode`.
 
 ### 🌐 Optional Traefik routing
-Generate Traefik labels from a compact `traefik:` block and route apps through a shared reverse proxy on the `traefik-proxy` network.
+A compact `traefik:` block generates host-based routing labels, with TLS certificates kept in the `traefik-acme` volume.
 
 ### 🧱 Runtime image helpers
-Builds lightweight runtime images on demand for Python, Node.js, PHP, Bun, and static assets instead of making every app hand-roll the same boilerplate.
+`runtime: python`, `nodejs`, `php`, `bun` or `static` builds a shared `kata/<runtime>` image and installs the app's dependencies; supplying `image:` turns this off.
 
 ### 🗂 Standard app layout
-Creates and uses predictable paths for code, data, config, logs, env/runtime state, and git repositories under `KATA_ROOT`.
+Code, data, config, logs, runtime state and git repositories each have their own path under `KATA_ROOT`.
 
-### 🔐 Secrets and deploy helpers
-Includes helper commands for Swarm secrets, Traefik inspection, mode switching, and simple git push deployment hooks.
+### 🔐 Secrets and helpers
+Commands for Swarm secrets, Traefik inspection, mode switching, logs, running commands inside containers and self-updating `kata.py`.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290">
@@ -117,4 +117,6 @@ Includes helper commands for Swarm secrets, Traefik inspection, mode switching, 
 </svg>
 
 ## Posts
+- [How I Manage My Personal Infrastructure in 2026](https://taoofmac.com/space/blog/2026/01/09/1900) — 2026-01-09
+- [Notes for December 25-31](https://taoofmac.com/space/notes/2025/12/31/1830) — 2025-12-31
 - [Notes for December 9-24](https://taoofmac.com/space/notes/2025/12/24/1400) — 2025-12-24

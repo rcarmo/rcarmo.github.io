@@ -2,31 +2,36 @@
 section: libraries
 status: active
 created: 2026-02-13
-tagline: VT100/VT520 terminal library for Go -- pyte-faithful, ESCTest2, SVG export.
+tagline: VT100/VT220/VT520 terminal screen library for Go, ported from pyte, with SVG export.
 logo: assets/logos-opt/go-te.png
 ---
 
 ## About
-Faithful Go port of the Python `pyte` library, validated against `pyte`'s full test suite and `ESCTest2` conformance tests. Multiple screen variants: base, diff (dirty tracking), history, debug. Powers [`webterm`](webterm) and a few of my other projects.
+`go-te` is a Go library that models a VT100/VT220/VT520-style terminal screen in memory, for screen scraping, TUI rendering and playback. It is a port of the Python [`pyte`](https://github.com/selectel/pyte) library and its test suite, with extra coverage from the [ESCTest2](https://github.com/ThomasDickey/esctest2) conformance tests. [`webterm`](webterm) uses it for live terminal previews.
 
 ## Motivation
 I wanted to show live terminal screenshots in [`webterm`](webterm) when I ported it to Go, and could not find anything for Go that came close to `pyte`.
 
 ## How it works
-Follows `pyte`'s architecture where feasible, aiming for a very close match to `pyte`'s exact semantics in Go -- edge cases handled identically. The notable addition is `DiffScreen`, which tracks dirty cells for efficient WebSocket updates; the SVG export feature snapshots any screen state for screenshots or test reports.
+A `Stream` (or `ByteStream`, for raw bytes) parses escape sequences and dispatches them to a screen, which holds a grid of cells with character data and attributes, plus cursor state, modes, margins and window titles. The Go code follows `pyte`'s semantics and test behaviour, and `docs/TEST_AUDIT_CHECKLIST.md` maps each upstream test to its Go counterpart.
+
+Screen variants add behaviour on top: `HistoryScreen` keeps scrollback, `DiffScreen` tracks which rows changed since the last update, and `DebugScreen` writes events as JSON. Screens render as plain text, ANSI-coloured rows or a self-contained SVG.
 
 ## Features
-### 🔣 Pyte-faithful, VT100–VT520
-1:1 pyte semantics. ESCTest2 conformance.
+### 🔣 pyte and ESCTest2 tests
+Ported `pyte` tests plus ESCTest2 coverage of CSI, OSC and DSR behaviour.
+
+### 🖥 Alternate buffer
+Primary and alternate screen buffers, with cursor save and restore.
 
 ### 🖼 SVG export
-Snapshot screen state as SVG.
+`RenderScreenSVG` turns a screen into an SVG image, with configurable colours and fonts.
 
-### 📦 Pure Go
-go get github.com/rcarmo/go-te. Any GOARCH.
+### 📦 Go and WebAssembly
+`go get github.com/rcarmo/go-te`. Builds for WebAssembly with the Go toolchain or TinyGo, for terminal playback in a browser.
 
-### 🔗 Shared engine
-Powers webterm, go-rdp, ghostty-web.
+## Posts
+- [Notes for February 8-15](https://taoofmac.com/space/notes/2026/02/15/1530) — 2026-02-15
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 178">

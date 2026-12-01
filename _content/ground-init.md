@@ -2,33 +2,37 @@
 section: cloud-infra
 status: active
 created: 2023-03-20
-tagline: Idempotent Linux bootstrap -- YAML-driven, like cloud-init for bare metal.
+tagline: Set up a local Linux or macOS desktop from a cloud-init-style YAML file.
 logo: assets/logos-opt/ground-init.png
 ---
 
 ## About
-ground-init takes a YAML config and applies declarative steps to a fresh Linux install: packages, users, files, services. Each step checks current state before acting. Pure Python 3 stdlib, no dependencies.
+ground-init is a single Python script that sets up a local Linux or macOS desktop from a YAML file. The name is a pun on `cloud-init`, and the YAML format stays as close to it as possible. It was written to stop setting up GNOME desktops by hand in every new LXC sandbox and to automate reinstalling a Fedora desktop; macOS support via Homebrew came later. It needs Python 3.10 or later and PyYAML.
 
 ## How it works
-Each YAML step is a desired-state declaration. The script checks whether the current state matches before doing anything -- installed packages are skipped, files with correct content are left alone. Re-running verifies state without unwanted changes. Covers apt/rpm-ostree packages, file contents, user creation, systemd services, git clones, and shell scripts.
+Each top-level key in the YAML file is a step, and steps run in the order they appear in the file. `--steps` runs only the named ones. Environment variables such as `${HOME}` are expanded when the file is loaded.
+
+`packages` installs with `apt` on Debian and Ubuntu, `dnf` on Fedora, `rpm-ostree` on Fedora Silverblue and `brew` on macOS, where a `cask:` prefix installs a cask. Other steps add PPAs, COPR repositories and Flatpak apps, upgrade installed packages, add users to groups, write or append files with permissions, clone or update git repositories and run build commands in them, and run arbitrary shell commands. The commands run as given, so whether a re-run is safe depends on the step: `build` pulls existing checkouts instead of cloning again, but `write_files` and `runcmd` always run.
 
 ## Features
-### 📄 Idempotent YAML
-Desired-state declarations. Run twice: setup and verify.
+### 📄 cloud-init-style YAML
+Steps such as `packages`, `write_files` and `runcmd` follow cloud-init's naming and layout.
 
-### 🐧 Ubuntu, Debian, Fedora Silverblue
-apt and rpm-ostree support.
+### 🐧 Linux and macOS
+apt, dnf, rpm-ostree and Homebrew, plus PPAs, COPR and Flatpak.
 
-### 📦 Zero dependencies
-Pure Python 3 stdlib.
+### 📦 Sample configurations
+The repository includes configurations for Fedora and Ubuntu desktops, Proxmox, piku, Network UPS Tools, USB Ethernet gadgets and building software from source.
 
 ## Posts
 - [Notes for April 20-26](https://taoofmac.com/space/notes/2026/04/26/2144) — 2026-04-26
 - [Seizing The Means Of Production (Again)](https://taoofmac.com/space/notes/2026/02/01/1940) — 2026-02-01
+- [Notes for December 25-31](https://taoofmac.com/space/notes/2025/12/31/1830) — 2025-12-31
 - [Reviving a MacBook Air with Fedora Silverblue](https://taoofmac.com/space/blog/2025/11/05/2200) — 2025-11-05
+- [Notes for March 20-26](https://taoofmac.com/space/notes/2023/03/26/1940) — 2023-03-26
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 178">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -73,32 +77,39 @@ Pure Python 3 stdlib.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="818" height="178" class="bg" rx="8"/>
+  <rect width="960" height="290" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">YAML config</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">steps · packages · files</text>
+  <text x="120" y="56" text-anchor="middle" class="label">YAML file</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">cloud-init-style steps</text>
 
-  <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="319" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="409" y="56" text-anchor="middle" class="label">Provisioner</text>
-  <text x="409" y="74" text-anchor="middle" class="sub">Python orchestrator</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-slate"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Network</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">interfaces</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-slate"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Packages</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">apt / pip</text>
-  <rect x="458" y="98" width="82" height="48" rx="6" class="box-warm"/>
-  <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Files</text>
-  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">templates</text>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text x="360" y="56" text-anchor="middle" class="label">ground-init.py</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">steps in file order</text>
 
-  <rect x="608" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="698" y="56" text-anchor="middle" class="label">Target VM</text>
-  <text x="698" y="74" text-anchor="middle" class="sub">SSH / local exec</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="600" y="56" text-anchor="middle" class="label">Packages</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">apt · dnf · brew</text>
 
-  <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M499,60 L608,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="600" y="144" text-anchor="middle" class="label">Files and groups</text>
+  <text x="600" y="162" text-anchor="middle" class="sub">write_files · groups</text>
 
-  <text x="409" y="174" text-anchor="middle" class="sub">Declarative VM provisioning — cloud-init alternative for bare metal</text>
+  <rect x="510" y="206" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="600" y="232" text-anchor="middle" class="label">Builds and commands</text>
+  <text x="600" y="250" text-anchor="middle" class="sub">git · runcmd</text>
+
+  <rect x="750" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="840" y="144" text-anchor="middle" class="label">Local machine</text>
+  <text x="840" y="162" text-anchor="middle" class="sub">Linux or macOS desktop</text>
+
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M450,60 L466,60 Q480,60 480,74 L480,222 Q480,236 494,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,60 L706,60 Q720,60 720,74 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,236 L706,236 Q720,236 720,222 L720,162 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+
+  <text x="480" y="286" text-anchor="middle" class="sub">cloud-init-style YAML steps applied to a local Linux or macOS desktop</text>
 </svg>

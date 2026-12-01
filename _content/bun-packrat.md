@@ -2,14 +2,12 @@
 section: networking
 status: active
 created: 2026-08-12
-tagline: Self-hosted web archive that stores Chromium MHTML in SQLite and derives safe offline reading and export views.
+tagline: Self-hosted web archive that stores Chromium MHTML and source PDFs in SQLite and derives offline reading and export views from them.
 ---
 
 ## About
 
-`bun-packrat` is a self-hosted archive for rendered web pages, designed as a compact successor to a large ArchiveBox deployment. Each fresh capture stores canonical Chromium MHTML in SQLite alongside its metadata, tags, job history and FTS5 search index.
-
-Full-page HTML, simplified articles, Markdown, EPUB and PDF are derived from the stored snapshot when requested instead of being retained as duplicate files. The service runs on Bun with no external queue, database or search daemon.
+`bun-packrat` captures rendered web pages and source PDFs into a single SQLite database. Web pages are kept as canonical Chromium MHTML and direct PDFs byte-for-byte; reading views and exports are derived from those on demand instead of being stored as extra files. It replaces an ArchiveBox deployment of about 35GB and 130,000 files, and can import that collection with a resumable, read-only migration.
 
 ## Gallery
 
@@ -17,15 +15,15 @@ Full-page HTML, simplified articles, Markdown, EPUB and PDF are derived from the
 
 ## How it works
 
-Capture requests arrive through the server-rendered web interface, HTTP API, bookmarklet or Bun CLI. The server normalises each URL, applies SSRF checks and records a job in SQLite. An in-process worker opens an isolated Chromium context through Playwright, applies a bounded readiness wait, materialises lazy content and stores the resulting MHTML, SHA-256 hash and derived Readability metadata in one transaction.
+Capture requests arrive through the server-rendered web interface, HTTP API, bookmarklet or Bun CLI. The server normalises each URL and records a job in SQLite. An in-process worker opens an isolated Chromium context through Playwright, rejects loopback, link-local, private and reserved targets, applies a bounded readiness wait, scrolls lazy content into view and stores the resulting MHTML with its SHA-256 hash and Readability metadata. Oversized snapshots have their images recompressed to WebP. Direct PDF responses skip the browser path: they are stored as deduplicated BLOBs and their text is extracted with bounded PDF.js workers.
 
-Reader routes decode the canonical snapshot into sanitised standalone HTML with captured resources embedded locally. Full-page and Article views use a restrictive Content Security Policy and make no external requests. FTS5 supplies search and filtering, while the same stored capture can produce Markdown ZIP, EPUB 3 and PDF exports on demand.
+Reader routes decode the stored snapshot into standalone HTML with captured resources inlined as `data:` URLs and active content removed. Full-page and Article views are served with a Content Security Policy that blocks scripts, frames and network connections. FTS5 supplies search and filtering.
 
 ## Features
 
 ### 🗄️ Single-database archive
 
-Captures, canonical MHTML, metadata, tags, queue state and search indexes live in one SQLite database that supports consistent online backup and integrity verification.
+Captures, metadata, tags, queue state and the search index live in one SQLite database, with consistent online backup and streaming integrity verification.
 
 ### 🌐 Browser-based capture
 
@@ -33,19 +31,22 @@ Playwright drives Chromium to render pages, dismiss known overlays, reveal lazy 
 
 ### 🔎 Search and history
 
-The server-rendered interface and HTTP API provide FTS5 search, filters, deterministic sorting, capture history and paginated results that work on desktop and mobile browsers.
+The server-rendered interface and HTTP API provide FTS5 search, filters, capture history and pagination. The interface targets desktop browsers and Safari on iPhone and iPad.
 
 ### 📖 Offline reading modes
 
-Safe full-page HTML preserves captured styling and media, while a separate Article view uses Readability to produce a responsive, simplified document with embedded images.
+Full-page HTML keeps the captured styling and media. The Article view uses Readability to produce a simplified document with embedded images, and a Markdown reader renders the same article as text.
 
 ### 📦 Derived exports
 
-Each successful capture can be downloaded as standalone HTML, offline Markdown ZIP, EPUB 3 or an on-demand PDF without maintaining a permanent export cache.
+Each successful capture can be downloaded as standalone HTML, a Markdown ZIP with local assets, EPUB 3 or a PDF rendered from the full-page HTML. Export files are not kept.
 
 ### 🔧 API, CLI and operations
 
-Authenticated HTTP routes and a Bun CLI cover capture, search, export, deletion, status, backup and content-hash verification. Basic authentication is enabled by default.
+Authenticated HTTP routes and a Bun CLI cover capture, search, export, deletion, status, backup and content-hash verification. HTTP Basic authentication is on by default; ArchiveBox import is CLI-only.
+
+## Posts
+- [Notes for August 9–16](https://taoofmac.com/space/notes/2026/08/16/1900) — 2026-08-16
 
 ## Diagram
 

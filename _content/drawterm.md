@@ -2,30 +2,34 @@
 section: retro-embedded
 status: stable
 created: 2025-12-18
-tagline: Plan 9 drawterm — HiDPI scaling, Metal rendering, Connect dialog, clipboard bridge.
+tagline: Plan 9/9front drawterm with HiDPI scaling settings on macOS.
 logo: assets/logos-opt/drawterm.png
 ---
 
 ## About
-This fork patches the macOS Cocoa backend for HiDPI-aware scaling, adds Metal-accelerated incremental redraws, a Preferences panel, a Connect dialog that persists credentials, and a macOS pasteboard bridge. Command maps to mod4 for rio bindings.
+A fork of [drawterm](http://drawterm.9front.org/) that keeps it working on current macOS. It patches the Cocoa backend for HiDPI scaling and adds incremental Metal redraws, a Preferences dialog, a Connect dialog and a pasteboard bridge. The Unix, Solaris, Windows, X11 and Android backends are kept, along with other patches sent in on the `9fans` mailing list.
 
 ## How it works
-Standard drawterm renders at 1:1 pixels on Retina screens — unreadable on modern Macs. This fork reads the display backing scale factor and scales the framebuffer accordingly. The Metal rendering path only invalidates the dirty region on each update instead of the full surface. The Connect dialog saves CPU/auth host and credentials to user defaults.
+The Cocoa backend separates logical and device scaling. The UI scale is set with a fractional slider in Preferences or the `DRAWTERM_SCALE` environment variable and saved in user defaults; scale 0 is a raw-pixel mode with a pixel-accurate framebuffer. Mouse and resize handling follow the logical scale.
+
+The Metal path only invalidates the whole surface on scale or resize events and uses region updates for incremental flushes. The Connect dialog (Cmd+O) sets the CPU and auth hosts and ports, the user and, optionally, a saved password. Saved passwords are stored in plaintext in user defaults.
 
 ## Features
 ### 🔍 HiDPI scaling
-Reads display scale. Legible on 5K displays.
+Fractional UI scale from Preferences or `DRAWTERM_SCALE`, plus a raw-pixel mode.
 
 ### ⚡ Metal redraws
-Dirty-region updates only. No full-screen flicker.
+Region updates for incremental flushes; full redraws only on scale or resize.
 
-### ⌨ macOS keyboard + clipboard
-Command → mod4, pasteboard bridge.
+### ⌨ macOS keyboard and clipboard
+Command emits mod4 for `rio` bindings, Cmd+Q asks for confirmation, and snarf goes through the macOS pasteboard.
 
 ### 💾 Connect dialog
-Host, user, password persist between launches.
+CPU and auth endpoints, user and an optional password persist between launches.
 
 ## Posts
+- [A Plan9 AI agent](https://taoofmac.com/space/links/2026/01/17/1906) — 2026-01-17
+- [Notes for December 25-31](https://taoofmac.com/space/notes/2025/12/31/1830) — 2025-12-31
 - [Notes for December 9-24](https://taoofmac.com/space/notes/2025/12/24/1400) — 2025-12-24
 
 ## Diagram

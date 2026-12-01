@@ -2,41 +2,42 @@
 section: agents
 status: experimental
 created: 2026-04-22
-tagline: Go-native Pi clone with a bundled web UI.
+tagline: Go-native Pi clone with a terminal UI and a bundled web UI in one binary.
 logo: assets/logos-opt/gi.png
 ---
 
 ## About
-Gi is a Go-native clone of the [Pi coding agent](https://pi.dev), with a terminal UI by default and a bundled web UI started with `gi -web`. One binary includes the browser assets and SQLite-backed sessions; Bun is needed to build those assets, not to run Gi. Two embedded scripting engines provide extensions: [go-joker](go-joker) for Clojure and [goja](https://github.com/dop251/goja) for JavaScript. Tools and workflows can use either language without recompiling Gi.
+Gi is a Go-native clone of the [Pi coding agent](https://pi.dev), built on `go-ai`, with a terminal UI by default and a bundled web UI started with `gi -web`. It was written to run Pi and Piclaw on RISC-V, where Bun does not run. One pure-Go binary includes the browser assets and SQLite-backed sessions; Bun is needed to build those assets, not to run Gi. Two embedded scripting engines provide extensions: [go-joker](go-joker) for Clojure and [goja](https://github.com/dop251/goja) for JavaScript, so tools and workflows can be added without recompiling Gi.
 
 ## How it works
-A Go turn engine stores sessions, messages and events in SQLite. The terminal UI uses it directly; the web UI communicates through REST and SSE. Model requests use `go-ai`, credentials come from Pi-compatible configuration, and `AGENTS.md` supplies workspace guidance.
+A Go turn engine stores sessions, messages, turns and events in SQLite. The terminal UI uses it directly; the web UI talks to it through REST and SSE. Model requests go through `go-ai`, credentials come from Pi's configuration files, and `AGENTS.md` files supply workspace guidance.
 
-The terminal follows Pi's commands and keybindings. The browser uses pinned Piclaw components with Gi's own backend and adapters. Extensions can also run as configured subprocesses. Interface and extension compatibility has documented limits.
+The terminal targets Pi 1.5.0's commands and keybindings. The browser uses pinned Piclaw components with Gi's own backend and adapters, so the two applications are not interchangeable. Extensions can also run as configured subprocesses. Gaps against Pi and Piclaw are documented in the repository's parity matrix.
 
 ## Features
 ### 🧠 go-ai inference
-Unified provider layer with streaming and GitHub Copilot enterprise token exchange.
+OpenAI, Anthropic and GitHub Copilot providers with streaming, and automatic Copilot enterprise or individual endpoint detection.
 
 ### 🗃 SQLite-backed turn engine
-Append-only turns, messages, and events with queueing, cancellation, and replayable state.
+Append-only turns, messages and events with follow-up queues, steering and cancellation.
 
 ### 🖥 Terminal and web UI
-Pi-like terminal commands and pinned Piclaw web components with Gi-specific adapters. Both share the Go turn engine.
+Pi's terminal selectors and commands, and pinned Piclaw web components with Gi-specific adapters, both on the same turn engine.
 
 ### 🧪 Clojure scripting via go-joker
 Run Clojure scripts as tools and workflows through [go-joker](go-joker), with access to Go host functions.
 
 ### 📜 JavaScript scripting via goja
-ES5.1+ scripting engine for lightweight tool extensions without a Node dependency.
+An embedded ECMAScript engine written in Go for tool extensions, with no Node dependency.
 
 ### 📁 Workspace tools and MCP
-Reads `AGENTS.md`, manages workspace files and supports stdio/HTTP MCP servers, deferred tools and QuickJS code mode.
+Reads `AGENTS.md`, manages workspace files and supports stdio and HTTP MCP servers, deferred tools and a QuickJS code mode.
 
 ## Posts
 - [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
 - [The Lenovo Chromebook Plus](https://taoofmac.com/space/reviews/2026/10/04/1800) — 2026-10-04
 - [Notes For September 27-October 3](https://taoofmac.com/space/notes/2026/10/03/1840) — 2026-10-03
+- [Not a Joke](https://taoofmac.com/space/blog/2026/09/01/2130) — 2026-09-01
 - [Notes for April 20-26](https://taoofmac.com/space/notes/2026/04/26/2144) — 2026-04-26
 
 ## Diagram
@@ -117,13 +118,13 @@ Reads `AGENTS.md`, manages workspace files and supports stdio/HTTP MCP servers, 
   <text x="698" y="56" text-anchor="middle" class="label">go-ai</text>
   <text x="698" y="74" text-anchor="middle" class="sub">multi-provider inference</text>
 
+  <rect x="608" y="118" width="180" height="60" rx="8" class="box-accent"/>
+  <text x="698" y="144" text-anchor="middle" class="label">Terminal UI</text>
+  <text x="698" y="162" text-anchor="middle" class="sub">Pi-like commands</text>
+
   <rect x="848" y="30" width="180" height="60" rx="8" class="box-indigo"/>
   <text x="938" y="56" text-anchor="middle" class="label">Models</text>
   <text x="938" y="74" text-anchor="middle" class="sub">Copilot · OpenAI · Anthropic</text>
-
-  <rect x="608" y="190" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="698" y="216" text-anchor="middle" class="label">Terminal UI</text>
-  <text x="698" y="234" text-anchor="middle" class="sub">Pi-like commands</text>
 
   <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <text x="265" y="54" text-anchor="middle" class="sub">REST / SSE</text>
@@ -131,8 +132,7 @@ Reads `AGENTS.md`, manages workspace files and supports stdio/HTTP MCP servers, 
   <path d="M409,90 L409,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M499,148 L540,148 Q554,148 554,134 L554,74 Q554,60 568,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M788,60 L848,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-
-  <path d="M608,220 L594,220 Q580,220 580,206 L580,182 Q580,170 568,170 L499,170" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M608,148 L589,148 Q578,148 578,159 L578,159 Q578,170 567,170 L499,170" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="529" y="262" text-anchor="middle" class="sub">Go coding agent — native TUI, bundled web UI and scripting</text>
 </svg>

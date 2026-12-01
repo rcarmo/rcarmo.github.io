@@ -2,30 +2,30 @@
 section: cloud-infra
 status: experimental
 created: 2025-11-22
-tagline: Extract audio from media files and build transcripts and subtitles via Azure Speech Services.
+tagline: Transcribe audio and video with Azure Speech batch transcription, with speaker attribution and optional WebVTT.
 ---
 
 ## About
-A command-line utility that takes a video or audio file, extracts the audio track with ffmpeg, sends it to Azure Speech-to-Text, and writes a transcript and subtitle file. I use it to batch-process recordings, meeting videos and podcast archives without running a local model.
+`transcribe.py` is a command-line helper that uploads audio to Azure Storage and runs Azure Speech-to-Text batch transcription with speaker attribution. It writes normalised JSON and, optionally, a WebVTT subtitle file. It is meant for longer recordings where Azure's server-side speaker metadata is useful.
 
 ## How it works
-ffmpeg extracts the audio stream and resamples it to the format Azure Speech expects (16 kHz mono WAV). The Azure Speech service processes the audio and returns timestamped phrases with speaker attribution. The script assembles these into normalised JSON and an optional WebVTT file for upload or further processing.
+Any input that is not already 16 kHz mono PCM WAV (MP3, AAC podcasts, MP4 video and so on) is converted with `ffmpeg` first. The script uploads the audio to a temporary blob container, submits a batch transcription job with time-limited SAS URLs, and turns the result into segments with timestamps and speakers. Credentials come from the environment or a `.env` file; the storage container is removed afterwards unless `--keep-artifacts` is set.
 
 ## Features
 ### 🎙️ Media file input
-Accepts any format ffmpeg can decode -- MP4, MKV, MOV, MP3, M4A, and more.
+Anything `ffmpeg` can decode, including audio tracks from video files.
 
-### 📝 Transcript output
-Produces normalised transcript data with speaker attribution where the Azure model supports it.
+### 🗣️ Speaker attribution
+`--min-speakers` and `--max-speakers` hint at the number of voices (2 to 10 by default), and `--languages` takes several locales.
 
 ### 🎬 WebVTT subtitle export
-Generates WebVTT subtitles with per-phrase timestamps for video players and editing tools.
+`--vtt-output` writes per-phrase subtitles alongside the JSON transcript.
 
-### ☁️ Azure Speech backend
-Uses Azure Speech batch transcription for longer recordings and server-side speaker metadata.
+### 🔁 Offline conversion
+`--json-input` converts a transcription JSON already downloaded from Azure into the same segments and WebVTT, without credentials or API calls.
 
-### 📦 Simple CLI
-Single Python script with minimal dependencies -- `python transcribe.py input.mp4` and you're done.
+### 📦 Small Python script
+One script plus the Azure Speech and Blob Storage SDKs, `python-dotenv` and `requests`.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">

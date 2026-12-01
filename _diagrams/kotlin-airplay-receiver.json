@@ -1,27 +1,78 @@
 {
+  "title": "AirPlay mirroring to a Lenovo ThinkSmart View",
   "nodes": [
     {
-      "id": "apple-device",
-      "label": "Apple Device",
-      "sub": "Mac / AirPlay",
+      "id": "sender",
+      "label": "Apple sender",
+      "sub": "AirPlay mirroring",
+      "tag": "external",
       "column": 0,
-      "row": 0,
-      "tag": "state"
+      "row": 0
     },
     {
-      "id": "thinksmart",
-      "label": "ThinkSmart",
-      "sub": "1280\u00d7800 display",
+      "id": "app",
+      "label": "Receiver app",
+      "sub": "Kotlin · startup pane",
+      "tag": "backend",
       "column": 1,
       "row": 0,
-      "tag": "state"
+      "children": [
+        {
+          "id": "nsd",
+          "label": "NSD",
+          "sub": "advertising",
+          "tag": "infra"
+        },
+        {
+          "id": "raop",
+          "label": "RAOP",
+          "sub": "native C/C++",
+          "tag": "processing"
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "label": "SurfaceView",
+      "sub": "H.264 · 720p/1080p",
+      "tag": "output",
+      "column": 2,
+      "row": 0
+    },
+    {
+      "id": "audio",
+      "label": "AudioTrack",
+      "sub": "AAC to PCM, optional",
+      "tag": "output",
+      "column": 2,
+      "row": 1
+    },
+    {
+      "id": "screen",
+      "label": "ThinkSmart View",
+      "sub": "1280×800 · Android 8.1",
+      "tag": "output",
+      "column": 3,
+      "row": 0
     }
   ],
   "edges": [
     {
-      "from": "apple-device",
-      "to": "thinksmart"
+      "from": "sender",
+      "to": "app",
+      "accent": true
+    },
+    {
+      "from": "app",
+      "to": "video"
+    },
+    {
+      "from": "app",
+      "to": "audio"
+    },
+    {
+      "from": "video",
+      "to": "screen"
     }
-  ],
-  "title": "No UI \u2014 full-screen only"
+  ]
 }

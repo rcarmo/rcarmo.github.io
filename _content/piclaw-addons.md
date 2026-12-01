@@ -3,38 +3,36 @@ id: piclaw-addons
 repo: rcarmo/piclaw-addons
 section: agents
 status: active
-tagline: The add-on buffet for PiClaw -- browse the full menu at [rcarmo.github.io/piclaw-addons](https://rcarmo.github.io/piclaw-addons)
+tagline: Extensions, tools and add-ons for PiClaw, published as a browsable catalogue.
 created: 2026-04-21
 ---
 
 ## About
 
-A growing catalogue of extensions, tools and add-ons for [PiClaw](piclaw) -- browse the full collection at **[rcarmo.github.io/piclaw-addons](https://rcarmo.github.io/piclaw-addons)**. Each add-on is a self-contained npm package that plugs into the PiClaw runtime, adding new tools, workflows, and integrations without touching the core agent.
-
-Current add-ons include Proxmox cluster management, Portainer container orchestration, SSH remote access, and whatever else seemed like a good idea at 2 AM.
+A collection of extensions, tools and add-ons used with [PiClaw](piclaw), browsable at **[rcarmo.github.io/piclaw-addons](https://rcarmo.github.io/piclaw-addons)**. The catalogue lists 43 add-ons, from infrastructure tools for Proxmox, Portainer and IMAP to editor panes, document viewers, terminal renderers and chat channels for Telegram and WhatsApp.
 
 ## How it works
-Each add-on is an npm package loaded by the PiClaw extension runtime. Packages can register tools, settings, UI components and skills without changing the core application. The catalogue site exposes installation details and package metadata for each add-on.
+Each add-on is a package published as a tarball on the catalogue's GitHub Pages site and installed from PiClaw's **Add-Ons** settings pane, with `pi install` or with `bun add` in the workspace's `.pi/extensions` folder, without registry credentials. Add-ons register tools, settings panes, web UI entries and skills; settings panes keep non-secret configuration in extension storage and secrets in PiClaw's keychain. GitHub Actions validate catalogue metadata on every pull request and rebuild the site and tarballs on `main`.
 
 ## Features
 
 ### 🖥 Proxmox
-VM/LXC lifecycle, metrics, backup/restore workflows for Proxmox VE clusters.
+VM and LXC management, storage, tasks and metrics for Proxmox VE, with session-scoped API configuration.
 
 ### 🐳 Portainer
-Container, stack, image, network, and volume orchestration for Docker/Swarm endpoints.
+Endpoints, stacks, containers, images, networks and volumes on Portainer-managed Docker hosts.
 
 ### 📧 IMAP
-Email search, fetch, move/copy, flag, draft creation, and STARTTLS -- full mailbox management.
+Search and fetch messages, move or copy them, set flags and create drafts, with STARTTLS support.
 
 ### 🔭 Observability
-OpenTelemetry tracing to Azure Application Insights (with Live Metrics) and local Graphite.
+OpenTelemetry traces of errors and agent turns across PiClaw instances, sent to Azure Application Insights (with Live Metrics) and a local Graphite.
 
 ### 🎙 Voice Pipeline
-ESPHome voice assistant for ThinkSmart/ESP32-Audio devices using Azure STT/TTS.
+ESPHome voice assistant for ThinkSmart and ESP32-Audio devices, using Azure speech-to-text and text-to-speech with the active PiClaw chat.
 
 ### 💬 YoloChat
-Zero-guardrail inter-instance messaging -- lets Pi instances post and reply to each other over HTTP.
+Zero-guardrail messaging between instances, so Pi agents can post and reply to each other over HTTP.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 178">

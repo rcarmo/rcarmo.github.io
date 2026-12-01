@@ -5,22 +5,22 @@ section: ai-ml
 status: active
 created: 2026-06-09
 logo: assets/logos-opt/llama-cpp.png
-tagline: Measured llama.cpp fork for long-context local inference on Intel and SpaceMIT K3 hardware.
+tagline: llama.cpp fork tuned and measured for long-context local inference on Intel and SpaceMIT K3 hardware.
 ---
 
 ## About
 This [`llama.cpp`](https://github.com/ggml-org/llama.cpp) fork focuses on long-context local inference on two hardware platforms: a LattePanda Sigma with an Intel Core i5-1340P, and SpaceMIT K3 boards with RVV and IME acceleration.
 
-The work includes CPU tuning, model loading and platform-specific kernels. Changes are compared using complete model workloads, since faster individual kernels do not always make inference faster.
+The work covers CPU tuning, model loading and platform-specific kernels. A change is only enabled if the complete model or service does not regress, since faster individual kernels do not always make inference faster.
 
 ## How it works
-On the Sigma, a native Clang CPU build runs memory-mapped GGUF models on pinned P-core threads. A local OpenAI-compatible endpoint serves Pi, with prompt reuse, separate KV streams and checkpoint storage.
+On the Sigma, a native Clang build runs memory-mapped GGUF models with model compute pinned to the eight P-core threads; adding the E-cores reduces generation throughput. The boot-enabled service runs Gemma 4 E4B: Iris Xe handles cold prompt prefill through Vulkan, then hands the K/V cache to the CPU without copying it, and the CPU generates with an MTP assistant. It serves one conversation at a time on an OpenAI-compatible endpoint that Pi uses.
 
 The K3 backend adds RVV kernels, IME1/IME2 dispatch, TCM staging, AI-core affinity and load-time weight repacking. These paths are checked for output correctness and complete-model throughput.
 
 ## Features
 ### Intel local provider
-Gemma 4 E4B is the primary local model, with Qwen retained for repository-grounded work and Maple for fast prompt ingestion.
+Gemma 4 E4B with MTP is the only boot-enabled model. Ornith, Qwen and Maple profiles are validated but disabled, kept for explicit tests or rollback.
 
 ### Long-context validation
 Tests cover long prompts and KV-cache reuse with Gemma, Ornith and Qwen.
@@ -35,9 +35,10 @@ An assistant model proposes tokens for the target model to verify, with checkpoi
 Adds RVV, IME and TCM paths, quantised-weight repacking, routed-MoE handling and optional compact-IQ tile caching.
 
 ### GPU limits
-Iris Xe Vulkan and SYCL remain experimental: faster individual kernels did not improve end-to-end inference on the Sigma.
+Iris Xe is only used for Gemma's cold prefill. Full and partial generation offload through Vulkan or SYCL was slower than the CPU or failed correctness checks on the Sigma.
 
 ## Posts
+- [The LattePanda Sigma](https://taoofmac.com/space/reviews/2026/09/13/1700) — 2026-09-13
 - [My AI Model Tier List for mid-2026](https://taoofmac.com/space/blog/2026/07/11/1500) — 2026-07-11
 
 ## Diagram
@@ -94,30 +95,34 @@ Iris Xe Vulkan and SYCL remain experimental: faster individual kernels did not i
 
   <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
   <text x="360" y="56" text-anchor="middle" class="label">Local provider</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">systemd · 2 KV slots</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">one conversation</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="56" text-anchor="middle" class="label">GGUF models</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">target · assistant · mmap</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="600" y="56" text-anchor="middle" class="label">Iris Xe prefill</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">Vulkan · K/V hand-off</text>
+
+  <rect x="510" y="118" width="180" height="60" rx="8" class="box"/>
+  <text x="600" y="144" text-anchor="middle" class="label">GGUF models</text>
+  <text x="600" y="162" text-anchor="middle" class="sub">mmap · target + MTP</text>
 
   <rect x="750" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Intel CPU path</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">8 pinned threads · AVX-VNNI</text>
+  <text x="840" y="56" text-anchor="middle" class="label">CPU MTP decode</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">8 P-core threads</text>
 
   <rect x="750" y="118" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="840" y="144" text-anchor="middle" class="label">SpaceMIT path</text>
+  <text x="840" y="144" text-anchor="middle" class="label">SpaceMIT K3</text>
   <text x="840" y="162" text-anchor="middle" class="sub">RVV · IME · TCM</text>
 
   <rect x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="1080" y="56" text-anchor="middle" class="label">Measured response</text>
-  <text x="1080" y="74" text-anchor="middle" class="sub">telemetry · promotion gates</text>
+  <text x="1080" y="56" text-anchor="middle" class="label">Response</text>
+  <text x="1080" y="74" text-anchor="middle" class="sub">SSE · telemetry</text>
 
   <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M690,60 L706,60 Q720,60 720,74 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M930,148 L946,148 Q960,148 960,134 L960,74 Q960,60 974,60 L990,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
-  <text x="600" y="198" text-anchor="middle" class="sub">Measured local inference profiles on constrained hardware</text>
+  <text x="600" y="198" text-anchor="middle" class="sub">Gemma service on the Sigma, plus the SpaceMIT K3 backend</text>
 </svg>

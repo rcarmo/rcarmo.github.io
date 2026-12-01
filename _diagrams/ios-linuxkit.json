@@ -1,5 +1,5 @@
 {
-  "title": "ARM64 Linux runtime — interpretation, optional AOT and Alpine userland",
+  "title": "ARM64 Linux runtime - interpreter, optional AOT and Alpine userland",
   "nodes": [
     { "id": "ios",       "label": "iOS app",            "sub": "Reference terminal",      "tag": "web",        "column": 0, "row": 0 },
     { "id": "interp",   "label": "ARM64 execution","sub": "Interpreter + optional AOT",       "tag": "processing", "column": 1, "row": 0,

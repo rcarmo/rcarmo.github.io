@@ -7,14 +7,14 @@ logo: assets/logos-opt/go-ai.png
 ---
 
 ## About
-`go-ai` brings Pi's multi-provider AI API to Go applications. It provides streaming text and reasoning, tool calls, OAuth helpers and image generation, with common message and model types across providers.
+`go-ai` is a Go port of Pi's multi-provider AI library, [`pi-ai`](https://www.npmjs.com/package/@earendil-works/pi-ai). It provides streaming text and reasoning, tool calls, OAuth helpers and image generation, with common message and model types across providers, in pure Go (`CGO_ENABLED=0`).
 
 The current upstream baseline is v1.4.0. Work towards v1.5.0 spans `pi-ai`, `pi-durable` and `pi-codemode`; full alignment is unverified. Alongside inference, the library includes a native durable runtime for conversations, tasks, tools and recovery.
 
 ## How it works
 Applications register the provider packages they need, select a model and call `Stream()` or `Complete()`. Each provider translates the common Go request types into its API protocol and returns channel-based events for text, reasoning, tools, usage and completion.
 
-Generated registries describe chat, image and classifier models. OAuth and transport helpers handle provider-specific sign-in, SSE and WebSocket connections. The durable runtime adds session state, compaction and recovery through a pure-Go SQLite driver. Existing users of the removed memory and append-journal stores need to migrate.
+Generated registries describe chat, image and classifier models. OAuth and transport helpers handle provider-specific sign-in, SSE and WebSocket connections. The durable runtime adds session state, compaction and recovery through a pure-Go SQLite driver. The earlier memory and journal stores have been removed and their data is not migrated automatically, so check the storage format before upgrading.
 
 ## Features
 ### 🔄 Shared inference API
@@ -33,12 +33,13 @@ OpenRouter image generation and generated chat, image and classifier catalogues.
 Provider-specific login helpers, SSE streaming and Codex WebSocket support with connection reuse.
 
 ### 🗃 Durable agent runtime
-Persisted conversations, owned tasks and tools, subscriptions, compaction and recovery. Check storage-format compatibility before upgrading.
+Persisted conversations, owned tasks and tools, subscriptions, compaction and recovery, stored in SQLite.
 
 ### 🔁 Cross-language messages
-JSON-compatible message, context, tool and usage types for supported Go/TypeScript hand-offs. Runtime and provider differences still require adapters.
+Messages, context, tools and usage serialise in the same shape as upstream, so logs and agent state can move between Go and TypeScript where the supported surfaces overlap.
 
 ## Posts
+- [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
 - [Notes for April 20-26](https://taoofmac.com/space/notes/2026/04/26/2144) — 2026-04-26
 
 ## Diagram

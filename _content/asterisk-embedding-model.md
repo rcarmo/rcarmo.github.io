@@ -2,12 +2,12 @@
 section: ai-ml
 status: experimental
 created: 2026-01-03
-tagline: A small text embedding model trained for low-resource hardware — fast semantic search on a Raspberry Pi.
+tagline: A compact 256-dimensional text embedding model for semantic search and clustering on CPUs.
 logo: assets/logos-opt/asterisk-embedding-model.png
 ---
 
 ## About
-Asterisk is a compact sentence embedding model designed to run inference on low-resource hardware — Raspberry Pi, older x86 machines, or anything without a GPU. Trained on a curated corpus with efficiency as the primary constraint, it produces dense vector representations suitable for semantic search, clustering, and RAG retrieval pipelines at a fraction of the cost of larger models.
+Asterisk is a compact text embedding model based on a small Transformer encoder, producing 256-dimensional vectors. It is meant for semantic search, clustering and de-duplication on CPUs and low-resource hardware, without sending personal data to an external embedding service. It is not tuned for benchmark scores: it trades some accuracy for size and speed.
 
 ## Motivation
 I wanted to try using vector search for the [`feed-summarizer`](feed-summarizer) de-dupe/grouping logic in useful time, as well as build a vector index for my ArchiveBox and Obsidian data without making millions of calls to an external provider with all of my personal data on it.
@@ -15,23 +15,20 @@ I wanted to try using vector search for the [`feed-summarizer`](feed-summarizer)
 And I wanted it _fast_ and able to run on one of the low-power ARM SBCs I have around. I ended up going down a rabbit hole that preceded [`go-gte`](go-gte). Partway during the training process on my potato RTX3060, I decided that Go would be a great choice for both portability and maintainability (even if ARM NEON is still much slower than Intel chips).
 
 ## How it works
-The model is a distilled transformer encoder trained with a contrastive objective on sentence pairs. I chose an architecture I could understand over lunch, and it does the job. ONNX provides portable inference; the repository includes training scripts, STS benchmark evaluation and Python examples using ONNX Runtime.
+The architecture follows Andrew Semenov's [Asterisk*: Keep it Simple](https://arxiv.org/abs/2411.05691) paper: two layers, two attention heads, a 512-wide hidden layer and about 2.6M parameters, with a GPT-2 BPE tokenizer. Training pairs each summary in the NEWSROOM dataset (about 1.3M article-summary pairs) with the first paragraph of its article, and mixes an InfoNCE contrastive loss with knowledge distillation from `all-MiniLM-L6-v2`. The trained model is exported to ONNX and quantised to INT8.
 
 ## Features
-### 🥧 Raspberry Pi capable
-Designed to run at useful speed on a 4-core ARM CPU — under 200 ms per sentence on a Pi 4 with the ONNX runtime.
+### 🥧 Small on disk
+The INT8 ONNX model is about 30MB and runs on CPU. Memory use is still high: ONNX Runtime plus the GPT-2 tokenizer takes over 700MB of RAM.
 
-### 📐 Compact embeddings
-Produces 256-dimensional vectors — small enough to store millions of embeddings in RAM on modest hardware.
+### 🎯 Distillation training
+`DISTILL_ALPHA` sets the balance between contrastive loss and distillation from the teacher model. A full run takes two to three hours on a 12GB RTX3060.
 
-### 🎯 Contrastive training
-Trained with a symmetric cross-entropy contrastive loss on sentence pairs — strong performance on semantic similarity despite the small size.
+### 📦 ONNX and GGUF
+The `dist` folder ships the INT8 ONNX model and tokenizer, plus a Q8_0 GGUF conversion. The examples use ONNX Runtime from Python.
 
-### 📦 ONNX export
-Weights ship as an ONNX model — drop into any language with an ONNX Runtime binding: Go, Rust, C, Python, JavaScript.
-
-### 🔬 Benchmark included
-Evaluated against STS-B and SICK-R; results and training curves included in the repo for reproducibility.
+### 🔬 Reproducible pipeline
+`make all` runs data preparation, teacher embeddings, training, export and vendoring. `make benchmark` measures latency and `make demo` ranks sample sentences by similarity.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
@@ -87,21 +84,21 @@ Evaluated against STS-B and SICK-R; results and training curves included in the 
 
   <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="360" y="56" text-anchor="middle" class="label">Tokenizer</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">WordPiece</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">GPT-2 BPE</text>
 
   <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Distilled transformer</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">contrastive encoder</text>
+  <text x="600" y="56" text-anchor="middle" class="label">Asterisk encoder</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">2 layers · INT8 ONNX</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
   <text x="840" y="56" text-anchor="middle" class="label">256-dim</text>
   <text x="840" y="74" text-anchor="middle" class="sub">vector</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <text x="240" y="54" text-anchor="middle" class="sub">tokens</text>
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text x="480" y="54" text-anchor="middle" class="sub">tokens</text>
+  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <text x="720" y="54" text-anchor="middle" class="sub">embed</text>
 
-  <text x="480" y="110" text-anchor="middle" class="sub">small-footprint embeddings for semantic search, clustering, and RAG</text>
+  <text x="480" y="110" text-anchor="middle" class="sub">Compact sentence embeddings for semantic search, clustering and de-duplication</text>
 </svg>

@@ -2,31 +2,31 @@
 section: networking
 status: maintained
 created: 2026-01-06
-tagline: Force Syncthing to rescan folders on demand -- cron-triggered or event-driven rescans via the REST API.
+tagline: Schedule Syncthing folder rescans at set times with cron expressions, through the REST API.
 logo: assets/logos-opt/syncthing-kicker.png
 ---
 
 ## About
-syncthing-kicker is a small Go daemon that calls the Syncthing REST API to trigger folder rescans on a schedule or in response to external events. Useful when Syncthing's filesystem watcher isn't available (e.g. on network shares, NFS mounts, or inside containers) and you need reliable sync without waiting for the slow periodic full scan.
+syncthing-kicker is a small Go utility that triggers Syncthing folder rescans at specific times of the day or week. Syncthing only rescans at fixed intervals, and frequent full scans can load a NAS CPU heavily, so this lets the scans run when the machine is otherwise idle, such as 5AM on Mondays, Wednesdays and Fridays.
 
 ## How it works
-Connects to the local Syncthing REST API using the configured API key, then either fires rescan requests on a cron schedule or watches a trigger file/socket for external signals. Runs as a sidecar container alongside Syncthing or as a systemd service on the same host.
+It reads its settings from environment variables, including the Syncthing API URL and key. On each cron match it calls `POST /rest/db/scan` for the configured folders, or all of them, and a few seconds later checks `GET /rest/db/status` for each folder and logs the result. It can run as a long-lived container next to Syncthing, or once from another scheduler.
 
 ## Features
-### ⏰ Cron-scheduled rescans
-Define per-folder rescan schedules in standard cron syntax -- different folders can sync at different intervals.
+### ⏰ Cron schedules
+Standard five-field cron expressions, evaluated in the timezone set by `CRON_TZ` or `TZ`.
 
-### 🔔 Event-driven triggers
-Watch a named pipe or Unix socket for trigger signals -- external scripts can kick a rescan without polling.
+### 📋 Per-folder schedules
+One global schedule for a list of folder IDs, or a separate schedule for each folder.
 
-### 🐳 Docker sidecar
-Ships as a minimal container image; mounts the Syncthing config dir to read the API key automatically.
+### 🧪 One-shot and dry runs
+Options to scan at startup, exit after the first scan, or log scans without calling the API.
 
-### 🔑 Auto API key discovery
-Reads the Syncthing config XML to find the API key -- no manual configuration needed beyond the config path.
+### 🐳 Docker
+Includes a Dockerfile and a Compose example; all configuration is through environment variables.
 
-### 📋 Per-folder targeting
-Trigger rescans on specific folder IDs rather than all folders -- useful for large libraries where full rescans are expensive.
+## Posts
+- [Notes for January 1-18](https://taoofmac.com/space/notes/2026/01/18/1830) — 2026-01-18
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
@@ -77,24 +77,25 @@ Trigger rescans on specific folder IDs rather than all folders -- useful for lar
   <rect width="960" height="114" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Filesystem events</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">inotify / fswatch</text>
+  <text x="120" y="56" text-anchor="middle" class="label">Cron schedule</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">global or per folder</text>
 
   <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="360" y="56" text-anchor="middle" class="label">Kicker</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">debounce + filter</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">env config</text>
 
   <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
   <text x="600" y="56" text-anchor="middle" class="label">Syncthing API</text>
   <text x="600" y="74" text-anchor="middle" class="sub">POST /rest/db/scan</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Sync</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">immediate propagation</text>
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-cyan"/>
+  <text x="840" y="56" text-anchor="middle" class="label">Status check</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">GET /rest/db/status</text>
 
   <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text x="720" y="54" text-anchor="middle" class="sub">after 5s</text>
 
-  <text x="480" y="110" text-anchor="middle" class="sub">Trigger Syncthing rescan on file changes — inotify / fswatch</text>
+  <text x="480" y="110" text-anchor="middle" class="sub">Scheduled Syncthing folder rescans through the REST API</text>
 </svg>

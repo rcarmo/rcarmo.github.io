@@ -2,30 +2,32 @@
 section: networking
 status: maintained
 created: 2025-02-21
-tagline: Keyboard-oriented browser homepage designed by LLM spec -- bookmarks, search, and widgets, no mouse needed.
+tagline: Single-file homepage and link dashboard with type-ahead search, and a demo of LLM code generation from a written spec.
 ---
 
 ## About
-onepage-by-spec is a static single-file browser start page built by writing a precise spec first and letting an LLM generate the implementation. The result is a keyboard-driven homepage with configurable bookmarks, a command bar for quick searches, and lightweight widgets -- all in one self-contained HTML file you can drop in your browser's new-tab slot or serve from a Raspberry Pi.
+onepage-by-spec is a homepage and link dashboard in a single HTML file, with keyboard-oriented type-ahead search for links. It was written for restricted environments, such as industrial remote desktops, where there may be no web server or Internet access: copy the file over, set the browser to open it on startup, and it works. It is also a demo of LLM code generation from a written spec, mostly with `gpt-4o` and `o1`, with styling and bugs fixed by hand.
 
 ## How it works
-The entire page is a single HTML file with inline CSS and vanilla JavaScript -- no build step, no npm, no server required. The keyboard command bar intercepts key presses and dispatches to bookmarks, search engines, or widget actions. Configuration lives in a small JSON block at the top of the file. The original spec sits alongside the generated file, so the intended behaviour is easy to compare with the implementation.
+`dashboard.html` holds all the HTML, CSS and JavaScript, with no external dependencies. Links are defined as plain text in a `<script type="text/plain">` tag at the top of the file, grouped into categories with one `Title | Description | URL` line per link. A pencil button opens the same list in a text area, where changes can be applied and then saved as a new copy of the file to replace the old one.
+
+The repository keeps `spec.md`, `decisions.md` and `todo.md` next to the page. The spec started as a short paragraph and was refined alongside the code; at the end the LLM was asked to update the spec to match the implementation and list what was still missing.
 
 ## Features
-### ⌨️ Keyboard-first navigation
-Type a shortcut to jump to a bookmark, trigger a search, or toggle a widget -- no mouse required for common actions.
+### ⌨️ Type-ahead search
+Typing filters links by title, description or URL into a floating list; Enter opens the selected link and Escape clears the search.
 
-### 🔍 Multi-engine search
-Configure any number of search engines with short prefixes -- `g query` for Google, `gh query` for GitHub, etc.
+### 📌 Tabbed categories
+Each category is a tab, selectable with the mouse or the left and right arrow keys.
 
-### 📌 Bookmark groups
-Organise bookmarks into labelled groups displayed as a clean grid -- customise via the JSON config block.
+### 🕒 Greeting and clocks
+A time-of-day greeting, the date and small clocks for UTC, CET, Seattle and India.
 
 ### 🗂️ Single HTML file
-No dependencies, no build step -- copy one file to serve it from anywhere, including a browser `file://` URL.
+Opens from a `file://` URL and follows the system light or dark theme.
 
 ### 🤖 Spec-driven origin
-Written to demonstrate LLM spec methodology -- the original spec is included alongside the generated code.
+The spec, technical decisions and to-do list are kept alongside the generated code.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 178">
@@ -77,33 +79,33 @@ Written to demonstrate LLM spec methodology -- the original spec is included alo
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
   <text x="120" y="56" text-anchor="middle" class="label">Written spec</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">plain English rules</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">spec.md · decisions.md</text>
 
   <rect x="270" y="30" width="180" height="60" rx="8" class="box-indigo"/>
   <text x="360" y="56" text-anchor="middle" class="label">LLM codegen</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">iterative refinement</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">gpt-4o · o1 · hand fixes</text>
 
   <rect x="502" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
   <rect x="559" y="30" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="649" y="56" text-anchor="middle" class="label">Single HTML file</text>
-  <text x="649" y="74" text-anchor="middle" class="sub">self-contained app</text>
-  <rect x="518" y="98" width="82" height="48" rx="6" class="box-accent"/>
-  <text x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">CSS Grid</text>
-  <text x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">dense layout</text>
+  <text x="649" y="56" text-anchor="middle" class="label">dashboard.html</text>
+  <text x="649" y="74" text-anchor="middle" class="sub">HTML · CSS · JS</text>
+  <rect x="518" y="98" width="82" height="48" rx="6" class="box"/>
+  <text x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">Links block</text>
+  <text x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">text/plain tag</text>
   <rect x="608" y="98" width="82" height="48" rx="6" class="box-accent"/>
-  <text x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">Hash router</text>
-  <text x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">#/tab routing</text>
-  <rect x="698" y="98" width="82" height="48" rx="6" class="box-green"/>
-  <text x="739" y="119" text-anchor="middle" class="label" style="font-size:11px">Data fetch</text>
-  <text x="739" y="133" text-anchor="middle" class="sub" style="font-size:9px">live widgets</text>
+  <text x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">Type-ahead</text>
+  <text x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">filter links</text>
+  <rect x="698" y="98" width="82" height="48" rx="6" class="box-accent"/>
+  <text x="739" y="119" text-anchor="middle" class="label" style="font-size:11px">Tabs</text>
+  <text x="739" y="133" text-anchor="middle" class="sub" style="font-size:9px">categories</text>
 
-  <rect x="848" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <rect x="848" y="30" width="180" height="60" rx="8" class="box-orange"/>
   <text x="938" y="56" text-anchor="middle" class="label">Browser</text>
-  <text x="938" y="74" text-anchor="middle" class="sub">zero-deploy dashboard</text>
+  <text x="938" y="74" text-anchor="middle" class="sub">file:// · no server</text>
 
   <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M450,60 L559,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M739,60 L848,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="529" y="174" text-anchor="middle" class="sub">Single-page dashboard — LLM-generated from a written spec</text>
+  <text x="529" y="174" text-anchor="middle" class="sub">Single-file link dashboard generated by an LLM from a written spec</text>
 </svg>

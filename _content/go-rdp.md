@@ -2,34 +2,35 @@
 section: remote-access
 status: active
 created: 2026-01-24
-tagline: Browser-based RDP client with a Go backend and WASM frontend.
+tagline: A Go-backed web RDP client and reference RDP implementation in Go.
 logo: assets/logos-opt/go-rdp.png
 ---
 
 ## About
-go-rdp connects to Windows VMs via RDP from any browser without a native client. The Go backend implements the RDP protocol and the WASM frontend handles rendering.
+go-rdp is a browser-based Remote Desktop client built with Go and WebAssembly. It started from [`rdp-html5`](https://github.com/kulaginds/rdp-html5) but was rewritten from scratch against Microsoft's [MS-RDPBCGR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/) specification, with the aim of being a reference RDP implementation in Go. It has mostly been tested against XRDP; Windows servers may have issues, and H.264 is not supported.
 
 ## How it works
-The Go backend handles RDP security negotiation, capability exchange, and display updates, streaming JPEG-encoded frames to the browser over WebSocket. Keyboard and mouse events are forwarded as RDP input PDUs. TinyGo compiles the frontend renderer to WASM.
+The Go server is an RDP-to-WebSocket bridge. It runs the RDP client stack (X.224, MCS, security negotiation including NLA, capability exchange, FastPath) against the server on port 3389 and relays updates to the browser over a binary WebSocket. In the browser, a TinyGo WebAssembly module decodes RLE, NSCodec, Planar and RemoteFX bitmaps, and the result is drawn on a Canvas or WebGL renderer. Mouse and keyboard input goes back as FastPath input events, and audio plays through the Web Audio API.
 
 ## Features
-### 🌐 No native client
-RDP in a browser canvas via WebAssembly.
+### 🌐 Browser client
+Runs in a browser tab. Passwords are sent over the WebSocket and kept out of the URL.
 
 ### 📋 Protocol coverage
-Security negotiation, capability exchange, input and display updates.
+TLS 1.2+, NLA (with limitations), clipboard text, audio redirection (PCM, AAC and MP3) and experimental UDP transport.
 
-### ⚙ Go + WASM
-Docker image for one-command deployment.
+### ⚙ Deployment
+A Docker image on GHCR or a single Go binary, configured with environment variables or flags.
 
 ## Posts
 - [Notes for May 3-10](https://taoofmac.com/space/notes/2026/05/10/1433) — 2026-05-10
 - [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03
 - [Notes for February 8-15](https://taoofmac.com/space/notes/2026/02/15/1530) — 2026-02-15
+- [Notes for January 26 - February 1](https://taoofmac.com/space/notes/2026/02/01/2200) — 2026-02-01
 - [Notes for January 19-25](https://taoofmac.com/space/notes/2026/01/25/2030) — 2026-01-25
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 178">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -74,29 +75,31 @@ Docker image for one-command deployment.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="960" height="114" class="bg" rx="8"/>
+  <rect width="728" height="178" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Browser</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">xterm.js + canvas</text>
+  <rect x="22" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="34" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text x="124" y="56" text-anchor="middle" class="label">Browser</text>
+  <text x="124" y="74" text-anchor="middle" class="sub">Canvas / WebGL</text>
+  <rect x="38" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text x="79" y="119" text-anchor="middle" class="label" style="font-size:11px">WASM</text>
+  <text x="79" y="133" text-anchor="middle" class="sub" style="font-size:9px">TinyGo codecs</text>
+  <rect x="128" y="98" width="82" height="48" rx="6" class="box-orange"/>
+  <text x="169" y="119" text-anchor="middle" class="label" style="font-size:11px">Audio</text>
+  <text x="169" y="133" text-anchor="middle" class="sub" style="font-size:9px">Web Audio</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Go proxy</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">WebSocket gateway</text>
+  <rect x="278" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="368" y="56" text-anchor="middle" class="label">Go server</text>
+  <text x="368" y="74" text-anchor="middle" class="sub">RDP-WebSocket bridge</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">RDP protocol</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">WASM decoder</text>
+  <rect x="518" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text x="608" y="56" text-anchor="middle" class="label">RDP server</text>
+  <text x="608" y="74" text-anchor="middle" class="sub">XRDP · Windows</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Windows host</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">RDP 3389</text>
+  <path d="M214,60 L278,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text x="246" y="54" text-anchor="middle" class="sub">WebSocket</text>
+  <path d="M458,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text x="488" y="54" text-anchor="middle" class="sub">TCP 3389</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="240" y="54" text-anchor="middle" class="sub">WS</text>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <text x="720" y="54" text-anchor="middle" class="sub">RDP</text>
-
-  <text x="480" y="110" text-anchor="middle" class="sub">Browser-based Remote Desktop client via Go + WASM</text>
+  <text x="364" y="174" text-anchor="middle" class="sub">Browser RDP client with a Go WebSocket bridge</text>
 </svg>

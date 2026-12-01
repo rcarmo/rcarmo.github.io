@@ -9,36 +9,28 @@ tagline: Noctalia Shell assistant panel backed by Pi's RPC mode through a local 
 ---
 
 ## About
-`pi-noctalia-shell-plugin` puts the Pi coding assistant in a Noctalia Shell panel. The QML interface provides a compact desktop chat surface, while Pi keeps responsibility for models, authentication and agent behaviour.
-
-The interaction follows the panel design used in [`piclaw`](piclaw), but runs as a small local plugin rather than a web application.
+`pi-noctalia-shell-plugin` puts the Pi coding assistant in a Noctalia Shell panel. The QML interface is a compact desktop chat panel; models, authentication and agent behaviour stay with Pi, using whatever has been configured through Pi's `/login` and `/model`. The panel design follows the one in [`piclaw`](piclaw), packaged as a local Noctalia plugin.
 
 ## How it works
-The plugin starts a Python bridge in the background. That bridge launches `pi --mode rpc` and exposes a local Unix socket to the QML interface, translating panel messages and streamed Pi events across the process boundary.
+The plugin starts a small Python bridge daemon in the background. The bridge launches `pi --mode rpc` and exposes a local Unix socket to the QML interface, passing panel messages to Pi and streaming its events back.
 
-Pi starts in `~/Build` when that directory exists and falls back to the user's home directory. Tool access defaults to `--no-tools`; settings can switch the session to read-only or full tools.
+Pi starts in `~/Build` when that directory exists and in the home directory otherwise. Sessions start with `--no-tools`; the plugin settings can switch to read-only tools (`read`, `grep`, `find`, `ls`) or full tools.
 
 ## Gallery
 - [Noctalia assistant panel](assets/screenshots/pi-noctalia-shell-plugin/assistant-panel.jpg) — Pi chat embedded beside the desktop with model and session controls
 
 ## Features
 ### Native shell panel
-QML components provide the bar widget, panel, floating window, message bubbles, settings and chat view.
+QML components for the bar widget, panel, floating window, message bubbles, settings and chat view.
 
 ### Pi RPC backend
-Uses Pi's supported RPC mode instead of scraping terminal output or reimplementing provider clients.
+Talks to Pi's RPC mode, so providers, credentials and the agent loop are Pi's own.
 
 ### Local Unix socket
-The Python bridge keeps transport on the local machine and separates QML UI concerns from the Pi subprocess.
+The Python bridge keeps the Pi subprocess alive and its transport on the local machine.
 
-### Conservative tools default
-Sessions start without tools. Users can select no-tools, read-only or full access from plugin settings.
-
-### Existing Pi configuration
-Uses the model and credentials already configured through Pi, including its `/login` and `/model` flows.
-
-### Working-directory choice
-Starts in `~/Build` when available, otherwise in the home directory, so coding sessions begin in a predictable location.
+### Tool levels
+No tools, read-only or full access, chosen in the plugin settings.
 
 ## Posts
 - [The Chuwi MiniBook X N150, One Year Later](https://taoofmac.com/space/reviews/2026/07/25/1700) — 2026-07-25

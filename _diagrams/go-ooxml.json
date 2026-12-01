@@ -1,17 +1,26 @@
 {
-  "title": "Pure Go OOXML parser — read and write .docx and .xlsx",
+  "title": "Go OOXML library - read and write .docx, .xlsx and .pptx",
   "nodes": [
-    { "id": "input",   "label": ".docx / .xlsx",    "sub": "Office documents",         "tag": "input",      "column": 0, "row": 0 },
-    { "id": "parser",  "label": "OOXML parser",      "sub": "ZIP + XML extraction",     "tag": "processing", "column": 1, "row": 0,
+    { "id": "input", "label": ".docx / .xlsx / .pptx", "sub": "ZIP of XML parts", "tag": "input", "column": 0, "row": 0 },
+    { "id": "packaging", "label": "packaging", "sub": "parts · relationships", "tag": "processing", "column": 1, "row": 0 },
+    {
+      "id": "apis",
+      "label": "Typed APIs",
+      "sub": "",
+      "tag": "backend",
+      "column": 2,
+      "row": 0,
       "children": [
-        { "id": "doc",   "label": "Document",  "sub": "paragraphs",  "tag": "state" },
-        { "id": "sheet", "label": "Spreadsheet", "sub": "rows/cells", "tag": "state" }
+        { "id": "doc", "label": "document", "sub": "paragraphs", "tag": "state" },
+        { "id": "sheet", "label": "spreadsheet", "sub": "cells", "tag": "state" },
+        { "id": "pres", "label": "presentation", "sub": "slides", "tag": "state" }
       ]
     },
-    { "id": "output",  "label": "Go structs",        "sub": "read · modify · write",    "tag": "output",     "column": 2, "row": 0 }
+    { "id": "output", "label": "Saved package", "sub": "new file or checked edit", "tag": "output", "column": 3, "row": 0 }
   ],
   "edges": [
-    { "from": "input",  "to": "parser", "accent": true },
-    { "from": "parser", "to": "output" }
+    { "from": "input", "to": "packaging", "accent": true },
+    { "from": "packaging", "to": "apis" },
+    { "from": "apis", "to": "output", "accent": true }
   ]
 }

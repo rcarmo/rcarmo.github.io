@@ -8,14 +8,14 @@ logo: assets/logos-opt/pve-microvm.png
 ---
 
 ## About
-`pve-microvm` adds QEMU microVM support to Proxmox VE, keeping hardware-isolated guests within its familiar management tools. It can turn OCI container images into bootable VM templates and import compatible Firecracker root filesystems, alongside supported Linux, BSD, Plan 9 and unikernel guests.
+`pve-microvm` is a Debian package that adds QEMU `microvm` machine type support to Proxmox VE, for running coding agents and other semi-trusted workloads in hardware-isolated guests managed with the usual Proxmox tools. It can turn OCI container images into bootable VM templates and import compatible Firecracker root filesystems, alongside supported Linux, BSD, Plan 9 and unikernel guests.
 
-The package patches Proxmox internals and is highly experimental. Uninstalling restores the Proxmox files it patched. Each VM has its own kernel; boot time and device support depend on the guest and host.
+The package patches `qemu-server` internals, is highly experimental and has not been tested in production; uninstalling it restores the original files. It has been tested on Proxmox VE 9.1 with QEMU 10.1.2. Each VM has its own kernel; boot times in the project's tests range from 31 ms (SmolBSD) to about 8 s (Debian), and depend on the guest and host.
 
 ## How it works
-The package integrates the QEMU `microvm` machine type, guest kernel configuration and management helpers with Proxmox. Image tools build templates from OCI images or specialist guest filesystems; the web UI adds creation controls and a console. Direct kernel loading avoids a conventional PC BIOS.
+The package adds the QEMU `microvm` machine type to Proxmox's VM management, along with a pre-built 6.12 guest kernel with PCIe virtio, vsock and virtiofs. The kernel is loaded directly, without a conventional PC BIOS. Image tools build templates from OCI images or specialist guest filesystems, and the web UI adds a creation dialog and an xterm.js console.
 
-VM disks use Proxmox storage backends, including local volumes, ZFS and network storage. Optional virtiofs/9p sharing, vsock SSH-agent forwarding and ephemeral run-and-destroy tools support short-lived workspaces. Sharing files or forwarding credentials expands what a guest can access.
+VM disks use Proxmox storage backends, including LVM, ZFS, NFS and Ceph. Optional virtiofs/9p sharing, vsock SSH-agent forwarding and ephemeral run-and-destroy tools support short-lived workspaces. Sharing files or forwarding credentials expands what a guest can access.
 
 ## Features
 ### Container images as VMs
@@ -25,15 +25,14 @@ Convert OCI images into templates with their own kernel and hardware isolation.
 Import Firecracker root filesystems and run supported Linux, BSD, Plan 9 and unikernel guests. Compatibility varies by guest.
 
 ### Proxmox management
-Creation UI, templates, cloning, backups, storage integration and offline migration within Proxmox workflows.
+Creation UI, templates, cloning, backups, storage integration, offline migration and HA relocation within Proxmox workflows.
 
 ### Workspace helpers
 Optional host-directory sharing, SSH-agent forwarding over vsock and disposable VM execution.
 
-### Reversible package
-Removal restores patched Proxmox files. Check supported Proxmox versions before installing; this changes host management code.
-
 ## Posts
+- [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
+- [Running microVMs in Proxmox VE, The Easy Way](https://taoofmac.com/space/blog/2026/06/18/1845) — 2026-06-18
 - [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03
 - [Notes for April 20-26](https://taoofmac.com/space/notes/2026/04/26/2144) — 2026-04-26
 - [Notes for April 13-19](https://taoofmac.com/space/notes/2026/04/19/1400) — 2026-04-19

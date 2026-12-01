@@ -10,13 +10,13 @@ tagline: Self-hosted durable agents and WASM/Bun functions across a self-forming
 
 I started Legion because I wanted Piclaw's backend to survive process and node failures without adopting a cloud control plane. It is a Rust platform for event-sourced AI agent turns and content-addressed WASM or Bun functions, spread across a LAN-first cluster that discovers and reconnects to peers automatically.
 
-The same durable state sits behind a 9P namespace, so functions, sessions and cluster resources are available as paths rather than through a collection of unrelated APIs. The project is experimental; storage and networking dependencies are still settling.
+Functions, sessions and cluster resources are exposed as paths in a 9P namespace. The project is at an early design stage, and some storage and networking dependencies may still change.
 
 ## How it works
 
-Clients use a 9P namespace over authenticated iroh QUIC to reach functions, sessions and cluster state. Agent turns record intent before execution, append model and tool events as they happen, and can resume from the committed event log on another node. WASM modules and Bun bundles are stored by content hash and registered separately, which makes deployment immutable and keeps architecture-specific code out of WASM workloads.
+Clients reach the 9P namespace through jetstream over iroh QUIC. Agent turns write each model and tool call intent to the event log before running it and append the results as they arrive, so another node can replay the committed log and resume the turn. WASM modules and Bun bundles are stored by content hash and registered separately, so a deployment is identified by its CID; WASM lets the same function run on Intel and ARM nodes.
 
-Raft-replicated SQLite holds strongly consistent metadata, fjall stores the Raft log, and iroh-blobs carries larger content-addressed payloads. Nodes find each other through mDNS on a LAN, use public-key identities instead of fixed IP addresses, and exchange membership and health information through iroh-gossip.
+hiqlite provides Raft-replicated SQLite for metadata, fjall stores the Raft log, and iroh-blobs holds larger content-addressed payloads. Nodes find each other through mDNS on a LAN, are addressed by public key instead of IP address, and exchange membership and health information through iroh-gossip.
 
 ## Features
 
@@ -30,19 +30,23 @@ mDNS bootstraps local peers; iroh QUIC, gossip and Raft maintain identity, membe
 
 ### Content-addressed functions
 
-WASM modules and Bun bundles are uploaded as immutable blobs, registered by CID and promoted through weighted routing.
+WASM modules and Bun bundles are uploaded as immutable blobs, registered by CID and rolled out through weighted canary routing.
 
-### 🗂️ 9P namespace
+### 9P namespace
 
-Functions, sessions, peers and cluster state appear under a single filesystem-like namespace for clients, scripts and agents.
+Functions, sessions, peers and cluster state appear under `/fn`, `/sessions` and `/cluster` for clients, scripts and agents.
 
 ### WASM and Bun runtimes
 
-Wasmtime and Extism execute portable WASM components, while supervised Bun subprocesses handle JavaScript and TypeScript workloads.
+Wasmtime and Extism run WASM components; supervised Bun subprocesses run JavaScript and TypeScript.
 
 ### Operations
 
-OpenTelemetry metrics, restic backups with restore checks, health reporting and load gates help monitor and recover the cluster.
+OpenTelemetry metrics, restic backups with restore verification, health reporting and reproducible load-test gates.
+
+## Posts
+- [Notes for October 4-11](https://taoofmac.com/space/notes/2026/10/11/1355) — 2026-10-11
+- [Notes for August 29–September 5](https://taoofmac.com/space/notes/2026/09/05/2100) — 2026-09-05
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 202">

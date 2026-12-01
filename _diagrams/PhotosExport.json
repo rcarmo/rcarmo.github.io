@@ -1,10 +1,10 @@
 {
-  "title": "Export Photos.app library into a date-based folder hierarchy",
+  "title": "Export a year or range of years from the Photos library into YYYY/MM folders",
   "nodes": [
     {
       "id": "photos",
-      "label": "Photos.app",
-      "sub": "macOS library",
+      "label": "Photos library",
+      "sub": "PhotoKit, incl. iCloud",
       "tag": "input",
       "column": 0,
       "row": 0
@@ -18,15 +18,21 @@
       "row": 0,
       "children": [
         {
-          "id": "meta",
-          "label": "Metadata",
-          "sub": "EXIF + albums",
-          "tag": "state"
+          "id": "assets",
+          "label": "Assets",
+          "sub": "by creation year",
+          "tag": "processing"
         },
         {
-          "id": "dedup",
-          "label": "Dedup",
-          "sub": "hash-based",
+          "id": "resources",
+          "label": "Resources",
+          "sub": "PHAssetResource",
+          "tag": "processing"
+        },
+        {
+          "id": "names",
+          "label": "Names",
+          "sub": "timestamp + letter",
           "tag": "processing"
         }
       ]
@@ -34,10 +40,18 @@
     {
       "id": "output",
       "label": "Output folders",
-      "sub": "YYYY/MM/DD hierarchy",
+      "sub": "YYYY/MM files",
       "tag": "output",
       "column": 2,
       "row": 0
+    },
+    {
+      "id": "sidecars",
+      "label": "JSON sidecars",
+      "sub": "optional --metadata",
+      "tag": "artifacts",
+      "column": 2,
+      "row": 1
     }
   ],
   "edges": [
@@ -48,7 +62,12 @@
     },
     {
       "from": "cli",
-      "to": "output"
+      "to": "output",
+      "accent": true
+    },
+    {
+      "from": "cli",
+      "to": "sidecars"
     }
   ]
 }

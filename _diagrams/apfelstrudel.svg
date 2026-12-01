@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -43,7 +43,7 @@
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="728" height="202" class="bg" rx="8"/>
+  <rect width="968" height="202" class="bg" rx="8"/>
 
   <rect x="22" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
   <rect x="34" y="30" width="180" height="60" rx="8" class="box-accent"/>
@@ -53,29 +53,35 @@
   <text x="79" y="133" text-anchor="middle" class="sub" style="font-size:9px">CodeMirror</text>
   <rect x="128" y="98" width="82" height="48" rx="6" class="box-purple"/>
   <text x="169" y="119" text-anchor="middle" class="label" style="font-size:11px">Chat sidebar</text>
-  <text x="169" y="133" text-anchor="middle" class="sub" style="font-size:9px">AI messages</text>
+  <text x="169" y="133" text-anchor="middle" class="sub" style="font-size:9px">agent replies</text>
 
   <rect x="278" y="30" width="180" height="60" rx="8" class="box-green"/>
   <text x="368" y="56" text-anchor="middle" class="label">Bun server</text>
   <text x="368" y="74" text-anchor="middle" class="sub">HTTP + WebSocket</text>
 
-  <rect x="278" y="118" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="368" y="144" text-anchor="middle" class="label">MCP tools</text>
-  <text x="368" y="162" text-anchor="middle" class="sub">evaluate · set_tempo · get</text>
+  <rect x="518" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="608" y="56" text-anchor="middle" class="label">Agent loop</text>
+  <text x="608" y="74" text-anchor="middle" class="sub">pattern + chat message</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="608" y="56" text-anchor="middle" class="label">LLM provider</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">OpenAI / Anthropic / local</text>
+  <rect x="518" y="118" width="180" height="60" rx="8" class="box-teal"/>
+  <text x="608" y="144" text-anchor="middle" class="label">Agent tools</text>
+  <text x="608" y="162" text-anchor="middle" class="sub">set_pattern · play · set_tempo</text>
 
-  <rect x="518" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="144" text-anchor="middle" class="label">Web Audio</text>
-  <text x="608" y="162" text-anchor="middle" class="sub">SuperDough synthesis</text>
+  <rect x="758" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text x="848" y="56" text-anchor="middle" class="label">LLM provider</text>
+  <text x="848" y="74" text-anchor="middle" class="sub">OpenAI / Azure / LM Studio</text>
+
+  <rect x="758" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="848" y="144" text-anchor="middle" class="label">Web Audio</text>
+  <text x="848" y="162" text-anchor="middle" class="sub">in-browser synthesis</text>
 
   <path d="M214,60 L278,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <text x="246" y="54" text-anchor="middle" class="sub">WebSocket</text>
   <path d="M458,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M368,90 L368,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M458,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M608,90 L608,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M698,148 L758,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text x="728" y="142" text-anchor="middle" class="sub">playback</text>
 
-  <text x="364" y="198" text-anchor="middle" class="sub">AI-assisted live coding with Strudel.cc + MCP tools</text>
+  <text x="484" y="198" text-anchor="middle" class="sub">Live coding with Strudel and an agent that edits the pattern through tools</text>
 </svg>

@@ -2,31 +2,37 @@
 section: networking
 status: active
 created: 2026-01-08
-tagline: Self-contained OTel collector -- SQLite storage, built-in trace viewer.
+tagline: A small OpenTelemetry collector with SQLite trace storage and a web UI for traces, errors and metrics.
 logo: assets/logos-opt/gotel.png
 ---
 
 ## About
-Single-binary OpenTelemetry Collector storing traces and metrics in SQLite with a built-in web trace viewer. Accepts OTLP over gRPC and HTTP. No Jaeger, no Tempo, no Grafana needed.
+gotel is a small OpenTelemetry collector that receives traces over OTLP, stores them in SQLite and serves them through a query API. A separate Bun web UI shows errors, slow operations, trace search, metrics and agent/LLM usage, links metric buckets to complete traces and exports redacted investigation bundles. It does not need Jaeger or another storage backend.
 
 ## How it works
-A complete OTel Collector pipeline in one binary: OTLP endpoints -> memory_limiter -> batch processor -> SQLite. The built-in query server exposes trace data as REST; the web viewer provides a Jaeger-like UI. One binary, one file, zero external storage.
+The collector is a single Go binary built on the OpenTelemetry Collector libraries. Its embedded default pipeline is OTLP gRPC and HTTP receivers, then the `memory_limiter` and `batch` processors, then a SQLite exporter; a `config.yaml` overrides it. The exporter also derives span count, average duration and error count metrics per service and operation from each batch, and the query API exposes traces, spans, exceptions and services, plus a Graphite-style `/render` endpoint for the metrics.
+
+The web UI runs as its own Bun process that serves the Preact frontend and proxies API requests. Docker Compose starts both. Listeners bind to loopback by default, and the API has no authentication of its own, so remote access needs an authenticated reverse proxy.
 
 ## Features
-### 📦 Single binary
-go build -o gotel . and run. Embedded config.
+### 📦 Single collector binary
+`go build -o gotel .` and run it; the default configuration is embedded.
 
 ### 🗄 SQLite storage
-Traces in a local file. No external dependency.
+Traces, exceptions and derived metrics in one local database file, with configurable retention.
 
-### 🌐 Built-in viewer
-Jaeger-like UI at :3000.
+### 🌐 Web UI
+Errors, slow operations, trace timelines, metrics and agent/LLM usage on port 3000.
 
 ### 📊 Standard OTLP
-gRPC 4317 + HTTP 4318. Drop-in collector.
+Receives traces on the usual ports: gRPC on 4317 and HTTP on 4318.
+
+## Posts
+- [Notes for January 1-18](https://taoofmac.com/space/notes/2026/01/18/1830) — 2026-01-18
+- [How I Manage My Personal Infrastructure in 2026](https://taoofmac.com/space/blog/2026/01/09/1900) — 2026-01-09
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 114">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -71,33 +77,33 @@ gRPC 4317 + HTTP 4318. Drop-in collector.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="960" height="202" class="bg" rx="8"/>
+  <rect width="1200" height="114" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
   <text x="120" y="56" text-anchor="middle" class="label">OTLP sources</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">traces · metrics</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">traces</text>
 
   <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">OTel Collector</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">gRPC + HTTP receiver</text>
+  <text x="360" y="56" text-anchor="middle" class="label">Collector</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">gRPC + HTTP · batch</text>
 
   <rect x="510" y="30" width="180" height="60" rx="8" class="box"/>
   <text x="600" y="56" text-anchor="middle" class="label">SQLite</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">spans · metrics store</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">traces · metrics</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Exporters</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">OTLP · stdout · file</text>
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="840" y="56" text-anchor="middle" class="label">Query API</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">port 3200</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="840" y="56" text-anchor="middle" class="label">Web visualizer</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">trace explorer UI</text>
+  <rect x="990" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text x="1080" y="56" text-anchor="middle" class="label">Web UI</text>
+  <text x="1080" y="74" text-anchor="middle" class="sub">Bun · port 3000</text>
 
   <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <text x="240" y="54" text-anchor="middle" class="sub">OTLP</text>
   <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="480" y="198" text-anchor="middle" class="sub">Single-binary OpenTelemetry Collector with SQLite + web visualizer</text>
+  <text x="600" y="110" text-anchor="middle" class="sub">Small OpenTelemetry collector with SQLite storage and a separate web UI</text>
 </svg>

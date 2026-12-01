@@ -3,30 +3,29 @@ section: retro-embedded
 status: maintained
 created: 2025-12-30
 logo: assets/logos-opt/macemu-jit.png
-tagline: Basilisk II and SheepShaver for Raspberry Pi — SDL2 framebuffer, pre-built .deb.
+tagline: Basilisk II and SheepShaver with experimental ARM64 JITs, packaged for the Raspberry Pi.
 ---
 
 ## About
-Fork targeting Raspberry Pi with SDL2 framebuffer/KMS -- no X11, no desktop required. It includes ARM64 JIT implementations for both emulators: Basilisk II for 68K Macs and SheepShaver for PowerPC Macs. Pre-built arm64 .deb packages are available in releases.
+macemu-jit is a fork of the Basilisk II (68K) and SheepShaver (PowerPC) Mac emulators that adds experimental AArch64 JIT backends to both. It also builds them for the Raspberry Pi with SDL2 on framebuffer/KMS, so they run without X11 or a desktop environment, and publishes .deb packages and Docker images.
 
 ## How it works
-SDL2 is compiled without OpenGL, Wayland, and X11 to reduce dependencies and startup time. The framebuffer/KMS backend writes directly to the display without a compositor. The key addition is ARM64 JIT support in both emulator cores, translating 68K code in Basilisk II and PowerPC code in SheepShaver to native ARM64 at runtime. Pre-built .deb packages install with dpkg -i. Used as the emulation layer in the Maclock project.
+The Basilisk II JIT translates 68K code to native ARM64 at run time. Its default optimisation level generates native code; `B2_JIT_MAX_OPTLEV=1` falls back to interpreter dispatch. The SheepShaver JIT compiles PowerPC blocks to ARM64 and hands unsupported forms to the interpreter instead of compiling them. Both boot to the Mac OS desktop on Linux arm64.
+
+For the Raspberry Pi, SDL2 is built without OpenGL, X11, Wayland or PulseAudio and draws to the framebuffer through KMS. GitHub Actions builds arm64 and armhf packages and pushes the container images to GHCR when a version tag is pushed. The containers run privileged so they can reach the framebuffer, DRM, input and sound devices.
 
 ## Features
-### 🥧 Raspberry Pi optimised
-SDL2 framebuffer/KMS without X11, targeting ARM64 Raspberry Pi systems.
-
-### 📦 Pre-built packages
-arm64 .deb in GitHub Releases. dpkg -i and run.
-
 ### ⚡ Basilisk II ARM64 JIT
-Native ARM64 JIT backend for emulating 68K Macs.
+Boots to the Finder at both optimisation levels, runs Speedometer 4.02 (Graphics score 210 against a Mac Classic) and passes a 301-vector opcode equivalence suite.
 
 ### ⚡ SheepShaver ARM64 JIT
-Native ARM64 JIT backend for emulating PowerPC Macs.
+Covers integer, FPU, AltiVec, condition-register, branch and memory instructions, and passes 303 interpreter-versus-JIT equivalence cases. In one warm, dispatch-heavy benchmark loop it is still 1.9 times slower than the interpreter.
 
-### 🖥 Direct framebuffer
-Writes to the display without an X11 desktop or compositor.
+### 📦 Packages and containers
+arm64 .deb packages in GitHub Releases, installed with `dpkg -i`, and Docker images for both emulators.
+
+### 🖥 VNC access
+A built-in VNC server with keyboard and mouse input for remote control.
 
 ## Posts
 - [Notes for July 13–19](https://taoofmac.com/space/notes/2026/07/19/1500) — 2026-07-19
@@ -36,7 +35,7 @@ Writes to the display without an X11 desktop or compositor.
 - [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 114">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -81,22 +80,40 @@ Writes to the display without an X11 desktop or compositor.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="720" height="114" class="bg" rx="8"/>
+  <rect width="968" height="202" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-warm"/>
   <text x="120" y="56" text-anchor="middle" class="label">68K / PPC</text>
   <text x="120" y="74" text-anchor="middle" class="sub">guest Mac code</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">ARM64 JITs</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">BasiliskII + SheepShaver</text>
+  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="364" y="56" text-anchor="middle" class="label">ARM64 JITs</text>
+  <text x="364" y="74" text-anchor="middle" class="sub">interpreter fallback</text>
+  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Basilisk II</text>
+  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">68K</text>
+  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">SheepShaver</text>
+  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">PowerPC</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="600" y="56" text-anchor="middle" class="label">ARM64 host</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">Apple Silicon / Raspberry Pi</text>
+  <rect x="518" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text x="608" y="56" text-anchor="middle" class="label">Linux arm64 host</text>
+  <text x="608" y="74" text-anchor="middle" class="sub">e.g. Raspberry Pi</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="848" y="56" text-anchor="middle" class="label">SDL2 display</text>
+  <text x="848" y="74" text-anchor="middle" class="sub">framebuffer / KMS</text>
 
-  <text x="360" y="110" text-anchor="middle" class="sub">68K via BasiliskII JIT · PPC via SheepShaver JIT on ARM64</text>
+  <rect x="758" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="848" y="144" text-anchor="middle" class="label">VNC server</text>
+  <text x="848" y="162" text-anchor="middle" class="sub">remote access</text>
+
+  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text x="486" y="54" text-anchor="middle" class="sub">native code</text>
+  <path d="M698,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M698,60 L714,60 Q728,60 728,74 L728,134 Q728,148 742,148 L758,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+
+  <text x="484" y="198" text-anchor="middle" class="sub">Experimental ARM64 JITs for Basilisk II (68K) and SheepShaver (PowerPC) on Linux</text>
 </svg>

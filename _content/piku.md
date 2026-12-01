@@ -4,35 +4,35 @@ section: cloud-infra
 status: stable
 created: 2016-03-26
 featured: true
-tagline: git push deployments to your own server -- no Docker, no ops.
+tagline: git push deployments to your own servers, however small.
 logo: assets/logos-opt/piku.png
 ---
 
 ## About
-piku is a single Python script installed as a git post-receive hook. Push your code, piku reads the Procfile, installs dependencies, starts your workers under uwsgi, and wires them up behind nginx with optional Let's Encrypt TLS. The whole runtime fits in ~1,500 lines of readable Python 3 and runs on a first-generation Raspberry Pi.
+piku gives you `git push` deployments to your own servers, however small. It is a single Python script, inspired by dokku, that runs as a git hook: push your code and it installs dependencies, starts the processes in your Procfile under uwsgi and puts them behind nginx. It started on a 256MB first-generation Raspberry Pi, still runs on one, and is now mostly used as a micro-PaaS on Intel and ARM cloud servers.
 
 ## How it works
-piku runs as a git post-receive hook. When you push a commit, it detects your application type from lock files and a Procfile, installs dependencies into an isolated per-app environment, and starts your declared processes under uwsgi acting as a process supervisor.
+When you push, piku detects the runtime from the files in your repository (`requirements.txt`, `pyproject.toml`, `package.json`, `go.mod`, `pom.xml`, `deps.edn` and so on) and installs dependencies into an isolated environment per app. It then reads the Procfile and starts each worker under uwsgi, which acts as the process supervisor. An optional `release` worker runs once per deploy.
 
-Nginx is reconfigured automatically on each deploy. Virtual hosts, TLS via Let's Encrypt, static file serving, and cache rules are driven by an ENV file you commit alongside your code. Zero-downtime deploys replace workers before stopping the old ones. ps:scale web=3 and config:set KEY=val take effect without touching code.
+Nginx is reconfigured on each deploy. Virtual hosts, TLS certificates (self-signed or from Let's Encrypt), static paths and response caching are set from an ENV file committed with the code. `config:set` and `ps:scale` change settings and worker counts remotely without a new push.
 
-The implementation stays around 1,500 lines of Python with no external dependencies. That deliberate simplicity is a design goal -- piku handles small application deployments without growing a separate control plane.
+piku is about 1,900 lines of Python, needs Python 3.10 or later, and depends on `click` plus the distribution's `git`, `ssh`, `nginx` and `uwsgi`. It is considered stable: the feature set is done, and it changes when new runtimes are added or bugs are reported.
 
 ## Features
 ### ⌥ Heroku-style workflow
-git remote add piku piku@server:app. git push piku main. The full deploy flow.
+`git remote add piku piku@server:app`, then `git push piku main`. Settings and scaling are CLI commands over SSH.
 
-### 🌐 Any language
-Python, Node, Go, Clojure, Ruby, Java, PHP, static. Detected from lock files and Procfiles.
+### 🌐 Many runtimes
+Python (pip, Poetry or uv), Node, Go, Ruby, Java (Maven or Gradle), Clojure (CLI or Leiningen), PHP, Rust and static sites. Anything that runs from a shell can be a worker.
 
-### 🔒 Automatic TLS
-Let's Encrypt ACME, virtual host routing, zero-downtime worker replacement.
+### 🔒 Virtual hosts and TLS
+Several apps per host, each on its own hostname, with certificates from Let's Encrypt or self-signed.
 
-### ⬆ Live scaling
-ps:scale web=3 and config:set KEY=val -- no redeploy needed.
+### ⬆ Remote configuration
+`ps:scale web=3` and `config:set KEY=val` apply without redeploying.
 
-### 🐧 Any POSIX host
-Debian, Ubuntu, Alpine, FreeBSD, WSL. ARM and Intel. Stable since 2016.
+### 🐧 Small POSIX hosts
+Targets Debian and Ubuntu on Intel and ARM; also deployed on FreeBSD, Cygwin and WSL.
 
 ## Posts
 - [Getting Takahē to run on Piku](https://taoofmac.com/space/blog/2022/12/21/0900) — 2022-12-21

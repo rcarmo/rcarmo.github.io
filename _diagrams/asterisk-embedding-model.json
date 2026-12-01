@@ -1,53 +1,14 @@
 {
+  "title": "Compact sentence embeddings for semantic search, clustering and de-duplication",
   "nodes": [
-    {
-      "id": "text-input",
-      "label": "Text input",
-      "sub": "sentence / query",
-      "column": 0,
-      "row": 0,
-      "tag": "input"
-    },
-    {
-      "id": "tokenizer",
-      "label": "Tokenizer",
-      "sub": "WordPiece",
-      "column": 1,
-      "row": 0,
-      "tag": "processing"
-    },
-    {
-      "id": "distilled-transformer",
-      "label": "Distilled transformer",
-      "sub": "contrastive encoder",
-      "column": 2,
-      "row": 0,
-      "tag": "processing"
-    },
-    {
-      "id": "256-dim",
-      "label": "256-dim",
-      "sub": "vector",
-      "column": 3,
-      "row": 0,
-      "tag": "backend"
-    }
+    { "id": "text-input", "label": "Text input", "sub": "sentence / query", "tag": "input", "column": 0, "row": 0 },
+    { "id": "tokenizer", "label": "Tokenizer", "sub": "GPT-2 BPE", "tag": "processing", "column": 1, "row": 0 },
+    { "id": "encoder", "label": "Asterisk encoder", "sub": "2 layers · INT8 ONNX", "tag": "processing", "column": 2, "row": 0 },
+    { "id": "vector", "label": "256-dim", "sub": "vector", "tag": "output", "column": 3, "row": 0 }
   ],
   "edges": [
-    {
-      "from": "text-input",
-      "to": "tokenizer",
-      "label": "tokens"
-    },
-    {
-      "from": "tokenizer",
-      "to": "distilled-transformer"
-    },
-    {
-      "from": "distilled-transformer",
-      "to": "256-dim",
-      "label": "embed"
-    }
-  ],
-  "title": "small-footprint embeddings for semantic search, clustering, and RAG"
+    { "from": "text-input", "to": "tokenizer", "accent": true },
+    { "from": "tokenizer", "to": "encoder", "label": "tokens" },
+    { "from": "encoder", "to": "vector", "label": "embed", "accent": true }
+  ]
 }

@@ -9,12 +9,12 @@ tagline: Performance-optimised Clojure-like Lisp interpreter with five execution
 ## About
 I forked [Joker](https://github.com/candid82/joker) because I wanted a Clojure-like extension language inside [`gi`](gi), without starting a JVM. The original interpreter was useful for scripting and linting, but loops and arithmetic were slow enough to get in the way. Most of the work went into making those parts faster while keeping the tree-walker available for code the compiler cannot handle.
 
-The fork also has a browser notebook, graphics and PDF libraries, and an HTTP server. I use it as a small, self-contained place to run Clojure code and inspect what it does.
+The fork also adds GIL-free concurrency, Babashka pod compatibility, browser notebooks, graphics and PDF libraries, and an HTTP server.
 
 ## How it works
-The reader and parser build expressions that can take one of five execution paths. Eligible recursive integer functions become native Go closures; numeric loops can run through wazero's WebAssembly JIT. Typed IR handles primitive values without boxing, boxed IR handles collections, and the tree-walker executes the remaining forms. Which path runs depends on the expression.
+The reader and parser build expressions that can take one of five execution paths. Eligible recursive integer functions become native Go closures; numeric loops can run through wazero's WebAssembly JIT. Typed IR handles primitive values without boxing, boxed IR handles collections, and the tree-walker executes the remaining forms. Each expression falls back to the next path when the faster one cannot handle it.
 
-Performance depends on the code you write and which execution path it takes. The [benchmarks](https://github.com/rcarmo/go-joker/blob/v42.11.0/docs/BENCHMARK_RESULTS_2026-09-06.md) compare portable Joker programs and native helpers separately, alongside Python, Bun, Goja and let-go.
+How fast a program runs depends on which paths its code takes. The [benchmarks](https://github.com/rcarmo/go-joker/blob/v42.11.0/docs/BENCHMARK_RESULTS_2026-09-06.md) compare portable Joker programs and native helpers separately, alongside Python, Bun, Goja and let-go.
 
 ## Features
 ### ⚡ Native integer functions
@@ -47,10 +47,11 @@ EDN notebooks combine executable cells with charts, diagrams and images. The loc
 ## Posts
 - [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
 - [Not a Joke](https://taoofmac.com/space/blog/2026/09/01/2130) — 2026-09-01
+- [Notes for May 17-24](https://taoofmac.com/space/notes/2026/05/24/1445) — 2026-05-24
 - [Notes for May 3-10](https://taoofmac.com/space/notes/2026/05/10/1433) — 2026-05-10
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="466" viewBox="0 0 1200 466">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 466">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }

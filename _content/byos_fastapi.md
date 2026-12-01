@@ -3,34 +3,39 @@ repo: usetrmnl/byos_fastapi
 section: retro-embedded
 status: active
 created: 2025-12-13
-tagline: TRMNL BYOS -- self-hosted FastAPI server for the TRMNL e-ink display, replacing the cloud backend.
+tagline: Self-hosted FastAPI server that emulates the TRMNL cloud for e-paper devices on your local network.
 logo: assets/logos-opt/byos_fastapi.png
 ---
 
 ## About
-byos_fastapi is a self-hosted Python FastAPI backend for the TRMNL e-ink display device. TRMNL normally phones home to usetrmnl.com to fetch screen content; this server replaces that cloud dependency entirely, letting you run your own content pipeline on a Raspberry Pi or home server and push custom images to the device over your local network.
+byos_fastapi is a self-hosted FastAPI backend that emulates the TRMNL cloud, so TRMNL e-paper devices can fetch images and metadata from a server on your local network. It started from @ohAnd's Flask implementation and was rewritten (nearly) from scratch around async I/O and plugins. It is a lightweight server for personal use and does not aim for full parity with the official backend.
 
 ## How it works
-The server implements the TRMNL firmware's HTTP polling protocol -- the device wakes on its schedule, calls the configured server endpoint, and receives a pre-rendered 1-bit image to display. byos_fastapi handles device registration, image serving, and refresh scheduling. Plugins generate the images: weather, calendar, dashboards, or arbitrary HTML-to-bitmap renders via a headless browser.
+The device polls `/api/display`, which returns a single `image_url` plus a `filename` token that changes when there is a new image, so the firmware knows when to refresh. Devices also post logs and battery readings, which the server keeps in SQLite along with devices, playlists and rotation state.
+
+Plugins are Python classes in `trmnl_server/plugins/`, discovered automatically and run by background workers. Each renders an image with Pillow and other Python libraries; the server then applies dithering and optional tone grading for e-ink and stores the result as PNG or BMP. Output is greyscale by default, and individual playlist entries can be forced to 1-bit BMP for older firmware. All rendering is server-side, with no browser involved.
 
 ## Features
-### 🖥️ Replaces TRMNL cloud
-Implements the polling endpoints used by the TRMNL firmware; point the device at the local server to fetch screens without usetrmnl.com.
+### 🖥️ Firmware-compatible API
+`/api/display` plus the legacy endpoints the TRMNL firmware expects, with optional self-signed TLS.
 
-### 🔌 Plugin system
-Write plugins as Python functions that return a PIL image -- add any data source: RSS, Home Assistant, Grafana, custom APIs.
+### 🔌 Plugins
+Weather, charts, Hacker News, xkcd, Bing images, random photos and calibration patterns are included as examples for writing your own.
 
-### 📅 Refresh scheduling
-Per-device refresh intervals with cron-like scheduling -- different screens can update at different rates.
+### 🎨 Grading and dithering
+Several dithering algorithms and photographic tone grading to make photos and complex graphics look better on e-ink panels.
 
-### 🌐 Local-only operation
-No internet connection required after initial setup -- works on an air-gapped home network.
+### 📋 Playlists and telemetry
+Per-device playlist rotation, device logs and battery history, with a minimal web UI for previews and playlist management.
 
-### 🧩 FastAPI foundation
-The asynchronous REST API exposes OpenAPI documentation for inspection and integration.
+### ⚙️ Environment configuration
+Settings come from environment variables; changes made through `/settings` are persisted in SQLite and survive restarts.
+
+## Posts
+- [The TRMNL (DIY Everything Edition)](https://taoofmac.com/space/reviews/2025/12/13/2200) — 2025-12-13
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -75,27 +80,37 @@ The asynchronous REST API exposes OpenAPI documentation for inspection and integ
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="720" height="202" class="bg" rx="8"/>
+  <rect width="1200" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="56" text-anchor="middle" class="label">TRMNL device</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">scheduled HTTP poll</text>
+  <rect x="30" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="120" y="56" text-anchor="middle" class="label">Plugins</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">weather · charts · xkcd</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">FastAPI backend</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">device API + refresh logic</text>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="360" y="56" text-anchor="middle" class="label">Dither + grade</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">greyscale or 1-bit</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Plugins</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">weather · calendar · dashboards</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-warm"/>
+  <text x="600" y="56" text-anchor="middle" class="label">Generated images</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">PNG · BMP</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Rendered image</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">1-bit screen payload</text>
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="840" y="56" text-anchor="middle" class="label">FastAPI server</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">/api/display · logs</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="750" y="118" width="180" height="60" rx="8" class="box"/>
+  <text x="840" y="144" text-anchor="middle" class="label">SQLite</text>
+  <text x="840" y="162" text-anchor="middle" class="sub">devices · playlists</text>
+
+  <rect x="990" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text x="1080" y="56" text-anchor="middle" class="label">TRMNL device</text>
+  <text x="1080" y="74" text-anchor="middle" class="sub">polls for image_url</text>
+
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="360" y="198" text-anchor="middle" class="sub">self-hosted replacement for the TRMNL cloud service, serving local plugin-generated e-ink screens</text>
+  <text x="600" y="198" text-anchor="middle" class="sub">Self-hosted TRMNL server: plugins render images that devices fetch through /api/display</text>
 </svg>

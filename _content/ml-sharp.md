@@ -2,35 +2,32 @@
 section: ai-ml
 status: active
 created: 2025-12-16
-tagline: Sharp monocular view synthesis for Apple Silicon -- depth-aware novel view generation on-device via MPS.
+tagline: A fork of Apple's SHARP with an Apple Silicon fallback for making parallax swipe videos from a single image.
 logo: assets/logos-opt/ml-sharp.gif
 ---
 
 ## About
-Forked from [apple/ml-sharp](https://github.com/apple/ml-sharp). Adds Apple Silicon MPS support and Gradio demo to Apple's official Sharp depth model.
-
-This fork adds an Apple Silicon fallback for the included demo video generator. Feed it a single image and it uses the Sharp monocular-depth network plus a depth-parallax warp to produce a swipe video locally through PyTorch MPS, without an NVIDIA GPU or cloud API.
+A fork of [apple/ml-sharp](https://github.com/apple/ml-sharp), Apple's SHARP model, which predicts 3D Gaussian splats from a single image. The fork adds an Apple Silicon (MPS) fallback for the demo video generation and a small web app that takes one image and produces a left-to-right "swipe" video.
 
 Related background: [AI image generation](https://taoofmac.com/space/ai/image).
 
 ## How it works
-On macOS, the demo uses Sharp's monocular-depth sub-network and a depth-parallax warp rather than the CUDA rasteriser used by the full 3D Gaussian splatting pipeline. The fork also adds a Gradio interface and can fall back to CPU when MPS is unavailable.
+`sharp predict` runs the upstream pipeline and writes 3D Gaussian splats as `.ply` files. Rendering a camera trajectory from those splats uses gsplat, which needs a CUDA GPU.
+
+On macOS with MPS, or on CPU, the web demo instead takes the depth map from SHARP's monocular-depth sub-network and warps the image with it to approximate the parallax. On CUDA it predicts the Gaussians and renders a real camera trajectory. `sharp web` starts the app on port 8000.
 
 ## Features
-### 🍎 Apple Silicon native
-Uses PyTorch MPS for the fallback demo path on Apple Silicon, with CPU fallback and no CUDA requirement.
+### 🍎 Apple Silicon fallback
+Swipe videos on Macs through PyTorch MPS, or on CPU, without CUDA.
 
-### 🔭 Novel view synthesis
-Generate a depth-parallax swipe video from a single image for previews on macOS.
+### 🗺️ Depth-parallax warp
+Uses SHARP's own depth output to drive the parallax when gsplat is unavailable.
 
-### 🗺️ Depth-driven fallback
-The underlying Sharp pipeline produces depth data and 3D Gaussian splats; the macOS fallback uses its depth output for parallax rendering.
+### 🖥️ Web demo
+A FastAPI app for uploading an image and downloading the resulting video.
 
-### 🖥️ Gradio demo
-Interactive web UI for uploading an image and previewing depth and synthesised views in the browser.
-
-### 📦 pip-installable
-Standard Python package with pinned dependencies -- `pip install -r requirements.txt` and it runs.
+### 🔭 Upstream CLI
+`sharp predict` and `sharp render` work as in Apple's repository, producing `.ply` splats compatible with public 3DGS renderers.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 202">

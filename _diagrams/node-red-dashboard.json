@@ -1,14 +1,14 @@
 {
-  "title": "Node-RED home automation dashboard in Docker",
+  "title": "Preact client for the existing Node-RED Dashboard nodes",
   "nodes": [
-    { "id": "devices", "label": "IoT devices",       "sub": "MQTT · HTTP · serial",    "tag": "input",    "column": 0, "row": 0 },
-    { "id": "nodered", "label": "Node-RED",            "sub": "flow engine in Docker",   "tag": "backend",  "column": 1, "row": 0 },
-    { "id": "dash",    "label": "Dashboard UI",        "sub": "gauges · charts · switches","tag": "web",    "column": 2, "row": 0 },
-    { "id": "actions", "label": "Actions",              "sub": "relays · alerts · API",    "tag": "output",  "column": 2, "row": 1 }
+    { "id": "nodered", "label": "Node-RED", "sub": "dashboard nodes", "tag": "backend", "column": 0, "row": 0 },
+    { "id": "socket", "label": "Socket.IO", "sub": "existing bridge", "tag": "infra", "column": 1, "row": 0 },
+    { "id": "client", "label": "Preact client", "sub": "tabs · groups", "tag": "web", "column": 2, "row": 0 },
+    { "id": "widgets", "label": "Widgets", "sub": "ECharts · inputs", "tag": "output", "column": 3, "row": 0 }
   ],
   "edges": [
-    { "from": "devices", "to": "nodered", "accent": true },
-    { "from": "nodered", "to": "dash",    "accent": true },
-    { "from": "nodered", "to": "actions" }
+    { "from": "nodered", "to": "socket", "accent": true },
+    { "from": "socket", "to": "client" },
+    { "from": "client", "to": "widgets", "accent": true }
   ]
 }

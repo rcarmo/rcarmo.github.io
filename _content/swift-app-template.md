@@ -39,6 +39,11 @@ Project-local skills for SwiftUI implementation, concurrency, testing, accessibi
 ### Requirements
 macOS 26 and Swift 6.2 or later, normally supplied by Xcode 26. SwiftFormat and SwiftLint are needed for the lint and release targets.
 
+## Posts
+- [Swift 6.4 Released](https://taoofmac.com/space/links/2026/09/15/1843) — 2026-09-15
+- [Notes for August 29–September 5](https://taoofmac.com/space/notes/2026/09/05/2100) — 2026-09-05
+- [Notes for August 17–23](https://taoofmac.com/space/notes/2026/08/23/1519) — 2026-08-23
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
   <style>

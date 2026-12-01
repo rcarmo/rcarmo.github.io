@@ -19,7 +19,7 @@ A verification VM checks agent readiness, admin access, failed services and root
 
 ## Features
 ### Local or Azure builds
-Build on an Arm64 Linux host, a remote builder or an emulated environment. The remote Azure workflow only requires an authenticated Azure CLI locally.
+Local builds need Nix with flakes on an Arm64 Linux host, an Arm64 remote builder or binfmt emulation, which is slow. Remote builds need only the Azure CLI; the builder VM starts from the newest gallery image, or Ubuntu 24.04 if there is none.
 
 ### Compute Gallery publishing
 Build, upload and publish versioned images, then create VMs from the resulting gallery version.
@@ -37,7 +37,7 @@ The flake is installed under `/etc/nixos`, ready for `nixos-rebuild switch` on d
 Temporary build and test resources are tagged for cleanup, including failed runs. Gallery pruning is a separate command.
 
 ### Deployment requirements
-Requires Azure permissions to create VMs, disks and gallery images in an existing resource group. Local builds require Nix with flakes and an Arm64 builder or emulation.
+Requires Azure permissions to create VMs, disks and gallery images in an existing resource group.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">

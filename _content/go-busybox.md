@@ -2,28 +2,27 @@
 section: libraries
 status: experimental
 created: 2026-02-07
-tagline: BusyBox-compatible utilities in Go, with native and WebAssembly builds.
+tagline: BusyBox utilities in Go, compilable to WebAssembly with TinyGo for sandboxed execution in AI agents.
 logo: assets/logos-opt/go-busybox.png
 ---
 
 ## About
-go-busybox implements 57 BusyBox-compatible utilities in Go. Compiles to a static native binary or a 2 MB WebAssembly module via TinyGo.
+go-busybox reimplements 57 BusyBox utilities in Go and builds them into a native multi-call binary or, through TinyGo, a WebAssembly module that AI agents can run in a sandbox. It targets BusyBox v1.35.0 and passes all 387 tests in BusyBox's reference suite.
 
 ## How it works
-A multi-call binary: invoke as busybox ls or symlink a name to the binary. Each applet is a Go package under cmd/. The WASM target uses TinyGo for a 2 MB binary. OS-dependent operations return stubs under WASM so applets degrade gracefully without panicking.
+Each applet is a Go package under `pkg/applets/` with a `Run` function. The `busybox` binary dispatches on the command name, so it can be called as `busybox sed ...` or through a symlink such as `grep`; standalone entry points for each applet live under `cmd/`.
+
+The WASM build is 4.7MB, or 2.0MB size-optimised, and runs under a WASI runtime such as wasmtime. There it can only reach directories the host pre-opens, and has no network by default. Sixteen applets that need OS APIs WASI does not provide, including `ash`, `top` and `timeout`, are stubs under WASM that print an error and exit.
 
 ## Features
 ### 📦 57 applets
-ash, awk, grep, find, sed, ls, ps, tar, wget, and more.
+Shell, text processing (`awk`, `sed`, `grep`, `diff`), file tools, archives (`tar`, `gzip`), process tools and network clients (`dig`, `nc`, `wget`).
 
-### 🌐 2 MB WASM
-TinyGo target. Run under wasmtime with no host access.
+### 🐚 ash shell
+A near-complete POSIX shell with pipelines, redirections, functions, here-documents, background jobs and traps. It passes all 349 ash tests; it is native-only.
 
-### 📦 Static binary
-No shared libraries, no runtime deps, any GOARCH.
-
-### 🛡 Sandbox-safe
-OS-dependent applets stub under WASM.
+### 🧪 Fuzz and reference tests
+Unit tests per applet, 100 fuzz functions that cover every applet, and a comparison matrix against the reference BusyBox binary.
 
 ## Posts
 - [Notes for February 8-15](https://taoofmac.com/space/notes/2026/02/15/1530) — 2026-02-15
@@ -79,30 +78,34 @@ OS-dependent applets stub under WASM.
   <rect width="960" height="202" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Go applets</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">cat · grep · wc · ...</text>
+  <text x="120" y="56" text-anchor="middle" class="label">57 Go applets</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">pkg/applets · ash · sed · awk</text>
 
   <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="360" y="56" text-anchor="middle" class="label">TinyGo compiler</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">multicall binary</text>
+  <text x="360" y="56" text-anchor="middle" class="label">go build</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">multi-call dispatcher</text>
+
+  <rect x="270" y="118" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="360" y="144" text-anchor="middle" class="label">TinyGo</text>
+  <text x="360" y="162" text-anchor="middle" class="sub">wasip1 target</text>
 
   <rect x="510" y="30" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Native binary</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">linux/darwin/windows</text>
+  <text x="600" y="56" text-anchor="middle" class="label">Native busybox</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">all applets</text>
 
   <rect x="510" y="118" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="600" y="144" text-anchor="middle" class="label">WASM binary</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">4.7 MB sandboxed</text>
+  <text x="600" y="144" text-anchor="middle" class="label">busybox.wasm</text>
+  <text x="600" y="162" text-anchor="middle" class="sub">4.7 MB · 2.0 MB optimised</text>
 
-  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="840" y="56" text-anchor="middle" class="label">AI agent</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">wazero runtime</text>
+  <rect x="750" y="118" width="180" height="60" rx="8" class="box-green"/>
+  <text x="840" y="144" text-anchor="middle" class="label">WASI runtime</text>
+  <text x="840" y="162" text-anchor="middle" class="sub">wasmtime · pre-opened dirs</text>
 
   <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M210,60 L226,60 Q240,60 240,74 L240,134 Q240,148 254,148 L270,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="720" y="54" text-anchor="middle" class="sub">sandbox</text>
+  <path d="M450,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,148 L750,148" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="480" y="198" text-anchor="middle" class="sub">Busybox utilities in Go, compilable to WASM for sandboxed agent execution</text>
+  <text x="480" y="198" text-anchor="middle" class="sub">BusyBox utilities in Go, built natively or to WASM for sandboxed agent execution</text>
 </svg>

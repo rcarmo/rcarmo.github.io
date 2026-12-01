@@ -1,33 +1,34 @@
 ---
-section: networking
+section: cloud-infra
 status: stable
 created: 2025-04-24
-tagline: ZFS pool metrics for Proxmox -- exported to Graphite, cron only.
+tagline: ZFS pool and disk health monitoring for Proxmox VE, with Gotify and Pushover alerts.
 ---
 
 ## About
-Forked from [overcuriousity/proxmox-zpool-monitoring](https://github.com/overcuriousity/proxmox-zpool-monitoring). Adds Graphite push support and multi-pool parsing improvements.
-
-Python cron script exporting ZFS pool health, I/O, and capacity from Proxmox VE to Graphite. No daemon, no agent. Just a script and a metrics endpoint.
+A Python script that checks ZFS pools and the disks underneath them on a Proxmox VE (or other Linux) server and sends the results to Gotify, Pushover or both. It is a fork of [overcuriousity/proxmox-zpool-monitoring](https://github.com/overcuriousity/proxmox-zpool-monitoring) that rewrites the original Bash script in Python and adds Pushover notifications and logging.
 
 ## How it works
-Runs zpool status, zpool iostat, and zfs list, formats output as Graphite plaintext (metric.path value timestamp), and sends over TCP. Metric hierarchy is zfs.hostname.pool.metric so multiple nodes share one Graphite instance. Run every 5 minutes from crontab.
+The script runs `zpool status` for each pool in `POOLS_TO_MONITOR`, then queries every member disk with `smartctl` for SMART health, temperature, power-on hours and wear. It sends one summary notification per run, with priority raised when a pool is degraded, and a separate notification for each disk only when something needs attention. Configuration is a block of variables at the top of `monitor.py`, and it is meant to run from root's crontab.
 
 ## Features
-### 📊 Pool health and I/O
-Health status, errors, capacity, IOPS, bandwidth.
+### 📊 Pool and disk health
+Pool status plus SMART data for SATA and NVMe drives, including lifetime used or remaining.
 
-### ⏰ Cron-only
-One script, one endpoint. No daemon.
+### ⏳ SSD endurance
+Estimates terabytes written and the daily write rate against a configurable `RATED_TBW`, suggests a replacement date and flags drives that have exceeded their rating or need replacing within a year.
 
-### 🔌 Graphite plaintext
-Compatible with Carbon, InfluxDB, and others.
+### 🔔 Gotify and Pushover
+Either or both services, with notification priority set by pool health or by the disk issue found.
+
+### 🐍 Standard library only
+Python 3 with `zpool` from `zfsutils-linux` and `smartctl` from `smartmontools`; no Python packages to install.
 
 ## Posts
 - [Proxmox on the FriendlyELEC CM3588 NAS Kit](https://taoofmac.com/space/notes/2024/11/09/1940) — 2024-11-09
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 188">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -72,28 +73,34 @@ Compatible with Carbon, InfluxDB, and others.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="720" height="188" class="bg" rx="8"/>
+  <rect width="728" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Proxmox VE</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">cron job</text>
+  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text x="120" y="56" text-anchor="middle" class="label">root crontab</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">scheduled run</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="360" y="56" text-anchor="middle" class="label">zpool status</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">parse output</text>
+  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="274" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text x="364" y="56" text-anchor="middle" class="label">monitor.py</text>
+  <text x="364" y="74" text-anchor="middle" class="sub">Python standard library</text>
+  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">zpool</text>
+  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">pool status</text>
+  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">smartctl</text>
+  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">SMART · TBW</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Graphite</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">metrics push</text>
+  <rect x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="608" y="56" text-anchor="middle" class="label">Gotify</text>
+  <text x="608" y="74" text-anchor="middle" class="sub">summary + disk alerts</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Grafana</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">dashboard</text>
+  <rect x="518" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="608" y="144" text-anchor="middle" class="label">Pushover</text>
+  <text x="608" y="162" text-anchor="middle" class="sub">summary + disk alerts</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M600,90 L600,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M454,60 L472,60 Q486,60 486,74 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
-
+  <text x="364" y="198" text-anchor="middle" class="sub">Pool and SMART checks sent as Gotify or Pushover alerts</text>
 </svg>

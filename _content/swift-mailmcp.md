@@ -19,9 +19,6 @@ Tools discover accounts and nested folders, page through message metadata and se
 Moves are written to a SQLite journal before an operation ID is returned. A worker then sends a targeted Apple Event for each message and checks the destination where it can. Status separates queued, accepted, verified and unknown outcomes: an unknown move may still have happened, so it must be rechecked before filing again. Journal details are purged after 90 days, but expired operation IDs stay reserved.
 
 ## Features
-### Organising only
-Search, list and file messages. There are no sending tools and no access to account credentials.
-
 ### Mailbox discovery
 Account IDs, full nested paths and mailbox IDs, including On My Mac folders and same-name folders at different paths.
 

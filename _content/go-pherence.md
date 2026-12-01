@@ -14,7 +14,7 @@ logo: assets/logos-opt/go-pherence.png
 CPU execution uses Go and hand-written assembly. NVIDIA support loads PTX through the installed driver without cgo or a CUDA toolkit. Vulkan and embedded accelerator support are opt-in and model-dependent.
 
 ## How it works
-Loaders read model configuration, tokenisers and weights from safetensors, selected GGUF layouts and associated files. Model packages implement attention, generation loops, speech processing and image schedulers, sharing kernels and memory management rather than forcing every model through one graph engine.
+Loaders read model configuration, tokenisers and weights from safetensors, selected GGUF layouts and associated files. Each model package implements its own attention, generation loop, speech processing or image scheduler, and they share the loaders, kernels and memory management.
 
 CPU kernels use AVX2, NEON or RISC-V vector instructions where supported, with scalar Go fallbacks. NVIDIA execution keeps weights and intermediate state on the GPU where the model implementation allows it. Quantised weights retain their packed layout where supported, reducing memory traffic without first expanding the whole checkpoint.
 
@@ -44,7 +44,7 @@ Ideogram 4 has a native CPU/SIMD image-generation implementation. DiffusionGemma
 Model loaders, tensor operations and execution backends can be used from Go applications. Jevlike adds choice scoring, training and reusable visual adapters.
 
 ### 🧪 Model-specific limits
-Some families, including Qwen3-TTS and MiniCPM-V/O, have inspection or preprocessing support without full inference. The [supported-model guide](https://github.com/rcarmo/go-pherence/blob/main/docs/models/supported-models.md) lists the runnable models and their limits.
+Some families, including Qwen3-TTS, LFM2, Hunyuan3D, Trellis2 and Z-Image, range from metadata and preprocessing support to partial execution. The [supported-model guide](https://github.com/rcarmo/go-pherence/blob/main/docs/models/supported-models.md) lists the runnable models and their limits.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 178">
@@ -138,6 +138,7 @@ Some families, including Qwen3-TTS and MiniCPM-V/O, have inspection or preproces
 
 ## Posts
 - [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
+- [The MilkV Jupiter 2/SpacemiT K3](https://taoofmac.com/space/reviews/2026/06/11/1830) — 2026-06-11
 - [Notes for May 3-10](https://taoofmac.com/space/notes/2026/05/10/1433) — 2026-05-10
 - [The Local AI Moat](https://taoofmac.com/space/blog/2026/05/09/2130) — 2026-05-09
 - [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03

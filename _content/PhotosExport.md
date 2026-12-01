@@ -3,35 +3,38 @@ section: apple
 status: stable
 created: 2025-12-27
 featured: true
-tagline: Export your complete Apple Photos library -- originals, edits, Live Photos, metadata.
+tagline: Export Apple Photos assets by year into dated folders, with every resource and optional metadata.
 logo: assets/logos-opt/PhotosExport.png
 ---
 
 ## About
-PhotosExport uses PhotoKit to export every PHAssetResource: originals, edited renders, Live Photo video pairs, burst frames, adjustment data. Deterministic YYYY/MM folder hierarchy, collision-safe naming, full JSON album manifest.
+PhotosExport is a small macOS command-line tool that exports Apple Photos assets to the filesystem, written because Shortcuts has no Photos export and AppleScript-based solutions are broken. It exports the assets from one calendar year (the current one by default) or a range of years into a `YYYY/MM` folder hierarchy.
 
 ## How it works
-PhotoKit sees everything Photos.app stores -- not just what the export UI exposes. For each asset, it fetches all resource types: original file, edited full-size render, Live Photo video component, burst frames, and raw adjustment data. Files get deterministic timestamp names stable across re-runs. The JSON manifest records full album and folder membership.
+The tool uses PhotoKit to fetch the assets created in the chosen years and writes out every `PHAssetResource` each asset has: originals, `FullSizeRender` edits, Live Photo paired videos, adjustment data and retouches, where present. Items stored only in iCloud are downloaded during export. Files are named `YYYYMMDDHHMMSSx.ext` from the asset's creation date, with the letter suffix added only to avoid collisions and derived from a hash of the resource name and metadata, so names stay the same across runs.
+
+`--metadata` writes a JSON sidecar per asset with its properties, location and reverse-geocoded place, the list of exported resources and any EXIF, TIFF, GPS, IPTC or XMP data. `--incremental` skips files that already exist instead of overwriting them. It needs macOS 13 or later and Photos access for the terminal app it runs from.
 
 ## Features
 ### 📸 Every resource
-Originals, edits, Live Photo videos, burst frames, adjustment data.
+Originals, edited renders, Live Photo videos and adjustment data, to the extent Photos exposes them as `PHAssetResource`s.
 
 ### 📂 Deterministic names
-YYYYMMDDHHMMSSx.ext -- stable, collision-safe.
+`YYYYMMDDHHMMSSx.ext`, with lowercase extensions and a suffix letter only on collisions.
 
-### 🗂 Album manifest
-JSON sidecar preserving album, smart album, and folder structure.
+### 🗂 Metadata sidecars
+Optional per-asset JSON with identifiers, location, exported files and image metadata. It can contain precise locations and camera serials.
 
-### 📋 Visible errors
-Nothing fails silently -- export_errors.log for every failure.
+### 📋 Error log
+Failures are written to `export_errors.log` in the export directory; progress goes to stderr or a `--log-file`.
 
 ## Posts
+- [Notes for December 25-31](https://taoofmac.com/space/notes/2025/12/31/1830) — 2025-12-31
 - [Renaming and Filing Photos and Videos in the HEIC/HEIF era](https://taoofmac.com/space/blog/2023/01/14/1745) — 2023-01-14
 - [We Can't Remember It For You Wholesale](https://taoofmac.com/space/blog/2016/09/25/1050) — 2016-09-25
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 178">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -76,29 +79,37 @@ Nothing fails silently -- export_errors.log for every failure.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="728" height="178" class="bg" rx="8"/>
+  <rect width="818" height="202" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Photos.app</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">macOS library</text>
+  <text x="120" y="56" text-anchor="middle" class="label">Photos library</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">PhotoKit, incl. iCloud</text>
 
-  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="364" y="56" text-anchor="middle" class="label">PhotosExport CLI</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">Swift command-line tool</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Metadata</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">EXIF + albums</text>
+  <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="319" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="409" y="56" text-anchor="middle" class="label">PhotosExport CLI</text>
+  <text x="409" y="74" text-anchor="middle" class="sub">Swift command-line tool</text>
+  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Assets</text>
+  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">by creation year</text>
   <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Dedup</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">hash-based</text>
+  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Resources</text>
+  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">PHAssetResource</text>
+  <rect x="458" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Names</text>
+  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">timestamp + letter</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="56" text-anchor="middle" class="label">Output folders</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">YYYY/MM/DD hierarchy</text>
+  <rect x="608" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="698" y="56" text-anchor="middle" class="label">Output folders</text>
+  <text x="698" y="74" text-anchor="middle" class="sub">YYYY/MM files</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="608" y="118" width="180" height="60" rx="8" class="box-warm"/>
+  <text x="698" y="144" text-anchor="middle" class="label">JSON sidecars</text>
+  <text x="698" y="162" text-anchor="middle" class="sub">optional --metadata</text>
 
-  <text x="364" y="174" text-anchor="middle" class="sub">Export Photos.app library into a date-based folder hierarchy</text>
+  <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M499,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M499,60 L540,60 Q554,60 554,74 L554,134 Q554,148 568,148 L608,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+
+  <text x="409" y="198" text-anchor="middle" class="sub">Export a year or range of years from the Photos library into YYYY/MM folders</text>
 </svg>

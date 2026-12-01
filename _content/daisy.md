@@ -2,34 +2,34 @@
 section: apple
 status: stable
 created: 2026-02-02
-tagline: AI SPEC-driven speed coding demo -- a disk usage analyser built live with GitHub Copilot in Swift.
+tagline: A live disk usage sunburst visualiser, built from a SPEC.md with GitHub Copilot as a speed-coding demo.
 logo: assets/logos-opt/daisy.png
 ---
 
 ## About
-Daisy is a macOS disk usage visualiser built as a live speed-coding demo, writing a full spec first and then letting GitHub Copilot drive the implementation. The result is a native SwiftUI app that scans a directory tree and renders a treemap of file sizes -- built in one session to show what AI-assisted development looks like in practice.
+Daisy shows disk usage for a directory as an interactive sunburst chart and updates it as files change. It was built to demonstrate AI-assisted, spec-driven development: the Bun web version went from [SPEC.md](https://github.com/rcarmo/daisy/blob/main/SPEC.md) to a working MVP in about ten minutes with GitHub Copilot, and a native SwiftUI version for macOS took another three. Fixing details by hand took about twice as long as the AI-assisted coding.
 
 ## How it works
-The app walks the file system asynchronously, accumulates sizes per directory, and renders an interactive treemap using SwiftUI Canvas. The AI spec was written first as structured comments describing the intended behaviour; Copilot then filled in the implementation. The repo includes the original spec alongside the finished code as a record of the process.
+The Bun version scans the directory tree recursively, caching sizes, and watches for changes with Bun's `fs.watch`. A small HTTP server serves the web page and streams updates over server-sent events, and the browser draws the sunburst as SVG. The SwiftUI version in the `swift` folder does the same natively, using FSEvents for file watching and SwiftUI Canvas for drawing. Both take a maximum scan depth and a set of default ignore patterns that can be turned off.
 
 ## Features
-### 📊 Treemap visualisation
-Interactive SwiftUI treemap showing relative directory sizes at a glance -- click to drill down.
+### 📊 Sunburst chart
+Click a segment to zoom into that directory; hover for sizes.
 
-### ⚡ Async file scanning
-Background scanning with progress updates; the UI stays responsive while large trees are traversed.
+### 🔄 Live updates
+File changes stream to the browser over SSE. The SwiftUI version highlights changed segments.
 
-### 🤖 Spec-first AI workflow
-The full Copilot session is documented -- shows how writing a precise spec before prompting improves output quality.
+### 🤖 Spec-first workflow
+The repository keeps `SPEC.md` and the Copilot instructions and skills used to generate the code.
 
-### 🍎 Native SwiftUI
-Runs on macOS with no Electron or web layer -- fast, low memory, integrates with the system file picker.
+### 🍎 Native macOS version
+A SwiftUI app in an always-on-top floating panel, for macOS 13 or later.
 
-### 📝 Reproducible methodology
-Demonstrates a repeatable pattern: write spec -> review with AI -> implement -> refine, applicable to any project.
+### 📦 No runtime dependencies
+The web version uses only Bun built-ins and can be compiled to a single binary with `bun build --compile`.
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 100">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -74,25 +74,37 @@ Demonstrates a repeatable pattern: write spec -> review with AI -> implement -> 
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="720" height="100" class="bg" rx="8"/>
+  <rect width="960" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="120" y="56" text-anchor="middle" class="label">AI spec</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">structured comments</text>
+  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text x="120" y="56" text-anchor="middle" class="label">SPEC.md</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">written spec</text>
 
   <rect x="270" y="30" width="180" height="60" rx="8" class="box-indigo"/>
   <text x="360" y="56" text-anchor="middle" class="label">Copilot</text>
   <text x="360" y="74" text-anchor="middle" class="sub">code generation</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="600" y="56" text-anchor="middle" class="label">SwiftUI</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">treemap app</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="600" y="56" text-anchor="middle" class="label">Bun app</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">scan · watch · SSE</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="510" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="600" y="144" text-anchor="middle" class="label">SwiftUI app</text>
+  <text x="600" y="162" text-anchor="middle" class="sub">FSEvents · Canvas</text>
+
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text x="840" y="56" text-anchor="middle" class="label">Browser</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">SVG sunburst</text>
+
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text x="720" y="54" text-anchor="middle" class="sub">SSE</text>
 
-
+  <text x="480" y="198" text-anchor="middle" class="sub">Spec-driven build of a live disk usage sunburst, in Bun and SwiftUI</text>
 </svg>
 
 ## Posts
 - [App Notes: Web App Viewer](https://taoofmac.com/space/notes/2026/04/29/1730) — 2026-04-29
+- [Notes for February 2-7](https://taoofmac.com/space/notes/2026/02/07/2000) — 2026-02-07

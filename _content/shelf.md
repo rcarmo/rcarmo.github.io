@@ -11,19 +11,19 @@ tagline: Native macOS context assistant that matches the frontmost app to Contac
 ## About
 Shelf watches the frontmost macOS application, extracts a useful hint and tries to match it to a person or organisation in Contacts. It then offers actions for that app, contact and selected item.
 
-The project is being migrated from its original Python/PyObjC implementation to a native Swift app for macOS 26. The earlier code remains under `legacy/` for reference.
+Shelf started in 2010 as a Python/PyObjC app and now has a native Swift version for macOS 26. The original code remains under `legacy/` for reference.
 
 ## How it works
-A monitor follows application activation and polls every two seconds. App-specific extractors read the active browser tab, selected Mail message, Finder selection or selected Contacts record. Other apps fall back to the focused window title through Accessibility.
+A monitor follows application activation and polls every two seconds. App-specific extractors read the active browser tab, selected Mail message, Slack conversation, Finder selection or selected Contacts record. Other apps fall back to the focused window title through Accessibility.
 
-Contacts resolves URLs, e-mail addresses, names and contact identifiers. Safari context adds Reading List state, previous visits and related pages ranked from local history. For Mail, Spotlight and Latent Semantic Mapping rank similar messages and learn likely destination mailboxes. The resulting context determines which automation actions Shelf can offer.
+Contacts resolves URLs, e-mail addresses, names and contact identifiers. Safari context adds Reading List state, previous visits and related pages ranked from local history. For Mail, Spotlight ranks similar messages and Latent Semantic Mapping learns which mailboxes messages are usually moved to. The resulting context determines which automation actions Shelf can offer.
 
 ## Features
 ### Native Swift app
-Built with Swift 6.2 and SwiftUI for macOS 26. The release script creates a signed or ad-hoc-signed `Shelf.app` bundle.
+Built with Swift 6.2 and SwiftUI for macOS 26. `make native-app` builds an ad-hoc-signed `Shelf.app`, or a certificate-signed one when `SHELF_CODESIGN_IDENTITY` is set.
 
 ### Application context
-Reads active tabs from Safari, Chrome, Edge and Brave; selected messages from Mail; Finder selections; Contacts selections; and focused window titles.
+Reads active tabs from Safari, Chrome, Edge and Brave; selected messages from Mail; Slack conversations, messages and links; Finder selections; Contacts selections; and focused window titles.
 
 ### Contact matching
 Uses Contacts to resolve e-mail addresses, URLs, names and selected records without maintaining a separate address book.
@@ -38,10 +38,10 @@ Ranks similar messages with Spotlight, learns mailbox choices with Latent Semant
 Can produce a short summary of similar Mail results and their filing pattern. The rest of Shelf works without model output.
 
 ### Contextual automation
-Opens Contacts records, composes Mail, starts Messages, opens contact URLs, moves selected Mail, reveals Finder items, copies contact summaries and returns focus to the source app.
+Opens Contacts records, composes Mail, starts Messages, opens contact URLs, moves selected Mail, reveals Finder items, copies contact summaries and returns focus to the source app. Mail messages also get reply, reply-all and forward drafts, which Shelf never sends.
 
 ### Permission controls
-Contacts, Accessibility, Automation and Full Disk Access are requested only for the features that need them.
+Uses Contacts, Accessibility, Automation and Full Disk Access permissions. Ad-hoc-signed builds may need them granted again after rebuilding.
 
 ### Preserved legacy app
 The original Python/PyObjC implementation and py2app build remain available under `legacy/`.
@@ -49,6 +49,9 @@ The original Python/PyObjC implementation and py2app build remain available unde
 ## Posts
 - [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
 - [The Return of Shelf](https://taoofmac.com/space/blog/2026/07/10/1330) — 2026-07-10
+- [Git, you varmints!](https://taoofmac.com/space/blog/2010/12/30/1245) — 2010-12-30
+- [Moderately Quiet Evening](https://taoofmac.com/space/blog/2010/12/23/2240) — 2010-12-23
+- [Tiny Nodes](https://taoofmac.com/space/blog/2010/12/08/2322) — 2010-12-08
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">

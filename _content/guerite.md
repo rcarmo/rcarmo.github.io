@@ -9,14 +9,16 @@ tagline: Label-driven Docker updates, dependency ordering and notifications.
 ---
 
 ## About
-Guerite watches labelled Docker containers, pulls updated images and replaces the containers when their schedules allow it. It grew out of the need for a small alternative to Watchtower and can also schedule restarts, health checks and stale-image pruning.
+Guerite watches labelled Docker containers, pulls updated images and replaces the containers when their schedules allow it. It started as a quick hack to replace [Watchtower](https://github.com/containrrr/watchtower) when that stopped being maintained, and can also schedule restarts, health checks and stale-image pruning.
 
-Supporting services are handled before their dependants within a Compose project. Pushover and webhooks report what happened.
+Within a Compose project, supporting services such as databases are handled before their dependants. Notifications go to Pushover or a webhook.
 
 ## How it works
 A Python service talks to the Docker API through a local socket or a remote TLS endpoint. Container labels select schedules and policies. Docker Links and an explicit `guerite.depends_on` label define ordering; Compose's own `depends_on` is not exposed by the Docker API.
 
 A container is skipped when a declared dependency is missing, stopped or unhealthy. Swarm-managed containers are skipped because recreating them as standalone containers could lose service-managed configuration.
+
+Replacing a container keeps its name: the old one is renamed, a new one is created with the same configuration, and if a healthcheck is defined Guerite waits for it to pass. If it does not, the old container is renamed back and restarted.
 
 ## Features
 ### Scheduled updates
@@ -36,6 +38,10 @@ Optionally remove unused images on a separate schedule.
 
 ### Docker access
 The Docker API grants broad control over the host. A read-only filesystem mount of its socket does not make API operations read-only.
+
+## Posts
+- [Notes for December 25-31](https://taoofmac.com/space/notes/2025/12/31/1830) — 2025-12-31
+- [Notes for December 9-24](https://taoofmac.com/space/notes/2025/12/24/1400) — 2025-12-24
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">

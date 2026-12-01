@@ -9,12 +9,12 @@ tagline: Single-port, multi-user RDP server for isolated headless Wayland sessio
 ---
 
 ## About
-`wrdp` accepts RDP connections on one listener and gives each authenticated local user an isolated, managed Wayland desktop. It owns those sessions; it does not expose an existing GNOME or KDE login.
+`wrdp` accepts RDP connections on one listener and gives each authenticated local user an isolated Wayland desktop that the server starts and manages itself. It is meant for Linux hosts where the server owns the desktop sessions, so it does not share an existing GNOME or KDE login.
 
 IronRDP handles the wire protocol, capability negotiation and dynamic channels. WRDP connects it to authentication, per-user session lifecycle, the managed compositor, capture, encoding, input, audio and clipboard services.
 
 ## How it works
-The server negotiates TLS and RDP, validates credentials through PAM or configured Argon2id password hashes, then binds the user and negotiated desktop size to a new or healthy existing session. Authentication does not start a compositor; session binding happens only after it succeeds.
+The server negotiates TLS and RDP, validates credentials through PAM or configured Argon2id password hashes, then binds the user and negotiated desktop size to a new or healthy existing session. No compositor starts until authentication succeeds.
 
 A session-manager library inside `wrdp` starts one modified labwc compositor per user and persists process state for reconnects. The compositor exposes a headless Wayland output, which is resized before capture. Frames use DMA-BUF when possible and SHM otherwise; PipeWire supplies audio.
 
@@ -40,8 +40,14 @@ PipeWire redirects the managed session's audio through RDPSND and remains availa
 ### TLS and local authentication
 Production connections always use TLS. PAM is the normal authentication mode; static-password deployments require Argon2id hashes. NLA/CredSSP and domain authentication are not included in this release.
 
-### Source release
-The first public release is installed from source and targets dedicated systemd Linux hosts. Distribution packages are not yet published.
+### Source install
+WRDP is installed from source on dedicated systemd Linux hosts, with socket activation. There are no distribution packages yet.
+
+## Posts
+- [Notes for October 4-11](https://taoofmac.com/space/notes/2026/10/11/1355) — 2026-10-11
+- [The LattePanda Sigma](https://taoofmac.com/space/reviews/2026/09/13/1700) — 2026-09-13
+- [Notes for August 9–16](https://taoofmac.com/space/notes/2026/08/16/1900) — 2026-08-16
+- [Notes for August 3–8](https://taoofmac.com/space/notes/2026/08/08/1200) — 2026-08-08
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 202">

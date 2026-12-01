@@ -2,33 +2,36 @@
 section: networking
 status: maintained
 created: 2025-12-21
-tagline: Custom dashboard UI for Node-RED -- tailored widgets and layout for homelab sensor data and automation flows.
+tagline: An experimental refactor of the Node-RED Dashboard runtime to Preact, Bun and Apache ECharts.
 ---
 
 ## About
-A fork of the Node-RED Dashboard with custom widgets, layout adjustments, and additional display nodes tuned for homelab use. Shows sensor readings, device states, and automation flow status on a single page -- designed to run on a Raspberry Pi alongside Node-RED and display on a wall-mounted screen or e-ink panel.
+This is an experimental refactor of the Node-RED Dashboard client, replacing the Angular v1 front end with Preact and HTM, Apache ECharts for charts and Bun for development, build and tests. It keeps the existing Node-RED editor nodes and saved flows. It is not the published dashboard package: for production use, the README points to the legacy [node-red-dashboard](https://github.com/node-red/node-red-dashboard), [FlowFuse Dashboard](https://github.com/FlowFuse/node-red-dashboard) or [UIBUILDER](https://flows.nodered.org/node/node-red-contrib-uibuilder).
 
 ## How it works
-Extends the standard Node-RED Dashboard module with additional node types for compact data display. Widgets communicate with Node-RED's runtime over its existing WebSocket channel, so no additional backend is needed. The layout system uses a CSS grid with configurable tile sizes to pack more information on smaller screens.
+The Node-RED side is unchanged: the editor nodes send messages to the dashboard as before. The new client is a Preact app that talks to Node-RED over the existing Socket.IO bridge, receives control and state replay messages, and renders tabs and groups in a CSS grid. Themes become CSS variables instead of being compiled with Less at runtime, and strings come from the existing Node-RED locale bundles. For development, the repository is linked into a Node-RED user directory and Node-RED is started under Bun; the UI is then at `/ui`.
 
 ## Features
-### 📊 Sensor display widgets
-Compact numeric, gauge, and sparkline tiles optimised for environmental sensor data -- temperature, humidity, power draw.
+### 📊 ECharts charts and gauges
+Line, bar, horizontal bar, pie, polar area, radar, scatter, funnel and heatmap charts, with data zoom, threshold lines and streaming updates. Gauges come in standard, donut, compass and wave styles.
 
-### 🏠 Device state tiles
-On/off tiles for smart home devices with colour-coded status and last-seen timestamps.
+### 🎛 Widget set
+Text, buttons, switches, text and numeric inputs, dropdowns, sliders, forms, date and colour pickers, audio and text-to-speech, toasts, links and templates. All are implemented, but not all are fully tested.
 
-### 🖥️ E-ink friendly layout
-High-contrast, minimal-animation layout mode suitable for e-ink displays and low-refresh-rate panels.
+### 🗂 Layout and control
+Tab navigation and per-tab themes, with groups that can be shown, hidden, collapsed or expanded from flows through `ui_control` messages.
 
-### 🔌 Drop-in Node-RED module
-Installed and updated via npm alongside Node-RED -- no separate server process or configuration file.
+### ♿ Accessibility and i18n
+ARIA roles, keyboard navigation, focus management and localised labels, falling back from the flow's language setting to the browser and then English.
 
-### ⚡ Raspberry Pi optimised
-Serves the dashboard from the same Raspberry Pi process environment as Node-RED.
+### 🧪 Tests
+154 Bun tests across 33 files cover widgets, layout, state, the socket bridge and i18n. Playwright end-to-end tests and removing the legacy Angular code are still to do.
+
+## Posts
+- [Notes for December 25-31](https://taoofmac.com/space/notes/2025/12/31/1830) — 2025-12-31
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -73,27 +76,27 @@ Serves the dashboard from the same Raspberry Pi process environment as Node-RED.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="720" height="202" class="bg" rx="8"/>
+  <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">IoT devices</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">MQTT · HTTP · serial</text>
+  <rect x="30" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="120" y="56" text-anchor="middle" class="label">Node-RED</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">dashboard nodes</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Node-RED</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">flow engine in Docker</text>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text x="360" y="56" text-anchor="middle" class="label">Socket.IO</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">existing bridge</text>
 
   <rect x="510" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Dashboard UI</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">gauges · charts · switches</text>
+  <text x="600" y="56" text-anchor="middle" class="label">Preact client</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">tabs · groups</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Actions</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">relays · alerts · API</text>
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="840" y="56" text-anchor="middle" class="label">Widgets</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">ECharts · inputs</text>
 
   <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="360" y="198" text-anchor="middle" class="sub">Node-RED home automation dashboard in Docker</text>
+  <text x="480" y="110" text-anchor="middle" class="sub">Preact client for the existing Node-RED Dashboard nodes</text>
 </svg>

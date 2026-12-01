@@ -2,35 +2,37 @@
 section: libraries
 status: maintained
 created: 2022-12-13
-tagline: File thumbnails for RAW, HEIC, and 3D models in GNOME Files.
+tagline: File manager thumbnails for 3D printing formats in GNOME 42+.
 logo: assets/logos-opt/gnome-thumbnailers.png
 ---
 
 ## About
-Python thumbnailer scripts adding GNOME Files thumbnail support for RAW photos (CR2/NEF/ARW/ORF/RW2), HEIC/HEIF, and FBX/OBJ/STL 3D models. Register with make install -- no restart required.
+A small set of thumbnailer scripts, mostly for 3D printing formats, that work in GNOME 42+. They add previews for `.3mf`, `.gcode`, `.scad`, `.stl` and `.blend` files in the file manager. They were tested with Nautilus.
 
 ## How it works
-Each script takes a source path and target PNG path. GNOME's thumbnailer infrastructure calls these in a bwrap sandbox when it encounters a registered MIME type. Scripts exit cleanly if a required library is missing -- GNOME silently skips that file type without crashing anything.
+Each format has a `.thumbnailer` entry in `/usr/share/thumbnailers` that maps MIME types to a script in `/usr/local/bin`. GNOME runs the script with the source file, the output PNG path and, for OpenSCAD and STL, the requested size.
+
+The 3MF and G-code scripts are plain Python 3 and copy out the thumbnail the slicer embedded in the file, so a file without one gets no preview. OpenSCAD and STL files are rendered by `openscad` under `xvfb-run` with software rendering, because GNOME runs thumbnailers in a `bwrap` sandbox without access to X; ImageMagick then makes the background transparent. STL files are wrapped in a temporary `.scad` file that imports them. `.blend` files use the `blender-thumbnailer` that ships with Blender.
 
 ## Features
-### 📷 RAW formats
-CR2, NEF, ARW, ORF, RW2 via rawpy.
+### 🖨️ Slicer files
+`.3mf` from Cura, PrusaSlicer or SuperSlicer and `.gcode` with embedded thumbnails; the largest embedded G-code thumbnail is used.
 
-### 🍎 HEIC/HEIF
-Via Pillow's HEIF plugin.
+### 🧊 OpenSCAD and STL
+Renders the default object with `openscad`; needs `Xvfb`, `openscad` and ImageMagick.
 
-### 🧊 3D files
-FBX, OBJ, STL thumbnail renders.
+### 🎨 Blender
+Registers Blender's own thumbnailer for `.blend` files.
 
-### 🔧 Drop-in
-make install, thumbnails appear immediately.
+### 🔧 make install
+Copies the scripts and entries into place, clears `~/.cache/thumbnails` and restarts Nautilus with `nautilus -q`.
 
 ## Posts
 - [Homelab Update](https://taoofmac.com/space/blog/2022/10/28/1900) — 2022-10-29
 - [You Can Leave Your Hat On](https://taoofmac.com/space/blog/2022/04/02/2130) — 2022-04-02
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 188">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -75,28 +77,39 @@ make install, thumbnails appear immediately.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="720" height="188" class="bg" rx="8"/>
+  <rect width="960" height="290" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="120" y="56" text-anchor="middle" class="label">GNOME Files</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">thumbnailer call</text>
+  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text x="120" y="56" text-anchor="middle" class="label">Nautilus</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">GNOME 42+ · bwrap</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="56" text-anchor="middle" class="label">RAW/HEIC</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">dcraw · libheif</text>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text x="360" y="56" text-anchor="middle" class="label">.thumbnailer</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">MIME type to script</text>
 
-  <rect x="270" y="118" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="360" y="144" text-anchor="middle" class="label">3D (STL/OBJ)</text>
-  <text x="360" y="162" text-anchor="middle" class="sub">blender headless</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="600" y="56" text-anchor="middle" class="label">3MF / G-code</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">embedded slicer PNG</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="56" text-anchor="middle" class="label">PNG thumb</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">~256px cache</text>
+  <rect x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="600" y="144" text-anchor="middle" class="label">SCAD / STL</text>
+  <text x="600" y="162" text-anchor="middle" class="sub">openscad · xvfb-run</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M210,60 L226,60 Q240,60 240,74 L240,134 Q240,148 254,148 L270,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="510" y="206" width="180" height="60" rx="8" class="box-indigo"/>
+  <text x="600" y="232" text-anchor="middle" class="label">Blend</text>
+  <text x="600" y="250" text-anchor="middle" class="sub">blender-thumbnailer</text>
+
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="840" y="56" text-anchor="middle" class="label">PNG thumbnail</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">~/.cache/thumbnails</text>
+
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,148 L466,148 Q480,148 480,134 L480,74 Q480,60 494,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M450,60 L466,60 Q480,60 480,74 L480,222 Q480,236 494,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,236 L706,236 Q720,236 720,222 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
-
+  <text x="480" y="286" text-anchor="middle" class="sub">GNOME thumbnailers for 3D printing formats</text>
 </svg>

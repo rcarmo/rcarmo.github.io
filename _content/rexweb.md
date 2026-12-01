@@ -8,33 +8,33 @@ tagline: Shared browser and Rex terminal sessions from one Linux binary.
 ---
 
 ## About
-`rexweb` runs shell sessions that can be used from a browser or a Rex-compatible native client. Sessions have tabs and tiled panes, with the same server-side terminal state available to both interfaces. It builds on [webterm](webterm) components and a pinned Ghostty WebAssembly renderer.
+`rexweb` is a single-binary Linux terminal service with an embedded browser client and a Rex-compatible native endpoint. Browser, local Rex and remote Rex clients work on the same sessions, tabs and tiled panes. It builds on [webterm](webterm) components and a pinned Ghostty WebAssembly renderer, and does not bundle or depend on the proprietary Rex executable.
 
-Browser disconnects leave shells running. Restarting the service ends them and discards the in-memory layout and output; workspace files stay on disk.
+Browser disconnects leave shells running, and reconnects replay up to 512 KiB of output per pane. Restarting the service ends the shells and discards the in-memory layout and output; workspace files stay on disk.
 
 ## How it works
-A Go service owns the PTYs and terminal state. An embedded web client connects over HTTP and WebSocket, while a private Unix socket and optional TCP listener expose the supported Rex protocol. One live viewer per pane is supported.
+A Go service running as one unprivileged account owns the PTYs and keeps parsed VT state for every pane, even with no client attached. The embedded web client connects over HTTP and WebSocket, while a private Unix socket and an optional TCP listener speak Rex protocol revision 12. Each pane has one live viewer at a time.
 
-The runtime needs Linux, a shell and unprivileged user namespaces. Bun is used to build the browser assets, but is not needed on the target machine. Rex itself is installed separately.
+The runtime needs Linux, a shell and unprivileged user namespaces. Bun is used to build the browser assets but is not needed on the target machine. Rex itself is installed separately.
 
 ## Features
 ### Shared sessions
-Browser, local Rex and remote Rex clients work with the same sessions, tabs and panes.
+Browser and Rex clients see the same sessions, tabs and panes, and the Rex CLI can capture a pane's screen and history.
 
 ### Search and export
-Search retained terminal content and export the focused pane as text, HTML or VT. Retention and export sizes are bounded.
+Search the focused pane's retained output with literal, whole-word or regex matching, and export it as text, HTML or VT. Scrollback and export sizes are bounded.
 
 ### Mobile input
 A shared on-screen keyboard follows the active pane's cursor, with selection, native copy and bracketed paste.
 
 ### Optional uploads
-Authenticated, same-origin uploads place files in the workspace and insert their quoted paths without executing commands.
+Authenticated, same-origin uploads place files in the workspace and insert their quoted paths into the pane without pressing Enter.
 
 ### Private access
-SSH forwarding is recommended. Remote web access needs authentication and TLS; the native Rex endpoint has no password login and must not be exposed publicly.
+SSH forwarding is the recommended way in. Remote web access needs a password and TLS; the native Rex endpoint has no password login and must not be exposed publicly.
 
 ### Compatibility limits
-Supports a subset of Rex protocol revision 12. Multi-user login, native resume, floating panes and Lua are unsupported.
+Covers Rex session management, tabs, tiled splits, input and output. Multi-user login, native resume, floating panes and Lua are unsupported.
 
 ## Gallery
 - [Rexweb workspace](assets/screenshots/rexweb/screenshot.jpg) -- Browser sessions with tiled terminal panes
@@ -111,4 +111,5 @@ Supports a subset of Rex protocol revision 12. Multi-user login, native resume, 
 </svg>
 
 ## Posts
+- [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
 - [Notes for November 9–13](https://taoofmac.com/space/notes/2026/11/13/2034) — 2026-11-13

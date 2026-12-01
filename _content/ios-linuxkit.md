@@ -16,17 +16,17 @@ The default interpreter needs no JIT, RWX memory or `MAP_JIT`. Optional ahead-of
 ## How it works
 An ARM64 decoder and precompiled host gadgets execute guest instructions. A Linux syscall layer and 48-bit guest address space support an Alpine userland with shells, packages and developer runtimes.
 
-AOT translation happens before the application is built. Accelerated iOS builds include selected Bun and Go code, while Linux-host builds support development and regression checks. The outer iOS sandbox provides isolation; guest emulation does not replace that security control.
+AOT translations are recorded and generated before the application is built. The accelerated iOS build covers musl, BusyBox, Bun and the Go toolchain; programs compiled inside the guest still use the interpreter. The outer iOS sandbox is the security boundary; guest emulation does not replace it.
 
 ## Features
 ### 🐧 Local Linux userland
 Alpine packages, shells, compilers and agent CLIs on the device, with no remote server required.
 
 ### 📱 Interpreter by default
-Threaded-code dispatch within iOS restrictions, without JIT or runtime executable-code generation.
+Ordinary iOS and Linux builds use the threaded-code interpreter, which trades native speed for working within iOS's restrictions.
 
 ### ⚙️ Optional AOT
-Prebuilt translations linked into the app, with interpreter fallback for unmatched code. Linux-host tests do not establish iOS-device behaviour.
+The accelerated iOS build is a separate, experimental app scheme. Linux-host AOT tests do not establish iOS-device behaviour.
 
 ### 🧠 Guest address space
 A 48-bit virtual address space accommodates large runtime reservations; syscall and runtime compatibility still varies by program.
@@ -38,6 +38,7 @@ xterm.js is the default reference frontend; Ghostty Web is also available.
 Native AArch64 builds support instruction, syscall and developer-runtime checks before device testing.
 
 ## Posts
+- [Apple Shoots Itself on Foot, Agentic Edition](https://taoofmac.com/space/blog/2026/11/28/1108) — 2026-11-28
 - [Open Minis Is the iOS Agent I Wish Siri AI Could Be](https://taoofmac.com/space/links/2026/07/20/2213) — 2026-07-20
 - [Apple Papercuts](https://taoofmac.com/space/blog/2026/05/18/1320) — 2026-05-18
 - [Notes for May 10-17](https://taoofmac.com/space/notes/2026/05/17/2120) — 2026-05-17
@@ -124,5 +125,5 @@ Native AArch64 builds support instruction, syscall and developer-runtime checks 
   <text x="728" y="54" text-anchor="middle" class="sub">apk</text>
   <path d="M698,60 L714,60 Q728,60 728,74 L728,134 Q728,148 742,148 L758,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
-  <text x="484" y="198" text-anchor="middle" class="sub">ARM64 Linux runtime — interpretation, optional AOT and Alpine userland</text>
+  <text x="484" y="198" text-anchor="middle" class="sub">ARM64 Linux runtime - interpreter, optional AOT and Alpine userland</text>
 </svg>

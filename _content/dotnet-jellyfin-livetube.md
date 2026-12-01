@@ -5,37 +5,35 @@ section: networking
 status: active
 created: 2026-08-06
 logo: assets/logos-opt/dotnet-jellyfin-livetube.png
-tagline: Jellyfin plugin for virtual live-TV channels and Android-compatible catch-up from libraries and Invidious.
+tagline: Jellyfin plugin for looping virtual TV channels from your library or Invidious subscriptions, with Android TV catch-up.
 ---
 
 ## About
-LiveTube is a maintained fork of `JPKribs/jellyfin-plugin-livechannels` for Jellyfin 10.11.x. It builds looping live-TV channels from local libraries or authenticated Invidious subscriptions and exposes recent programmes as ordinary catch-up items.
-
-The fork adds compound content filters, dynamic sources, Invidious ingestion, Android TV catch-up and controlled transcoding without requiring an external tuner service or modified client.
+LiveTube is a maintained fork of `JPKribs/jellyfin-plugin-livechannels` for Jellyfin 10.11.x. It builds looping virtual TV channels from your media library or from YouTube via authenticated Invidious subscriptions, and exposes recent programmes as a catch-up catalogue that the stock Android TV client can seek in. It runs inside Jellyfin, so it needs no external tuner service or modified client.
 
 ## How it works
-Library queries and four-hour Invidious feed refreshes populate channel schedules and guide data. Live playback uses Jellyfin's Live TV service and a rolling MPEG-TS window.
+Library queries and hourly Invidious feed refreshes populate channel schedules and guide data. Live playback goes through Jellyfin's Live TV service as a rolling, forward-only MPEG-TS window.
 
-Catch-up uses Jellyfin's channel catalogue. Local items point to library files; Invidious items use a short-lived rewritten MPD and a range proxy, so remote media is not stored permanently.
+Catch-up is a separate Jellyfin channel provider that lists the last 24 hours of scheduled items as finite videos. Local items point to their library files. For Invidious items the plugin fetches a fresh DASH manifest, picks one H.264 stream up to 1080p and the original audio, rewrites the MPD to local URLs and range-proxies the media without writing it to disk. Only the control MPD is stored, and it is removed after an hour.
 
 ## Features
 ### Compound channels
 Combines genre, tag, rating, year, studio, person, language and content-type filters, with include/exclude and any/all matching.
 
 ### Invidious sources
-Reads authenticated subscription feeds and retains bounded metadata for 72 hours.
+Reads authenticated subscription feeds and keeps deduplicated feed metadata for 72 hours; a failed fetch leaves the previous set in place.
 
 ### Android catch-up
-Presents recent scheduled items as finite VOD entries that work with the stock Android TV client.
+Presents recent scheduled items as finite VOD entries with pause, seek and resume in the stock Android TV client.
 
 ### Controlled playback
-Uses Jellyfin's configured encoder for fixed-format output, HDR tone mapping and subtitle burn-in when required.
+Uses Jellyfin's configured encoder, including QSV and VA-API, for fixed-format output, HDR tone mapping and subtitle burn-in.
 
 ### Local artwork cache
-Caches programme and guide images without retaining the remote video itself.
+Caches guide thumbnails locally; signed video and audio URLs are resolved at playback time and never stored in the catalogue.
 
-### Explicit limits
-Targets Jellyfin 10.11.x. Live streams are forward-only; local catch-up covers 24 hours, proxy tokens are memory-only and control MPDs expire.
+### Scope
+Targets Jellyfin 10.11.x on .NET 9. Proxy tokens are held in memory and change when Jellyfin restarts.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">

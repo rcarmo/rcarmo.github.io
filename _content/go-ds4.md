@@ -5,35 +5,37 @@ section: ai-ml
 status: active
 created: 2026-05-08
 logo: assets/logos-opt/go-ds4.png
-tagline: Go inference engine for sparse MoE models, with CPU and GPU backends.
+tagline: Go inference engine for large sparse MoE models such as DeepSeek V4 Flash, with CPU and GPU backends.
 ---
 
 ## About
-A Go inference engine for sparse mixture-of-experts models, including DeepSeek V4 Flash, ported from antirez's C implementation. It provides a command-line chat client and an OpenAI-compatible API server, with CPU, CUDA and Vulkan backends. Metal support is experimental.
+go-ds4 is a Go port of antirez's DS4 C inference engine for large sparse mixture-of-experts models such as DeepSeek V4 Flash, a 128GB model with 43 layers and 256 routed experts. It can be used as a Go package, an interactive chat CLI or an OpenAI-compatible HTTP server, and is a playground for making inference on that class of model practical on commodity hardware.
 
-The default build has no mandatory C/C++ runtime dependency. Model weights are memory-mapped rather than copied into a separate loading buffer.
+The default CPU, CUDA and Vulkan build is pure Go with no cgo. The CUDA and Vulkan backends target Linux with discrete GPUs. An experimental Metal backend, which does need cgo, studies whether memory-mapped streaming and compact expert caches can run the model on Macs with less than 128GB of RAM.
 
 ## How it works
-The inference pipeline reads model weights from disk through memory mapping and runs attention and expert layers using the selected compute backend. CPU execution uses SIMD kernels; GPU backends handle supported operations on the device. The command-line client and HTTP server share this inference engine.
+Model weights are memory-mapped from a GGUF file. Each layer runs Multi-head Latent Attention and then routes each token to its top 4 or 6 experts, with the expert projections in 2-bit quantised formats. Quantised dot products use hand-written AVX2 and NEON assembly in Go's own assembler syntax; with `-gpu`, routed experts run on CUDA or Vulkan instead. The CLI and the server share the same engine.
+
+The README lists decode speeds of about 1 to 2 tokens per second on an i7-12700, with or without an RTX 3060, and about 2 to 4 tokens per second on a 36GB M3 Max with Metal. The Metal path is a research backend, not a practical interactive one.
 
 ## Features
-### ⚡ CPU kernels
-SIMD matrix operations for CPU inference, including work shared with [go-pherence](go-pherence).
+### ⚡ SIMD kernels
+AVX2+FMA and NEON assembly for the quantised dot products and normalisation, built by the Go toolchain without an external assembler.
 
 ### 🖥 GPU backends
-CUDA and Vulkan compute paths, with experimental Metal support.
+Optional CUDA and Vulkan paths, plus an experimental Metal backend behind a build tag.
 
 ### 🦙 Sparse MoE models
-Inference support for mixture-of-experts models, including DeepSeek V4 Flash.
+DeepSeek V4 Flash with top-6 expert routing, or top-4 with `-fast`.
 
 ### 🌐 OpenAI-compatible API
-A `/v1/chat/completions` server with streaming.
+`ds4server` exposes `/v1/chat/completions` for local experiments with OpenAI-style clients.
 
 ### 📦 Go build
-Build the CLI with `go build ./cmd/ds4chat`, without a mandatory C/C++ runtime.
+`go build ./cmd/ds4chat` builds the CLI with no mandatory C/C++ runtime.
 
 ### 🗺 Memory-mapped weights
-Accesses model weights through memory mapping; inference still needs to read the required pages from storage.
+Weights are read through `mmap` instead of being copied into a loading buffer; inference still has to page the required parts in from storage.
 
 ## Posts
 - [My AI Model Tier List for mid-2026](https://taoofmac.com/space/blog/2026/07/11/1500) — 2026-07-11
@@ -41,7 +43,7 @@ Accesses model weights through memory mapping; inference still needs to read the
 - [The Local AI Moat](https://taoofmac.com/space/blog/2026/05/09/2130) — 2026-05-09
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1066 178">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -86,44 +88,41 @@ Accesses model weights through memory mapping; inference still needs to read the
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="1066" height="178" class="bg" rx="8"/>
+  <rect width="968" height="202" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Safetensors weights</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">128 GB Q2 via mmap</text>
+  <text x="120" y="56" text-anchor="middle" class="label">GGUF weights</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">DeepSeek V4 Flash · 128 GB</text>
 
-  <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="319" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="409" y="56" text-anchor="middle" class="label">Inference engine</text>
-  <text x="409" y="74" text-anchor="middle" class="sub">43-layer pipeline</text>
+  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="364" y="56" text-anchor="middle" class="label">Inference engine</text>
+  <text x="364" y="74" text-anchor="middle" class="sub">43 transformer layers</text>
   <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">MLA Attention</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">LoRA + KV cache</text>
+  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">MLA</text>
+  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">latent attention</text>
   <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">MoE FFN</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">256 experts top-6</text>
-  <rect x="458" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Hyper-conn</text>
-  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">4-stream mixing</text>
+  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">MoE experts</text>
+  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">top-4 or top-6</text>
 
-  <rect x="600" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="612" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="702" y="64" text-anchor="middle" class="label">Compute backends</text>
-  <rect x="616" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="657" y="119" text-anchor="middle" class="label" style="font-size:11px">AVX2/NEON</text>
-  <text x="657" y="133" text-anchor="middle" class="sub" style="font-size:9px">SIMD GEMM</text>
-  <rect x="706" y="98" width="82" height="48" rx="6" class="box-slate"/>
-  <text x="747" y="119" text-anchor="middle" class="label" style="font-size:11px">CUDA PTX</text>
-  <text x="747" y="133" text-anchor="middle" class="sub" style="font-size:9px">GPU kernels</text>
+  <rect x="518" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="608" y="56" text-anchor="middle" class="label">CPU kernels</text>
+  <text x="608" y="74" text-anchor="middle" class="sub">AVX2 · NEON assembly</text>
 
-  <rect x="856" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="946" y="56" text-anchor="middle" class="label">OpenAI API</text>
-  <text x="946" y="74" text-anchor="middle" class="sub">/v1/chat/completions</text>
+  <rect x="518" y="118" width="180" height="60" rx="8" class="box-slate"/>
+  <text x="608" y="144" text-anchor="middle" class="label">GPU backends</text>
+  <text x="608" y="162" text-anchor="middle" class="sub">CUDA · Vulkan · Metal</text>
 
-  <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="265" y="54" text-anchor="middle" class="sub">mmap</text>
-  <path d="M499,60 L612,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M792,60 L856,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <rect x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="848" y="56" text-anchor="middle" class="label">CLI and server</text>
+  <text x="848" y="74" text-anchor="middle" class="sub">ds4chat · ds4server</text>
 
-  <text x="533" y="174" text-anchor="middle" class="sub">DeepSeek V4 Flash inference — pure Go, AVX2 + CUDA PTX</text>
+  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text x="242" y="54" text-anchor="middle" class="sub">mmap</text>
+  <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M454,60 L472,60 Q486,60 486,74 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M698,148 L714,148 Q728,148 728,134 L728,74 Q728,60 742,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+
+  <text x="484" y="198" text-anchor="middle" class="sub">Sparse MoE inference in Go -- memory-mapped GGUF weights, CPU SIMD and optional GPU backends</text>
 </svg>

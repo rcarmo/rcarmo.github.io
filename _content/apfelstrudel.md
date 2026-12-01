@@ -2,40 +2,35 @@
 section: agents
 status: experimental
 created: 2026-02-07
-tagline: Live coding music environment with AI agent chat -- compose and perform with Strudel, talk to an agent mid-set.
+tagline: Live coding music environment with AI agent chat, built on Strudel.
 logo: assets/logos-opt/apfelstrudel.png
 ---
 
 ## About
-Apfelstrudel wraps the [`strudel`](https://strudel.cc) live-coding music environment with an embedded AI agent chat panel. You write and perform generative music patterns in Strudel's mini-language while an agent watches your code and answers questions, suggests variations, or helps you understand what a pattern does -- all in real time without breaking your flow.
+Apfelstrudel is a live-coding music environment built on [`strudel`](https://strudel.cc), with an AI agent in a chat sidebar next to the pattern editor. You write patterns in Strudel's mini-notation; the agent can read the current pattern, change it, start and stop playback, set the tempo and explain what a pattern does.
 
 ## Motivation
 I feel guilty about neglecting my music hobby and thought this would be a neat way to use my limited free time to cover two or three of my interests. It ended up being an off-beat (ha!) precursor to [`piclaw`](piclaw) instead.
 
 ## How it works
-A Bun-based server hosts the Strudel editor and exposes a WebSocket channel to the AI backend. The agent receives the current code buffer as context on each message so it can reason about what's running. Changes the agent suggests can be applied directly to the editor with a single click. Audio runs entirely in the browser via the Web Audio API.
+A Bun server serves the frontend and relays chat over a WebSocket to an agent loop. Each chat message goes to the model together with the current editor contents, and the agent acts through tools (`get_pattern`, `set_pattern`, `modify_pattern`, `play_music`, `set_tempo`, `get_strudel_help`, `list_samples` and a few others) that update the editor and transport in the browser. Sound is synthesised in the browser by Strudel's Web Audio output.
 
 ## Features
-### 🎵 Strudel live coding
-Full Strudel pattern language in the browser -- cycles, mininotation, sample triggering, and MIDI output.
+### 🎵 Strudel editor
+The Strudel.cc pattern editor (CodeMirror), with the Dirt-Samples library vendored for offline use. `Ctrl+Enter` plays, `Ctrl+.` stops.
 
-### 🤖 Agent-assisted composition
-Chat with an AI agent that sees your current pattern and can suggest rhythms, harmonies, or explain what each function does.
+### 📑 Tabs and undo
+Several patterns in tabs, saved across server restarts, with up to 100 undo steps per tab and a backup taken before the agent changes the code.
 
-### ⚡ One-click apply
-Agent code suggestions appear as clickable diffs -- apply them to the editor without copy-pasting.
-
-### 🔊 Web Audio output
-All synthesis runs in the browser through the Web Audio API -- connect to MIDI or use the built-in synths.
-
-### 🧩 Extensible backends
-Swap out the AI backend by pointing the WebSocket URL at any OpenAI-compatible endpoint.
+### 🔌 LLM providers
+OpenAI, Azure OpenAI or a local model through LM Studio, chosen in `.env`.
 
 ## Posts
 - [Notes for April 20-26](https://taoofmac.com/space/notes/2026/04/26/2144) — 2026-04-26
+- [Notes for February 2-7](https://taoofmac.com/space/notes/2026/02/07/2000) — 2026-02-07
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -80,7 +75,7 @@ Swap out the AI backend by pointing the WebSocket URL at any OpenAI-compatible e
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="728" height="202" class="bg" rx="8"/>
+  <rect width="968" height="202" class="bg" rx="8"/>
 
   <rect x="22" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
   <rect x="34" y="30" width="180" height="60" rx="8" class="box-accent"/>
@@ -90,29 +85,35 @@ Swap out the AI backend by pointing the WebSocket URL at any OpenAI-compatible e
   <text x="79" y="133" text-anchor="middle" class="sub" style="font-size:9px">CodeMirror</text>
   <rect x="128" y="98" width="82" height="48" rx="6" class="box-purple"/>
   <text x="169" y="119" text-anchor="middle" class="label" style="font-size:11px">Chat sidebar</text>
-  <text x="169" y="133" text-anchor="middle" class="sub" style="font-size:9px">AI messages</text>
+  <text x="169" y="133" text-anchor="middle" class="sub" style="font-size:9px">agent replies</text>
 
   <rect x="278" y="30" width="180" height="60" rx="8" class="box-green"/>
   <text x="368" y="56" text-anchor="middle" class="label">Bun server</text>
   <text x="368" y="74" text-anchor="middle" class="sub">HTTP + WebSocket</text>
 
-  <rect x="278" y="118" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="368" y="144" text-anchor="middle" class="label">MCP tools</text>
-  <text x="368" y="162" text-anchor="middle" class="sub">evaluate · set_tempo · get</text>
+  <rect x="518" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="608" y="56" text-anchor="middle" class="label">Agent loop</text>
+  <text x="608" y="74" text-anchor="middle" class="sub">pattern + chat message</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="608" y="56" text-anchor="middle" class="label">LLM provider</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">OpenAI / Anthropic / local</text>
+  <rect x="518" y="118" width="180" height="60" rx="8" class="box-teal"/>
+  <text x="608" y="144" text-anchor="middle" class="label">Agent tools</text>
+  <text x="608" y="162" text-anchor="middle" class="sub">set_pattern · play · set_tempo</text>
 
-  <rect x="518" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="144" text-anchor="middle" class="label">Web Audio</text>
-  <text x="608" y="162" text-anchor="middle" class="sub">SuperDough synthesis</text>
+  <rect x="758" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text x="848" y="56" text-anchor="middle" class="label">LLM provider</text>
+  <text x="848" y="74" text-anchor="middle" class="sub">OpenAI / Azure / LM Studio</text>
+
+  <rect x="758" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="848" y="144" text-anchor="middle" class="label">Web Audio</text>
+  <text x="848" y="162" text-anchor="middle" class="sub">in-browser synthesis</text>
 
   <path d="M214,60 L278,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <text x="246" y="54" text-anchor="middle" class="sub">WebSocket</text>
   <path d="M458,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M368,90 L368,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M458,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M608,90 L608,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M698,148 L758,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text x="728" y="142" text-anchor="middle" class="sub">playback</text>
 
-  <text x="364" y="198" text-anchor="middle" class="sub">AI-assisted live coding with Strudel.cc + MCP tools</text>
+  <text x="484" y="198" text-anchor="middle" class="sub">Live coding with Strudel and an agent that edits the pattern through tools</text>
 </svg>

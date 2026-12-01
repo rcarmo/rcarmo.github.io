@@ -1,51 +1,77 @@
 {
+  "title": "Self-hosted TRMNL server: plugins render images that devices fetch through /api/display",
   "nodes": [
     {
-      "id": "trmnl-device",
-      "label": "TRMNL device",
-      "sub": "scheduled HTTP poll",
+      "id": "plugins",
+      "label": "Plugins",
+      "sub": "weather · charts · xkcd",
       "column": 0,
       "row": 0,
-      "tag": "state"
+      "tag": "processing"
+    },
+    {
+      "id": "dither",
+      "label": "Dither + grade",
+      "sub": "greyscale or 1-bit",
+      "column": 1,
+      "row": 0,
+      "tag": "processing"
+    },
+    {
+      "id": "generated",
+      "label": "Generated images",
+      "sub": "PNG · BMP",
+      "column": 2,
+      "row": 0,
+      "tag": "artifacts"
     },
     {
       "id": "fastapi-backend",
-      "label": "FastAPI backend",
-      "sub": "device API + refresh logic",
-      "column": 1,
+      "label": "FastAPI server",
+      "sub": "/api/display · logs",
+      "column": 3,
       "row": 0,
       "tag": "backend"
     },
     {
-      "id": "plugins",
-      "label": "Plugins",
-      "sub": "weather \u00b7 calendar \u00b7 dashboards",
-      "column": 2,
-      "row": 0,
-      "tag": "web"
+      "id": "sqlite",
+      "label": "SQLite",
+      "sub": "devices · playlists",
+      "column": 3,
+      "row": 1,
+      "tag": "state"
     },
     {
-      "id": "rendered-image",
-      "label": "Rendered image",
-      "sub": "1-bit screen payload",
-      "column": 2,
-      "row": 1,
-      "tag": "output"
+      "id": "trmnl-device",
+      "label": "TRMNL device",
+      "sub": "polls for image_url",
+      "column": 4,
+      "row": 0,
+      "tag": "external"
     }
   ],
   "edges": [
     {
-      "from": "trmnl-device",
+      "from": "plugins",
+      "to": "dither",
+      "accent": true
+    },
+    {
+      "from": "dither",
+      "to": "generated"
+    },
+    {
+      "from": "generated",
       "to": "fastapi-backend"
     },
     {
       "from": "fastapi-backend",
-      "to": "plugins"
+      "to": "sqlite"
     },
     {
       "from": "fastapi-backend",
-      "to": "rendered-image"
+      "to": "trmnl-device",
+      "accent": true
     }
-  ],
-  "title": "self-hosted replacement for the TRMNL cloud service, serving local plugin-generated e-ink screens"
+  ]
 }

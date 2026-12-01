@@ -49,11 +49,11 @@
   <text x="120" y="56" text-anchor="middle" class="label">HDMI Source</text>
   <text x="120" y="74" text-anchor="middle" class="sub">SBC / console</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
   <text x="360" y="56" text-anchor="middle" class="label">USB Dongle</text>
   <text x="360" y="74" text-anchor="middle" class="sub">$10 capture card</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-orange"/>
   <text x="600" y="56" text-anchor="middle" class="label">macOS viewer</text>
   <text x="600" y="74" text-anchor="middle" class="sub">AVFoundation · audio</text>
 

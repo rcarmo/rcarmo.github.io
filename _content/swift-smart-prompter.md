@@ -7,36 +7,40 @@ tagline: Local macOS meeting prompts from on-device transcription, talking point
 ---
 
 ## About
-Smart Prompter keeps talking points visible during a call and suggests what to say next. A floating cue panel sits above the video-call window, while the main window holds the agenda and live transcript.
+Smart Prompter listens during video calls, follows a script of talking points and suggests a short next response. A floating cue panel sits above the call while the main window holds the script, live transcripts and manual corrections. It started as a small demo of what Apple's on-device speech and language models can do on relatively low-end hardware, and grew from there.
 
-It runs on macOS 26, using on-device speech recognition and Apple Intelligence for contextual suggestions. No cloud API or account is required, and audio and transcripts are not written to disk.
+It needs macOS 26, with Apple Intelligence enabled for the contextual suggestions. No cloud API or account is required, and audio and transcripts are not written to disk.
 
 ## How it works
-ScreenCaptureKit captures microphone and system audio separately. On-device speech recognition labels the microphone as "You" and system audio as "Call". This distinguishes your voice from the other side of the call, but does not identify individual remote participants.
+ScreenCaptureKit captures the microphone and system audio as separate streams, and on-device speech recognition labels them "You" and "Call". Everyone on the other side of the call is therefore labelled "Call"; individual remote participants are not identified.
 
-The app compares the transcript with your talking points and tracks which ones have been covered. Apple Intelligence adds contextual coaching when available; otherwise, keyword matching tracks coverage and the cue panel shows the next uncovered item. You can also mark or unmark points yourself.
+The app compares the transcript with the talking points and tracks which ones have been covered, using lemmatisation where macOS provides it and fuzzy keyword matching otherwise. When the Apple Intelligence model is available it also classifies coverage and writes the suggested response; without it, the cue panel shows the next uncovered point. If the script and the conversation are in different languages, the topics are translated once at the start of a session with an installed on-device translation pair.
 
 ## Features
 ### Floating cue panel
-A movable, resizable panel keeps the next prompt above the call window without covering the main agenda view.
+A semi-opaque panel that can be moved and resized, keeping the next prompt above the call window.
 
 ### On-device transcription
-Separate microphone and system-audio transcripts use the selected on-device speech recogniser.
+Separate microphone and system-audio transcripts from the selected on-device speech recogniser.
 
 ### Contextual suggestions
-Apple Intelligence suggests a short next response based on the conversation and remaining talking points.
+Apple Intelligence suggests a short next response from the conversation and the remaining talking points.
 
 ### Manual agenda control
-Mark or unmark topics during a call. Manually unchecking an automatically covered item keeps it uncovered for the rest of that session.
+Click a topic to mark or unmark it. Unchecking an automatically covered item keeps it uncovered for the rest of that session.
 
-### Speech language selection
-Choose an installed speech model or download another supported language from the app.
+### Speech languages
+Pick an installed speech model or download another supported language from the app.
 
-### Local processing
-No cloud account or API key. Audio and transcripts stay off disk; contextual coaching is optional.
+### Script translation
+Topics written in another language are translated on-device, falling back to the originals when no translation model is installed.
 
 ## Gallery
 - [Smart Prompter](assets/screenshots/swift-smart-prompter.png) -- Floating cue panel and active talking points
+
+## Posts
+- [Swift 6.4 Released](https://taoofmac.com/space/links/2026/09/15/1843) — 2026-09-15
+- [Notes for August 29–September 5](https://taoofmac.com/space/notes/2026/09/05/2100) — 2026-09-05
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 178">

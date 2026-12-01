@@ -2,40 +2,41 @@
 section: remote-access
 status: active
 created: 2026-01-18
-tagline: Go web terminal with multi-session dashboard mode -- built for AI agent workflows.
+tagline: Go web terminal with a dashboard of live session tiles, made for running several AI coding agents.
 logo: assets/logos-opt/webterm.png
 ---
 
 ## About
-webterm serves PTY sessions over HTTP/WebSocket with a dashboard that tiles multiple active terminals in a single browser tab -- built for monitoring several AI coding agents in parallel. Ghostty-based browser terminal and a sticky mobile keybar.
+webterm serves terminal sessions over HTTP and WebSocket, with a dashboard of live-updating tiles for multiple sessions. It was built for running several AI coding agents in [`agentbox`](agentbox) containers. This is the Go port; the original Python version is kept in the `python` branch.
 
 ## How it works
-A Go HTTP server accepts WebSocket connections and spawns a PTY for each session. go-te maintains the server-side VT100/xterm screen state for live tile previews in dashboard mode. The frontend uses [ghostty-web](ghostty-web), combining Ghostty's WebAssembly terminal parser with TypeScript rendering code. A mobile sticky keybar (Esc, Ctrl, Shift, arrows) makes it usable from a phone.
+A Go HTTP server starts a PTY for each session and connects it to the browser over WebSocket, with reconnect support. Sessions come from the command line, a landing manifest, a Docker Compose file, or containers labelled `webterm-command` when `--docker-watch` is on. For the dashboard, [`go-te`](go-te) keeps each session's screen state on the server and renders it as PNG (or SVG) thumbnails, and server-sent events tell the page when to refresh. The browser terminal is [`ghostty-web`](ghostty-web), which runs Ghostty's terminal engine in WebAssembly. Web assets and Nerd Font files are embedded in the binary.
 
 ## Features
-### 🖥 Multi-session dashboard
-Tile N agent terminals side-by-side. Watch them run in parallel.
+### 🖥 Session dashboard
+Live screenshots of every session, typeahead search to find and open one, and CPU sparklines for Compose services.
 
-### ⚡ WASM renderer
-Ghostty terminal parsing through WebAssembly, with a browser rendering layer.
+### 🐳 Docker integration
+Watches the Docker socket and turns labelled containers into tiles, with `docker exec` sessions and per-container themes.
+
+### ⚡ Ghostty terminal
+Ghostty's WebAssembly engine with Kitty graphics support, 16 colour themes and font controls.
 
 ### 📱 Mobile keybar
-Sticky Esc/Ctrl/Shift/Tab/arrows with sticky combos.
-
-### 🔌 Library-first
-Uses [ghostty-web](ghostty-web) for browser terminals and [go-te](go-te) for server-side previews.
+A draggable on-screen keybar with Ctrl, Alt, Shift and Fn modifiers for phones and tablets.
 
 ## Posts
 - [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
 - [Building Piclaw on Top of an Opinionated Coding Agent](https://taoofmac.com/space/blog/2026/08/21/2218) — 2026-08-21
 - [Notes for February 8-15](https://taoofmac.com/space/notes/2026/02/15/1530) — 2026-02-15
 - [Seizing The Means Of Production (Again)](https://taoofmac.com/space/notes/2026/02/01/1940) — 2026-02-01
+- [Notes for January 19-25](https://taoofmac.com/space/notes/2026/01/25/2030) — 2026-01-25
 
 ## Gallery
 - [Webterm demo](assets/screenshots/webterm/webterm-demo.mp4) -- Browser terminal demo
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -80,40 +81,34 @@ Uses [ghostty-web](ghostty-web) for browser terminals and [go-te](go-te) for ser
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="968" height="202" class="bg" rx="8"/>
+  <rect width="960" height="202" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
   <text x="120" y="56" text-anchor="middle" class="label">Browser</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">WASM xterm · mobile keybar</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">ghostty-web · keybar</text>
 
-  <rect x="30" y="118" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="120" y="144" text-anchor="middle" class="label">Docker discovery</text>
-  <text x="120" y="162" text-anchor="middle" class="sub">container labels</text>
+  <rect x="30" y="118" width="180" height="60" rx="8" class="box-rose"/>
+  <text x="120" y="144" text-anchor="middle" class="label">Session sources</text>
+  <text x="120" y="162" text-anchor="middle" class="sub">manifests · Docker labels</text>
 
   <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
   <text x="360" y="56" text-anchor="middle" class="label">Go HTTP server</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">WebSocket multiplexer</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">WebSocket · SSE</text>
 
-  <rect x="502" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="514" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="604" y="56" text-anchor="middle" class="label">Dashboard mode</text>
-  <text x="604" y="74" text-anchor="middle" class="sub">live tile previews</text>
-  <rect x="518" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">go-te</text>
-  <text x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">VT100 state</text>
-  <rect x="608" y="98" width="82" height="48" rx="6" class="box-accent"/>
-  <text x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">Tile render</text>
-  <text x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">N sessions</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="600" y="56" text-anchor="middle" class="label">PTY sessions</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">shells · docker exec</text>
 
-  <rect x="758" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="848" y="56" text-anchor="middle" class="label">PTY sessions</text>
-  <text x="848" y="74" text-anchor="middle" class="sub">bash / agent shells</text>
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="840" y="56" text-anchor="middle" class="label">go-te</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">screen state → PNG/SVG</text>
 
   <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <text x="240" y="54" text-anchor="middle" class="sub">WS</text>
   <path d="M210,148 L226,148 Q240,148 240,134 L240,74 Q240,60 254,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L514,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M694,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M840,90 L840,97 Q840,104 833,104 L383,104 Q376,104 376,97 L376,90" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
-  <text x="484" y="198" text-anchor="middle" class="sub">Web terminal server — tile N agent sessions in one browser tab</text>
+  <text x="480" y="198" text-anchor="middle" class="sub">Go web terminal -- PTY sessions over WebSocket, dashboard thumbnails from go-te</text>
 </svg>

@@ -3,14 +3,14 @@ section: agents
 featured: true
 status: stable
 created: 2026-02-17
-tagline: The Pi coding agent in a technicolor web trenchcoat -- [infinite tools](https://rcarmo.github.io/piclaw-addons)
+tagline: The Pi coding agent in a technicolor web trenchcoat, with optional [add-ons](https://rcarmo.github.io/piclaw-addons).
 logo: assets/logos-opt/piclaw.png
 ---
 
 ## About
 PiClaw gives the [Pi Coding Agent](https://pi.dev) a technicolor web trenchcoat: streaming chat, a file editor, an `xterm.js` terminal and viewers for inspecting the agent's work in the same browser window. It runs in Docker or from portable Linux and Apple Silicon macOS releases; Windows support is experimental.
 
-It is a single-user workspace with persistent conversations, files and scheduled tasks. [Add-ons](https://rcarmo.github.io/piclaw-addons) supply Draw.io, Office tools and rendering, kanban boards, infrastructure integrations and the optional [Ghostty terminal](ghostty-web).
+It is a single-user workspace with persistent conversations, files and scheduled tasks, which separately installed add-ons can extend.
 
 ## Motivation
 After creating [`webterm`](webterm) and [`vibes`](vibes), using GitHub Copilot and Codex through ACP felt limiting. But when I stumbled upon [Pi](https://pi.dev) and its extensibility, I knew I had found a great way to explore how to build an extensible web-based IDE that I could access from my iPhone and iPad.
@@ -36,7 +36,7 @@ Configured cloud providers and local OpenAI-compatible servers. Self-hosting the
 Searchable history, scheduled tasks and file-based Dream memory. Keep the data directories when upgrading.
 
 ### 🧩 Add-ons
-Install Office tools, Draw.io, kanban, Ghostty, infrastructure management and paired-instance messaging from the [catalogue](https://rcarmo.github.io/piclaw-addons/).
+Office document tools and rendering, Draw.io, kanban boards, the [Ghostty terminal](ghostty-web), Proxmox, Portainer and Microsoft 365 integrations and paired-instance messaging, installed from the [catalogue](https://rcarmo.github.io/piclaw-addons/).
 
 ### 📦 Deployment choices
 Docker is recommended; portable releases bundle Bun and dependencies for supported native hosts. Pin a release for repeatable deployment.
@@ -66,7 +66,7 @@ English, Simplified Chinese and Japanese interfaces, with layouts for desktop br
 - [The Chuwi MiniBook X N150, One Year Later](https://taoofmac.com/space/reviews/2026/07/25/1700) — 2026-07-25
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 276">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 294">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -111,7 +111,7 @@ English, Simplified Chinese and Japanese interfaces, with layouts for desktop br
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="960" height="276" class="bg" rx="8"/>
+  <rect width="960" height="294" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
   <text x="120" y="56" text-anchor="middle" class="label">User</text>
@@ -153,7 +153,7 @@ English, Simplified Chinese and Japanese interfaces, with layouts for desktop br
   <path d="M450,148 L466,148 Q480,148 480,162 L480,222 Q480,236 494,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M690,148 L706,148 Q720,148 720,134 L720,74 Q720,60 734,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M360,178 L360,254 Q360,272 378,272 L708,272 Q732,272 732,248 L732,108 Q732,96 744,96 L818,96 Q824,96 824,90" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M360,178 L360,266 Q360,280 374,280 L718,280 Q732,280 732,266 L732,118 Q732,104 746,104 L817,104 Q824,104 824,97 L824,90" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
 

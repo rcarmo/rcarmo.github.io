@@ -2,37 +2,35 @@
 section: agents
 status: active
 created: 2025-05-30
-tagline: Micro MCP server -- zero dependencies, stdio and HTTP transports, sync and async.
+tagline: A multi-transport micro MCP server core in pure Python, synchronous and asyncio.
 ---
 
 ## About
-A zero-dependency Python micro-framework for the [Model Context Protocol](https://modelcontextprotocol.io). Sync and async implementations (`umcp.py` and `aioumcp.py`) with a shared `umcp_shared.py` module, no third-party packages, stdio, Streamable HTTP, legacy HTTP+SSE and TCP transports, and a naming convention -- functions starting with `tool_` or `prompt_` are discovered and exposed automatically. Type hints become JSON Schema; docstrings become descriptions. Adding MCP to an existing script takes minutes.
+umcp is a small implementation of the [Model Context Protocol](https://modelcontextprotocol.io) in pure Python, inspired by Muthukumaran Navaneethakrishnan's MCP server written in `bash`. The runtime is three files: `umcp.py` (synchronous), `aioumcp.py` (asyncio) and the shared `umcp_shared.py`. It needs Python 3.10+ and no third-party packages. Subclass a server, name methods `tool_*`, `prompt_*` or `resource_*`, and they are exposed over MCP with schemas taken from type hints and descriptions from docstrings.
 
 ## How it works
-The protocol layer reads JSON-RPC 2.0 over stdio, Streamable HTTP, legacy HTTP+SSE or raw TCP. It discovers `tool_*` and `prompt_*` methods on your subclass via introspection, generates `inputSchema` from type hints (including `Literal`, `Union`, `Optional`, `TypedDict`), and infers MCP annotations (`readOnlyHint`, `destructiveHint`) from naming conventions. Return a value and it serialises automatically. Pick `MCPServer` for local-disk and compute work; pick `AsyncMCPServer` when tools are network-bound.
+The protocol layer handles JSON-RPC 2.0 over stdio (the default), session-aware Streamable HTTP, legacy HTTP+SSE and raw TCP. It finds `tool_*`, `prompt_*`, `resource_*` and `resource_template_*` methods on the subclass by introspection, builds `inputSchema` from type hints (including `Literal`, `Union` and `TypedDict`) and infers `readOnlyHint`, `destructiveHint` and `openWorldHint` from method names. Return values are serialised into MCP results.
+
+`MCPServer` suits local disk and compute work; its TCP and HTTP servers are threaded, but stdio handles one request at a time. `AsyncMCPServer` suits tools that mostly wait on the network. There is no built-in authentication backend: the HTTP transports expose `authenticate_request()` and `authorize_request()` hooks for the application to fill in.
 
 ## Features
-### 🪶 Zero dependencies
-Pure Python 3.10+ standard library; no third-party packages.
-
 ### 📡 Local and network transports
-stdio, Streamable HTTP, legacy HTTP+SSE and raw TCP.
+stdio, Streamable HTTP with `Mcp-Session-Id` sessions, legacy HTTP+SSE and raw TCP, selected with `--transport` or shorthand flags.
 
-### 🔍 Convention over decoration
-Name a method `tool_<name>` or `prompt_<name>` -- discovery, schema generation, and MCP wiring happen automatically.
+### 🔍 Naming conventions
+Name a method `tool_<name>` or `prompt_<name>` and it is discovered, described and wired up without decorators.
 
-### ⚡ Sync + async
-`MCPServer` for compute / disk-bound tools; `AsyncMCPServer` for network-bound tools. Same API surface.
+### 📐 Schema inference
+`Literal`, `Union` and `TypedDict` map to JSON Schema. Arguments are validated strictly, unknown arguments are rejected, and string values are coerced for clients that send everything as strings.
 
-### 📐 Full schema inference
-`Literal`, `Union`, `Optional`, `TypedDict` -> JSON Schema. Strict argument validation, type coercion for stringy clients.
-
-### 📝 Prompt templates
-`prompt_*` methods exposed via `prompts/list` and `prompts/get`. Reusable structured interactions for AI assistants.
+### 📝 Prompts and resources
+`prompt_*` methods back `prompts/list` and `prompts/get`; static and templated resources support subscriptions, and tools, prompts and resources can be registered at runtime with list-changed notifications.
 
 ## Posts
 - [Lessons on Building MCP Servers](https://taoofmac.com/space/blog/2026/04/29/2341) — 2026-04-29
+- [Notes for January 19-25](https://taoofmac.com/space/notes/2026/01/25/2030) — 2026-01-25
 - [Notes on SKILL.md vs MCP](https://taoofmac.com/space/notes/2026/01/14/0830) — 2026-01-14
+- [Notes for September 29-October 12](https://taoofmac.com/space/notes/2025/10/12/1130) — 2025-10-12
 - [Creating Per-Project MCP Servers](https://taoofmac.com/space/blog/2025/10/04/1111) — 2025-10-04
 
 ## Diagram

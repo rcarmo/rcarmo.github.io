@@ -2,34 +2,41 @@
 section: agents
 status: experimental
 created: 2025-12-20
-tagline: Small Python coding agent with streaming tool use and a readable conversation loop.
+tagline: Python CLI for running LLMs with a Copilot-style toolset.
 logo: assets/logos-opt/python-steward.png
 ---
 
 ## About
-Steward is a small Python CLI that connects to an LLM, exposes file, shell and web-search tools, and runs a streaming conversation loop. The implementation stays in ordinary Python without a plugin framework. It began as a Bun prototype and moved to Python for straightforward installation with `pip`.
+Steward is a Python CLI for running LLMs with a Copilot-style toolset. It is developed mainly against Azure OpenAI, also works with OpenAI-compatible hosts, and has a local echo provider that needs no credentials. It was bootstrapped by an earlier [Bun version](https://github.com/rcarmo/bun-steward) and installs with `pip`. Besides the CLI and an interactive REPL, it can run as an MCP server or an ACP agent over stdio.
 
 ## How it works
-One conversation loop: the user types a prompt, Steward sends it to the LLM with a list of available tools, the model calls tools, Steward executes them and feeds results back. Repeat until the model is done. Tools are plain Python functions with type annotations -- the JSON schema the model sees is generated automatically. Configuration is a `.env` file.
+The runner sends the prompt and the tool list to the model, executes the tool calls it gets back and feeds the results in again, stopping when the model is done or a step limit is reached. Tools are Python functions in a registry that builds their JSON schemas from type hints. Settings come from command-line options and `STEWARD_*` environment variables, which can be loaded from a `.env` file.
+
+File access is confined to the working directory, or to a sandbox directory created with `--sandbox`. Shell execution is off unless `STEWARD_ALLOW_EXECUTE=1` is set, and then has allow and deny lists, timeouts and audit logging. `--session` persists conversations with checkpoints, and a `[[PLAN]]` prefix makes the agent write a plan and wait for approval before changing anything.
 
 ## Features
-### 🧠 The simplest thing that works
-Plain Python functions, no framework or plugin system. One file and one readable conversation loop.
-
-### 🤖 Multi-provider
-Azure OpenAI, OpenAI, any OpenAI-compatible host, and a local echo provider for testing.
-
 ### 🔧 Copilot-style tools
-File read/write, shell execution, web search, code running -- the practical toolset for a coding agent.
+File viewing, search and editing, `apply_patch`, sync and async shell sessions, Git helpers, web fetch and search, a to-do list and stored memories.
 
-### 📦 pip installable
-No build step, no Node.js, no separate install beyond Python.
+### 🤖 Providers
+Azure OpenAI, OpenAI-compatible hosts and an echo provider for testing.
 
-### 🔄 Streaming
-Real-time streaming output with tool call interleaving.
+### 🔌 MCP and ACP
+Runs as an MCP server or ACP agent over stdio, and can call tools on external MCP servers configured in `.steward/mcp.json`.
+
+### 🧪 Code mode
+A QuickJS sandbox, `run_js`, with `search` and `execute` wrappers that let scripts discover and call MCP tools.
+
+### 📚 Skills
+Finds and loads `SKILL.md` files in the workspace.
+
+## Posts
+- [Notes for February 2-7](https://taoofmac.com/space/notes/2026/02/07/2000) — 2026-02-07
+- [Vibing with the Agent Control Protocol](https://taoofmac.com/space/notes/2026/02/01/2100) — 2026-02-01
+- [Notes for January 19-25](https://taoofmac.com/space/notes/2026/01/25/2030) — 2026-01-25
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -74,34 +81,37 @@ Real-time streaming output with tool call interleaving.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="728" height="202" class="bg" rx="8"/>
+  <rect width="960" height="290" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">User prompt</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">task description</text>
+  <text x="120" y="56" text-anchor="middle" class="label">Front ends</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">CLI · REPL · ACP</text>
 
-  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="364" y="56" text-anchor="middle" class="label">Steward</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">turn loop + tool dispatch</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-teal"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Tools</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">bash · read · edit</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Turn state</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">message history</text>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="360" y="56" text-anchor="middle" class="label">Runner</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">tool loop · max steps</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="608" y="56" text-anchor="middle" class="label">LLM provider</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">OpenAI / Anthropic</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text x="600" y="56" text-anchor="middle" class="label">LLM provider</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">Azure · OpenAI · echo</text>
 
-  <rect x="518" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="144" text-anchor="middle" class="label">Workspace</text>
-  <text x="608" y="162" text-anchor="middle" class="sub">files + AGENTS.md</text>
+  <rect x="510" y="118" width="180" height="60" rx="8" class="box-teal"/>
+  <text x="600" y="144" text-anchor="middle" class="label">Tool registry</text>
+  <text x="600" y="162" text-anchor="middle" class="sub">schemas from type hints</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L472,60 Q486,60 486,74 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="750" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="840" y="144" text-anchor="middle" class="label">Workspace</text>
+  <text x="840" y="162" text-anchor="middle" class="sub">files · shell · git</text>
 
-  <text x="364" y="198" text-anchor="middle" class="sub">Simplest coding agent harness — Python, tool use, one file</text>
+  <rect x="750" y="206" width="180" height="60" rx="8" class="box-indigo"/>
+  <text x="840" y="232" text-anchor="middle" class="label">MCP servers</text>
+  <text x="840" y="250" text-anchor="middle" class="sub">.steward/mcp.json</text>
+
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,148 L706,148 Q720,148 720,162 L720,222 Q720,236 734,236 L750,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+
+  <text x="480" y="286" text-anchor="middle" class="sub">Python CLI agent -- tool loop over Azure OpenAI or OpenAI-compatible models</text>
 </svg>

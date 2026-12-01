@@ -1,39 +1,27 @@
 {
+  "title": "Experimental ARM64 JITs for Basilisk II (68K) and SheepShaver (PowerPC) on Linux",
   "nodes": [
+    { "id": "guest", "label": "68K / PPC", "sub": "guest Mac code", "tag": "artifacts", "column": 0, "row": 0 },
     {
-      "id": "68k-ppc",
-      "label": "68K / PPC",
-      "sub": "guest Mac code",
-      "column": 0,
-      "row": 0,
-      "tag": "artifacts"
-    },
-    {
-      "id": "arm64-jits",
+      "id": "jits",
       "label": "ARM64 JITs",
-      "sub": "BasiliskII + SheepShaver",
+      "sub": "interpreter fallback",
+      "tag": "processing",
       "column": 1,
       "row": 0,
-      "tag": "processing"
+      "children": [
+        { "id": "b2", "label": "Basilisk II", "sub": "68K", "tag": "processing" },
+        { "id": "ss", "label": "SheepShaver", "sub": "PowerPC", "tag": "processing" }
+      ]
     },
-    {
-      "id": "arm64-host",
-      "label": "ARM64 host",
-      "sub": "Apple Silicon / Raspberry Pi",
-      "column": 2,
-      "row": 0,
-      "tag": "infra"
-    }
+    { "id": "host", "label": "Linux arm64 host", "sub": "e.g. Raspberry Pi", "tag": "infra", "column": 2, "row": 0 },
+    { "id": "display", "label": "SDL2 display", "sub": "framebuffer / KMS", "tag": "output", "column": 3, "row": 0 },
+    { "id": "vnc", "label": "VNC server", "sub": "remote access", "tag": "output", "column": 3, "row": 1 }
   ],
   "edges": [
-    {
-      "from": "68k-ppc",
-      "to": "arm64-jits"
-    },
-    {
-      "from": "arm64-jits",
-      "to": "arm64-host"
-    }
-  ],
-  "title": "68K via BasiliskII JIT \u00b7 PPC via SheepShaver JIT on ARM64"
+    { "from": "guest", "to": "jits", "accent": true },
+    { "from": "jits", "to": "host", "label": "native code", "accent": true },
+    { "from": "host", "to": "display" },
+    { "from": "host", "to": "vnc" }
+  ]
 }

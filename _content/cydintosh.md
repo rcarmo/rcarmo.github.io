@@ -5,7 +5,7 @@ section: retro-embedded
 status: experimental
 created: 2026-04-15
 logo: assets/logos-opt/cydintosh.png
-tagline: Macintosh Plus emulator firmware for ESP32 display boards, with reproducible builds and browser flashing.
+tagline: Macintosh Plus emulator firmware for ESP32 display boards, with repeatable board builds and browser flashing.
 ---
 
 ## About
@@ -18,7 +18,7 @@ Related background: [Emulation](https://taoofmac.com/space/emulation).
 ## How it works
 A board profile selects display, touch, memory and storage settings. The ESP32-S3 profile loads a patched Mac ROM from flash and mounts the guest disk from LittleFS before starting the 68000 runtime.
 
-The emulated 480×800 Macintosh framebuffer is rotated onto the 800×480 RGB panel. GT911 touch input enters through the board profile; ROM, firmware and filesystem images are packaged for serial or browser flashing.
+The emulated 480×800 Macintosh framebuffer is rotated onto the 800×480 RGB panel. The board profile also sets the GT911 touch transform. ROM, firmware and filesystem images are packaged for serial or browser flashing.
 
 ## Gallery
 - [Weather application](assets/screenshots/cydintosh/weather.jpg) — Macintosh software running on the ESP32-S3 display board
@@ -27,7 +27,7 @@ The emulated 480×800 Macintosh framebuffer is rotated onto the 800×480 RGB pan
 
 ## Features
 ### Macintosh Plus runtime
-Uses `umac` and Musashi with board-specific ROM patching and emulated RAM configuration.
+ROM patches and emulated RAM are set per board: 128KB on the original CYD, 1MB on the ESP32-S3.
 
 ### Validated ESP32-S3 profile
 The ESP32-8048S043C profile detects 8MB octal PSRAM and GT911 touch, and boots System 6 with After Dark 2 from a 1.44MB HFS image.
@@ -39,13 +39,15 @@ Retains a legacy ESP32-2432S028/CYD2USB build and an experimental rotated 512×3
 Builds bootloader, partition, firmware, LittleFS and complete flash images for Web Serial deployment.
 
 ### Board-specific storage
-The validated ESP32-S3 profile mounts its guest disk read-only because the current Sony write path is not reliable enough for desktop metadata writes.
+The ESP32-S3 profile mounts its guest disk read-only because the minimal Sony driver write path is not yet reliable for desktop metadata writes.
 
 ### Optional networking
 Wi-Fi setup is skipped when credentials are absent; emulator boot does not depend on network access.
 
 ## Posts
 - [The M5Stack Tab5](https://taoofmac.com/space/reviews/2026/07/18/1920) — 2026-07-18
+- [Shoehorning Flying Toasters into a ESP32-S3](https://taoofmac.com/space/blog/2026/06/14/1400) — 2026-06-14
+- [Notes for May 10-17](https://taoofmac.com/space/notes/2026/05/17/2120) — 2026-05-17
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 202">

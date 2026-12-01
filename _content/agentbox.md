@@ -2,45 +2,46 @@
 section: agents
 status: active
 created: 2026-01-11
-tagline: Docker sandbox for coding agents -- preinstalled runtimes, opt-in services, DinD.
+tagline: Docker sandbox for coding agents, with preinstalled tools and opt-in Docker, SSH and RDP.
 logo: assets/logos-opt/agentbox.png
 ---
 
 ## About
-Agentbox is a Debian Trixie container with Copilot CLI, Claude, Codex, and Pi preinstalled alongside `git`, `gh`, `bun`, `uv`, and `brew`. 
+Agentbox is a Docker-based sandbox for coding agents, built on Debian stable with Copilot CLI, Codex and Pi preinstalled alongside `git`, `gh`, `bun`, `uv` and Homebrew. It was originally inspired by [Batrachian Toad](https://github.com/batrachianai/toad) and works well with [`webterm`](webterm) for running several agent sessions.
 
-It provides Docker, `ssh`, and a GUI image with RDP (disabled by default, enabled via env vars) and an XFCE desktop environment, as well as a workspace skeleton with `SKILL.md` templates to help coding harnesses feel at home.
+A `:gui` image adds an XFCE desktop over RDP, and a workspace skeleton with `SKILL.md` templates gives agents a project layout to start from.
 ## Motivation
 Since I never run agents on my personal machines and spend a lot of time on an iPad (as well as switching to and from desktop/laptop/other OSes), I needed something that would work remotely _and_ from whatever I was using at the time. And since I can survive most places with `vim` and `tmux`, this seemed like a good way to have persistent sandboxes (both TUI and graphical) I could get at over [Tailscale](https://tailscale.com). 
 
 Together with [`webterm`](webterm), this proved to be a very effective environment until I built [`piclaw`](piclaw), and I still use and maintain it for other purposes.
 ## How it works
-The entrypoint checks `ENABLE_DOCKER`, `ENABLE_SSH`, and `ENABLE_RDP` and starts only what you asked for -- all three default to off. The agent user gets passwordless `sudo`, and the workspace skeleton at `/home/agent/workspace-skel` copies into `/workspace` on first use without overwriting files.
+The entrypoint checks `ENABLE_DOCKER`, `ENABLE_SSH` and `ENABLE_RDP` and starts only the services that are set to `true`; all three default to off. The `agent` user has passwordless `sudo`. `make init-workspace` copies the skeleton from `/home/agent/workspace-skel` into `/workspace` without overwriting existing files.
 
 ## Features
 ### 🤖 Agents preinstalled
-Copilot CLI, Claude, Codex, Pi baked in. Toad, OpenCode and Gemini via `make` targets.
+Copilot CLI, Codex and Pi are in the image. Toad, OpenCode, Gemini CLI and Mistral Vibe install with `make -C ~` targets.
 
 ### 🔒 Opt-in services
-Docker, SSH, RDP all off by default. Enable explicitly.
+Docker, SSH and RDP are off unless enabled with environment variables.
 
 ### 🖥 CLI and GUI images
-`:latest` is headless. `:gui` adds XFCE, XRDP, VS Code.
+`:latest` is headless. `:gui` adds XFCE, XRDP and VS Code.
 
 ### 📘 Workspace skeleton
-`SKILL.md` templates without overwriting existing files.
+`SKILL.md` templates and agent skills, copied into `/workspace` without overwriting existing files.
 
 ### 🐳 Docker-in-Docker
-Run privileged and agents get their own Docker daemon.
+When the container runs in privileged mode, agents get their own Docker daemon.
 
 ## Posts
 - [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
 - [Building Piclaw on Top of an Opinionated Coding Agent](https://taoofmac.com/space/blog/2026/08/21/2218) — 2026-08-21
-- [Seizing The Means Of Production (Again)](https://taoofmac.com/space/notes/2026/02/01/1940) — 2026-02-01
 - [Thoughts on AI-Assisted Software Development in 2026](https://taoofmac.com/space/notes/2026/02/01/2130) — 2026-02-01
+- [Seizing The Means Of Production (Again)](https://taoofmac.com/space/notes/2026/02/01/1940) — 2026-02-01
+- [Notes for January 19-25](https://taoofmac.com/space/notes/2026/01/25/2030) — 2026-01-25
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -85,35 +86,37 @@ Run privileged and agents get their own Docker daemon.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="728" height="202" class="bg" rx="8"/>
+  <rect width="818" height="202" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Agent CLI</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">claude / toad / aider</text>
+  <text x="120" y="56" text-anchor="middle" class="label">Remote client</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">SSH · mosh · RDP</text>
 
   <rect x="30" y="118" width="180" height="60" rx="8" class="box-accent"/>
   <text x="120" y="144" text-anchor="middle" class="label">webterm</text>
-  <text x="120" y="162" text-anchor="middle" class="sub">browser terminal UI</text>
+  <text x="120" y="162" text-anchor="middle" class="sub">browser terminal</text>
 
-  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="364" y="56" text-anchor="middle" class="label">Docker container</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">isolated sandbox</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Dev tools</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">git · bun · python</text>
+  <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="319" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text x="409" y="56" text-anchor="middle" class="label">agentbox container</text>
+  <text x="409" y="74" text-anchor="middle" class="sub">Debian stable · opt-in services</text>
+  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Agents</text>
+  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">Copilot · Pi</text>
   <rect x="368" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Shell</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">bash + tmux</text>
+  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Tools</text>
+  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">gh · bun · uv</text>
+  <rect x="458" y="98" width="82" height="48" rx="6" class="box-green"/>
+  <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Docker</text>
+  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">privileged</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="608" y="56" text-anchor="middle" class="label">Shared workspace</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">bind-mounted volume</text>
+  <rect x="608" y="30" width="180" height="60" rx="8" class="box-warm"/>
+  <text x="698" y="56" text-anchor="middle" class="label">/workspace</text>
+  <text x="698" y="74" text-anchor="middle" class="sub">mounted project folder</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M210,148 L228,148 Q242,148 242,134 L242,74 Q242,60 256,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="242" y="54" text-anchor="middle" class="sub">SSH/exec</text>
+  <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M210,148 L251,148 Q265,148 265,134 L265,74 Q265,60 279,60 L319,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M499,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="364" y="198" text-anchor="middle" class="sub">Docker sandbox for coding agents with shared workspace</text>
+  <text x="409" y="198" text-anchor="middle" class="sub">Coding-agent sandbox with opt-in SSH, RDP and Docker-in-Docker</text>
 </svg>

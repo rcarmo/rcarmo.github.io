@@ -5,18 +5,18 @@ section: networking
 status: active
 created: 2026-06-24
 logo: assets/logos-opt/picoflux.png
-tagline: Miniflux fork using embedded pure-Go SQLite, WAL and FTS5 instead of PostgreSQL.
+tagline: A Miniflux fork using embedded pure-Go SQLite, WAL and FTS5 instead of PostgreSQL.
 ---
 
 ## About
-`picoflux` is an unofficial [Miniflux](https://github.com/miniflux/v2) fork that replaces PostgreSQL with an embedded pure-Go SQLite database. The result is one static binary and one database file, without CGo or a separate database service.
+`picoflux` is an unofficial [Miniflux](https://github.com/miniflux/v2) fork that replaces PostgreSQL with an embedded pure-Go SQLite database, so the whole application is one static binary and one database file, without CGo or a separate database service.
 
-The feed reader, web interface and compatible APIs remain recognisably Miniflux. The fork-specific work is the storage, search, migration and release model.
+The feed reader, web interface, APIs, integrations and configuration are inherited from Miniflux and behave the same way, apart from `DATABASE_URL` being a file path. The fork's own work is the storage layer, search, schema, release builds and a Reeder Classic theme for tablet and phone reading.
 
 ## How it works
-Feed refresh and article extraction feed the normal Miniflux application services. Entries, users and configuration live in one SQLite database opened with WAL, a busy timeout and foreign-key enforcement.
+Feed refresh and article extraction use the normal Miniflux application services. Entries, users and configuration live in one SQLite database opened with WAL, a busy timeout and foreign-key enforcement, tuned for a single writer.
 
-Triggers maintain an FTS5 index. Search uses weighted BM25 ranking with a recency contribution, while `PRAGMA user_version` tracks the consolidated SQLite schema.
+Triggers maintain an FTS5 index that replaces PostgreSQL's `tsvector` search. Results use BM25 ranking with titles weighted above body text, plus a recency boost. `PRAGMA user_version` tracks the consolidated SQLite schema.
 
 ## Features
 ### Embedded database
@@ -26,16 +26,24 @@ Uses `modernc.org/sqlite`; no PostgreSQL server, `libpq` or CGo is required.
 FTS5 triggers keep search data current, with title-weighted BM25 ranking and a recency boost.
 
 ### Static deployment
-Pure-Go builds support straightforward cross-compilation, static release binaries and multi-architecture containers.
+Builds with `CGO_ENABLED=0`. Tagged releases publish Linux and macOS binaries for amd64 and arm64, and Alpine and distroless container images for several architectures, including riscv64.
 
 ### Consolidated schema
-Replaces the long PostgreSQL migration history with a single SQLite baseline and explicit schema version.
+Collapses Miniflux's 132 incremental PostgreSQL migrations into one SQLite baseline with an explicit schema version.
+
+### Reeder Classic theme
+A per-user theme with one, two or three panes depending on screen width, swipe and long-press gestures and Reeder-style keyboard shortcuts. Links and forms still work without JavaScript.
 
 ### Miniflux compatibility
-Retains the web interface, REST API, Fever API, Google Reader API and normal feed-processing behaviour.
+Keeps the web interface, REST API, Fever API, Google Reader API and normal feed-processing behaviour, so existing clients and the upstream documentation still apply.
 
 ### Fresh import boundary
 There is no automatic PostgreSQL migration. Existing installations export OPML and import it into a new Picoflux database.
+
+## Posts
+- [My E-ink Summer Report](https://taoofmac.com/space/blog/2026/08/30/1800) — 2026-08-30
+- [Notes for August 3–8](https://taoofmac.com/space/notes/2026/08/08/1200) — 2026-08-08
+- [Notes for June 21-28](https://taoofmac.com/space/notes/2026/06/28/1200) — 2026-06-28
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 202">

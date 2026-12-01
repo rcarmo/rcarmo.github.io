@@ -4,39 +4,46 @@ repo: rcarmo/sushy
 section: cloud-infra
 status: maintained
 created: 2014-09-23
-tagline: Filesystem-backed wiki and blog engine with SQLite indexing and multiple markup formats.
+tagline: A wiki and blog engine with a filesystem back-end, full-text indexing and multiple markup formats.
 ---
 
 ## About
-`sushy` is the filesystem-backed wiki and blog engine that formerly powered taoofmac.com. Each page is a directory, content remains editable with ordinary tools, and a disposable SQLite index provides search and link metadata without becoming the source of truth.
+`sushy` is the wiki and blog engine that ran taoofmac.com from around 2015 until 2018, when the site moved back to plain Python. Each page is a folder of ordinary files, and a SQLite database holds a full-text index and link metadata that can be rebuilt from the content at any time.
 
-The codebase is written largely in Hy and is being brought up to date for current Hy releases. It is a cleaned-up legacy system, not a new publishing platform.
+It is written mostly in Hy. The current work is a clean-up of the legacy code to run on Hy 1.0, with a new layout, more `aiohttp` and better link and image handling still on the roadmap.
 
 Related background: [Python](https://taoofmac.com/space/dev/python).
 
 ## How it works
-A content tree holds pages and their assets. RFC2822-style front matter carries metadata, while the file extension or an explicit content type selects the renderer for Markdown, Textile, HTML, plain text and legacy ReStructuredText support.
+A content tree holds one folder per page with its assets. Every page starts with RFC2822-style headers as front matter, and the file extension or an explicit `Content-Type` header selects the renderer: Markdown is the preferred format, with Textile, HTML and plain text kept for older content.
 
-An indexer updates SQLite full-text data from the content tree. The HTTP layer renders pages on demand through the selected theme and supports ETag, Last-Modified and HEAD handling to avoid unnecessary work. Atom feeds, sitemap and OpenSearch output are generated from the same content and index where those legacy features remain enabled.
+An indexer watches the content tree and updates the SQLite full-text index as pages change. The HTTP server renders pages on demand through the theme, with ETag, Last-Modified and HEAD handling so that repeat requests are cheap, and generates Atom feeds, a sitemap and OpenSearch descriptions from the same content and index. Configuration comes from environment variables, and the repository deploys on [piku](piku).
 
 ## Features
 ### Filesystem source of truth
-Pages, metadata and attachments remain ordinary files arranged as one directory per page.
+Pages, metadata and attachments are ordinary files, one folder per page, to be edited and versioned with other tools.
 
 ### Multiple renderers
-Markdown, Textile, HTML and plain text are supported, with legacy ReStructuredText support and only preliminary notebook handling.
+Markdown, Textile, HTML and plain text, with syntax highlighting and preliminary rendering of IPython notebooks.
 
 ### Full-text indexing
-SQLite provides disposable search and internal metadata while remaining safe to rebuild from content.
+SQLite search with friendlier results, page aliases and internal link tracking for "see also" lists.
 
 ### HTTP caching
-ETag, Last-Modified and HEAD responses make on-demand rendering practical behind a normal web server.
+ETag, Last-Modified and HEAD responses keep on-demand rendering cheap, with or without a cache in front.
 
-### Publishing surfaces
-Includes Atom feeds, sitemap, OpenSearch and blog navigation alongside wiki pages.
+### Publishing features
+Atom feeds with inlined CSS, a sitemap, OpenSearch, image thumbnails and blog prev/next navigation alongside wiki pages.
 
 ### Deliberate omissions
-No web editor, revision history or comments; site thumbnailing was moved into a separate application.
+No web editor, revision history or comments; site thumbnailing for external links moved to a separate application.
+
+## Posts
+- [Static Considerations](https://taoofmac.com/space/blog/2018/05/31/2003) — 2018-05-31
+- [Some Breakage May Ensue](https://taoofmac.com/space/blog/2016/04/25/1400) — 2016-04-25
+- [Rebuilding This Site, Slowly](https://taoofmac.com/space/blog/2015/08/09/2000) — 2015-08-09
+- [Getting Hy On Dokku With New Relic](https://taoofmac.com/space/blog/2015/02/01/1930) — 2015-02-01
+- [Moving to CloudFlare](https://taoofmac.com/space/blog/2014/12/20/1000) — 2014-12-20
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 202">

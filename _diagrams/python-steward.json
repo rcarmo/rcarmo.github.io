@@ -1,19 +1,18 @@
 {
-  "title": "Simplest coding agent harness — Python, tool use, one file",
+  "title": "Python CLI agent -- tool loop over Azure OpenAI or OpenAI-compatible models",
   "nodes": [
-    { "id": "prompt",   "label": "User prompt",       "sub": "task description",          "tag": "input",      "column": 0, "row": 0 },
-    { "id": "steward",  "label": "Steward",             "sub": "turn loop + tool dispatch", "tag": "processing", "column": 1, "row": 0,
-      "children": [
-        { "id": "tools", "label": "Tools",       "sub": "bash · read · edit", "tag": "scripting" },
-        { "id": "state", "label": "Turn state",   "sub": "message history",   "tag": "state" }
-      ]
-    },
-    { "id": "llm",      "label": "LLM provider",       "sub": "OpenAI / Anthropic",        "tag": "external",   "column": 2, "row": 0 },
-    { "id": "workspace","label": "Workspace",           "sub": "files + AGENTS.md",         "tag": "output",     "column": 2, "row": 1 }
+    { "id": "front",  "label": "Front ends",      "sub": "CLI · REPL · ACP", "tag": "input",      "column": 0, "row": 0 },
+    { "id": "runner", "label": "Runner",          "sub": "tool loop · max steps",   "tag": "processing", "column": 1, "row": 0 },
+    { "id": "llm",    "label": "LLM provider",    "sub": "Azure · OpenAI · echo",   "tag": "external",   "column": 2, "row": 0 },
+    { "id": "tools",  "label": "Tool registry",   "sub": "schemas from type hints", "tag": "scripting",  "column": 2, "row": 1 },
+    { "id": "ws",     "label": "Workspace",       "sub": "files · shell · git",     "tag": "output",     "column": 3, "row": 1 },
+    { "id": "mcp",    "label": "MCP servers",     "sub": ".steward/mcp.json",       "tag": "external",   "column": 3, "row": 2 }
   ],
   "edges": [
-    { "from": "prompt",  "to": "steward", "accent": true },
-    { "from": "steward", "to": "llm",     "accent": true },
-    { "from": "steward", "to": "workspace" }
+    { "from": "front",  "to": "runner", "accent": true },
+    { "from": "runner", "to": "llm",    "accent": true },
+    { "from": "runner", "to": "tools" },
+    { "from": "tools",  "to": "ws" },
+    { "from": "tools",  "to": "mcp" }
   ]
 }

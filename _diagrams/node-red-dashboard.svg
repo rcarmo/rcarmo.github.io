@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -43,27 +43,27 @@
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="720" height="202" class="bg" rx="8"/>
+  <rect width="960" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">IoT devices</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">MQTT · HTTP · serial</text>
+  <rect x="30" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="120" y="56" text-anchor="middle" class="label">Node-RED</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">dashboard nodes</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Node-RED</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">flow engine in Docker</text>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text x="360" y="56" text-anchor="middle" class="label">Socket.IO</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">existing bridge</text>
 
   <rect x="510" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Dashboard UI</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">gauges · charts · switches</text>
+  <text x="600" y="56" text-anchor="middle" class="label">Preact client</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">tabs · groups</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Actions</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">relays · alerts · API</text>
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="840" y="56" text-anchor="middle" class="label">Widgets</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">ECharts · inputs</text>
 
   <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="360" y="198" text-anchor="middle" class="sub">Node-RED home automation dashboard in Docker</text>
+  <text x="480" y="110" text-anchor="middle" class="sub">Preact client for the existing Node-RED Dashboard nodes</text>
 </svg>

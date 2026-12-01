@@ -9,33 +9,34 @@ tagline: Go experiment for deterministic model sharding, route planning and loca
 ---
 
 ## About
-`go-exotic` explores distributed inference planning in Go, inspired by [`exo`](https://github.com/exo-explore/exo). It uses [`go-pherence`](go-pherence) as the local runtime and separates deterministic placement from actual shard execution.
-
-The current project is an orchestration and validation experiment, not a networked distributed-inference service.
+`go-exotic` is a Go experiment inspired by [`exo`](https://github.com/exo-explore/exo). It explores deterministic layer placement, shard routing and local inference execution, using [`go-pherence`](go-pherence) as the runtime. Planning and execution are kept separate, and networked execution across machines is not implemented yet.
 
 ## How it works
-The CLI and local web server expose peer capabilities, memory-weighted layer placement and route previews. An in-process simulator checks orchestration before any execution path is enabled.
+The CLI (`plan`, `peers`, `routes`, `run`, `serve`) and a local HTTP API expose peer capabilities, memory-weighted layer placement and route previews. An in-process simulator validates shard orchestration before anything runs over the network.
 
-The shard endpoint is disabled by default. Supplying a local model installs a `go-pherence` layer executor for bounded local development; it does not enable peer discovery or LAN generation.
+The shard execution endpoint is disabled by default. Passing `-shard-model` to `serve` wires it to a local `go-pherence` model through `runtime.PherenceLayerExecutor`; peer discovery and networked generation stay off.
 
 ## Features
 ### Deterministic placement
-Assigns model layers to advertised peer memory with stable, inspectable plans.
+Assigns model layers to peers in proportion to advertised memory, with the same input always giving the same plan.
 
 ### Route previews
-Shows the proposed layer and peer path without executing shards or modifying local models.
+`routes` and `/routes/preview` show the proposed layer and peer path without executing shards.
 
 ### Local runtime adapter
 Uses `go-pherence` for model metadata, tokenisation, smoke generation and layer-range execution.
 
 ### In-process simulation
-Exercises orchestration and failure paths without requiring several machines.
+Exercises shard orchestration on one machine.
 
 ### Gated execution
 `POST /shards/execute` returns `503 shard execution disabled` until a local executor is explicitly configured.
 
 ### Dashboard and API
-A Bun-built Preact/D3 dashboard presents status, capabilities, placement, routes and bounded local model inventory.
+A Preact and D3 dashboard, bundled with Bun, shows status, capabilities, placement, routes and a bounded, read-only local model inventory.
+
+## Posts
+- [Apple Sherlocks Exo](https://taoofmac.com/space/links/2026/11/11/0727) — 2026-11-11
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 202">

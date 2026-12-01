@@ -1,51 +1,16 @@
 {
+  "title": "Slideshow frames multicast on the LAN and viewed as MJPEG in a browser",
   "nodes": [
-    {
-      "id": "go-server",
-      "label": "Go server",
-      "sub": "playlist + ffmpeg",
-      "column": 0,
-      "row": 0,
-      "tag": "backend"
-    },
-    {
-      "id": "udp-multicast",
-      "label": "UDP multicast",
-      "sub": "224.0.0.251",
-      "column": 1,
-      "row": 0,
-      "tag": "web"
-    },
-    {
-      "id": "screen-1",
-      "label": "Screen 1",
-      "sub": "VLC/ffplay",
-      "column": 2,
-      "row": 0,
-      "tag": "backend"
-    },
-    {
-      "id": "screen-n",
-      "label": "Screen N",
-      "sub": "any receiver",
-      "column": 2,
-      "row": 1,
-      "tag": "state"
-    }
+    { "id": "slides", "label": "Slide folder", "sub": "PNG · JPEG · GIF · BMP", "tag": "input", "column": 0, "row": 0 },
+    { "id": "server", "label": "server", "sub": "~5 FPS JPEG frames", "tag": "backend", "column": 1, "row": 0 },
+    { "id": "mcast", "label": "UDP multicast", "sub": "224.0.0.250:5000 · TTL 1", "tag": "infra", "column": 2, "row": 0 },
+    { "id": "proxy", "label": "proxy", "sub": "reassembles frames", "tag": "backend", "column": 3, "row": 0 },
+    { "id": "browser", "label": "Browser", "sub": "MJPEG at /stream", "tag": "output", "column": 4, "row": 0 }
   ],
   "edges": [
-    {
-      "from": "go-server",
-      "to": "udp-multicast"
-    },
-    {
-      "from": "udp-multicast",
-      "to": "screen-1"
-    },
-    {
-      "from": "udp-multicast",
-      "to": "screen-n"
-    }
-  ],
-  "title": "HTTP control API"
+    { "from": "slides", "to": "server", "accent": true },
+    { "from": "server", "to": "mcast" },
+    { "from": "mcast", "to": "proxy" },
+    { "from": "proxy", "to": "browser", "accent": true }
+  ]
 }

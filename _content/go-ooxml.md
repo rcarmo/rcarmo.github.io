@@ -2,33 +2,33 @@
 section: libraries
 status: experimental
 created: 2026-01-30
-tagline: A Go library for reading, writing, and manipulating Office Open XML documents.
+tagline: A Go library for reading and writing Word, Excel and PowerPoint (OOXML) files.
 logo: assets/logos-opt/go-ooxml.png
 ---
 
 ## About
-go-ooxml is a pure Go library for working with Office Open XML (OOXML) documents -- Word (.docx), Excel (.xlsx), and PowerPoint (.pptx). Built against the ECMA 376 specs, it aims to be the Go-native alternative to python-docx or Apache POI without pulling in external dependencies or CGo.
+go-ooxml is a Go library for reading and writing Office Open XML documents: Word (.docx), Excel (.xlsx) and PowerPoint (.pptx). It is developed against the ECMA-376 specification and uses only the Go standard library at runtime.
 
 ## How it works
-OOXML documents are ZIP archives containing XML parts. go-ooxml unzips the archive, parses the relationships and content types, then provides typed access to the document model -- paragraphs, runs, cells, slides. Changes are written back to the XML parts and re-zipped into a valid OOXML package.
+An OOXML document is a ZIP archive of XML parts tied together by relationships and content types. The `packaging` package reads and writes that archive, and the `document`, `spreadsheet` and `presentation` packages give typed access to paragraphs, cells, slides and shapes for creating new files.
 
-The library handles the spec's complexity (shared strings in Excel, slide layouts in PowerPoint, paragraph numbering in Word) so calling code works at the content level rather than raw XML.
+Existing files are changed through retained-source editing sessions, which check the parts they change and refuse unsupported or ambiguous edits. The implemented subsets are ordinary text replacement in DOCX, plain-shape and existing notes text in PPTX, and style-checked numeric edits in XLSX. Formula calculation, general worksheet restructuring, slide import and complete revision handling are outside them, and the tests do not check how Office renders or calculates the output.
 
 ## Features
-### 📄 Word support
-Read and write .docx -- paragraphs, runs, tables, headers, footers, styles.
+### 📄 Word
+Paragraphs, runs, tables, headers and footers, styles, numbering, comments and hyperlinks.
 
-### 📊 Excel support
-Read and write .xlsx -- sheets, rows, cells, shared strings, formulas.
+### 📊 Excel
+Sheets, cells, shared strings, styles, tables, comments and named ranges. Cached formula results can be read.
 
-### 📽 PowerPoint support
-Read and write .pptx -- slides, shapes, text frames, layouts.
+### 📽 PowerPoint
+Slides, layouts, text boxes, shapes, tables, pictures and speaker notes.
 
-### 🔧 Pure Go
-No CGo, no external dependencies. Builds to a static binary on any Go-supported platform.
+### 🔧 Standard library only
+The runtime has no dependencies outside the Go standard library; the Godog acceptance tests live in a separate module.
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 178">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 178">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -73,32 +73,43 @@ No CGo, no external dependencies. Builds to a static binary on any Go-supported 
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="728" height="178" class="bg" rx="8"/>
+  <rect width="1058" height="178" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">.docx / .xlsx</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Office documents</text>
+  <text x="120" y="56" text-anchor="middle" class="label">.docx / .xlsx / .pptx</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">ZIP of XML parts</text>
 
-  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="364" y="56" text-anchor="middle" class="label">OOXML parser</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">ZIP + XML extraction</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Document</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">paragraphs</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Spreadsheet</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">rows/cells</text>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="360" y="56" text-anchor="middle" class="label">packaging</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">parts · relationships</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="56" text-anchor="middle" class="label">Go structs</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">read · modify · write</text>
+  <rect x="502" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="559" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="649" y="64" text-anchor="middle" class="label">Typed APIs</text>
+  <rect x="518" y="98" width="82" height="48" rx="6" class="box"/>
+  <text x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">document</text>
+  <text x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">paragraphs</text>
+  <rect x="608" y="98" width="82" height="48" rx="6" class="box"/>
+  <text x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">spreadsheet</text>
+  <text x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">cells</text>
+  <rect x="698" y="98" width="82" height="48" rx="6" class="box"/>
+  <text x="739" y="119" text-anchor="middle" class="label" style="font-size:11px">presentation</text>
+  <text x="739" y="133" text-anchor="middle" class="sub" style="font-size:9px">slides</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="848" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="938" y="56" text-anchor="middle" class="label">Saved package</text>
+  <text x="938" y="74" text-anchor="middle" class="sub">new file or checked edit</text>
 
-  <text x="364" y="174" text-anchor="middle" class="sub">Pure Go OOXML parser — read and write .docx and .xlsx</text>
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M450,60 L559,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M739,60 L848,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+
+  <text x="529" y="174" text-anchor="middle" class="sub">Go OOXML library - read and write .docx, .xlsx and .pptx</text>
 </svg>
 
 ## Posts
 - [Notes For September 27-October 3](https://taoofmac.com/space/notes/2026/10/03/1840) — 2026-10-03
+- [Notes for March 9–15](https://taoofmac.com/space/notes/2026/03/15/1900) — 2026-03-15
+- [Notes for February 8-15](https://taoofmac.com/space/notes/2026/02/15/1530) — 2026-02-15
+- [Notes for January 26 - February 1](https://taoofmac.com/space/notes/2026/02/01/2200) — 2026-02-01
+- [Thoughts on AI-Assisted Software Development in 2026](https://taoofmac.com/space/notes/2026/02/01/2130) — 2026-02-01

@@ -9,39 +9,42 @@ tagline: Tau coding agent fork for a-Shell on iOS, with Copilot, LM Studio and n
 ---
 
 ## About
-`tau-prime` is a derivative of [Tau](https://github.com/alejandro-ao/tau) for running a terminal coding agent inside a-Shell on iPhone and iPad. It retains Tau's Python agent architecture and `tau` command, but changes the terminal, shell tools, providers and packaging where the upstream assumptions do not fit a constrained mobile shell.
+`tau-prime` is a derivative of [Tau](https://github.com/alejandro-ao/tau) for running a terminal coding agent inside a-Shell on iPhone and iPad. It keeps Tau's Python agent architecture and `tau` command, and changes the terminal behaviour, shell tools, providers and packaging where Tau's assumptions do not fit a constrained mobile shell. It does not track the upstream user experience or branding.
 
-It also runs on ordinary Python 3.13 installations. On macOS, agent processes and their children are confined by `sandbox-exec` unless the user explicitly passes `--no-sandbox`.
+It also runs on ordinary Python 3.13 installations, which is where it is developed and tested before moving changes to an iPhone or iPad. On macOS, agent processes and their children are confined by `sandbox-exec` unless `--no-sandbox` is passed.
 
 ## How it works
-The `tau_ai` package provides provider clients and common events. `tau_agent` contains messages, tools, the reusable `AgentHarness` loop and session primitives. `tau_coding` joins those pieces into coding tools, JSONL persistence, provider configuration, the CLI and the Textual interface.
+The `tau_ai` package provides provider clients and provider-neutral events. `tau_agent` contains messages, tools, the reusable `AgentHarness` loop and append-only session primitives. `tau_coding` builds the coding tools, provider configuration, CLI, print mode and Textual interface on top of them, and the optional `tau_web` package adds a browser front end. All of them share one SQLite session store at `~/.tau/tau.sqlite3`.
 
-On a-Shell, command execution uses its constrained `sh`; the familiar `bash` tool names remain as compatibility aliases. The interface starts with its sidebar hidden, follows transcript output and polls terminal dimensions when iOS fails to deliver resize events.
+On a-Shell, command execution uses its constrained `sh`; the `bash` tool names remain as aliases so older sessions and prompts still work. The interface starts with its sidebar hidden, follows transcript output and polls the terminal size because a-Shell does not reliably deliver resize events. Redraw behaviour can still vary between a-Shell and iOS versions.
 
 ## Features
 ### iOS terminal behaviour
-Mobile defaults, reliable transcript following, sidebar toggle and resize polling for a-Shell.
+The sidebar starts hidden and toggles with `Ctrl+B`, the transcript follows new output, and the terminal size is polled as a fallback for missing resize events.
 
 ### GitHub Copilot
-Device login, token refresh, live model discovery and the appropriate Copilot endpoints for hosted OpenAI, Claude and Gemini models.
+Device login, token refresh, live model discovery and the matching Copilot endpoints for hosted OpenAI, Claude and Gemini models.
 
 ### LM Studio
-Credential-free local provider with persistent LAN URL configuration, loaded-model discovery and `/reload` support.
+A credential-free provider with a persistent LAN URL, loaded-model discovery and `/reload`. It stays usable and reports the problem when LM Studio is offline or has no model loaded.
 
 ### Provider choice
-Also supports OpenAI and Codex subscription login, Anthropic, Kimi For Coding, ZAI/GLM, OpenCode Zen and Go, OpenRouter, Hugging Face, DeepSeek, Nebius and custom OpenAI-compatible endpoints. Dynamic providers can refresh their model catalogues at runtime.
+Also OpenAI and Codex subscription login, Anthropic, Kimi For Coding, ZAI/GLM, OpenCode Zen and Go, OpenRouter, Hugging Face, DeepSeek, Nebius and custom OpenAI-compatible endpoints. Some providers refresh their model lists at runtime.
 
-### Durable sessions and compaction
-Append-only JSONL sessions under `~/.tau/sessions/`, with history, branching and export. Verified OpenAI Responses endpoints can use provider-native compaction; other providers use bounded local summary or pipelined compaction with deterministic fallback.
+### Sessions and compaction
+Append-only sessions in SQLite with history, branching, and HTML or JSONL export. OpenAI and Codex Responses endpoints use provider-native compaction; other providers use a local summary or pipelined compaction that falls back to a deterministic checkpoint.
+
+### Web front end
+`tau web` serves a Preact browser shell over the same session store, and `tau --web` serves the Textual interface through Textual's web server. Tau Web has no browser login yet, so it binds to loopback by default.
 
 ### Python extensions and skills
-User and project directories can add tools, slash commands, prompt guidelines and input hooks through Python extensions. Skills and prompt templates load from `.tau/` and `.agents/` paths.
+Python extensions can add tools, slash commands, prompt guidelines and input hooks. Skills and prompt templates load from `.tau/` and `.agents/` paths.
 
 ### macOS sandbox
-Restricts writes to the working directory, Tau Prime state, `$TMPDIR` and required terminal devices. It stops if the sandbox cannot be applied.
+Writes are limited to the working directory, Tau Prime's configuration and log directories, `$TMPDIR` and the terminal devices the CLI needs. `tau` refuses to start if `sandbox-exec` is unavailable.
 
 ### Repeatable packaging
-The Makefile runs tests, builds the source distribution and smoke-tests it through an isolated `uvx` installation.
+`make package` runs the test suite, builds the source distribution and smoke-tests it through an isolated `uvx` installation.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">

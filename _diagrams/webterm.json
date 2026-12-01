@@ -1,21 +1,70 @@
 {
-  "title": "Web terminal server — tile N agent sessions in one browser tab",
+  "title": "Go web terminal -- PTY sessions over WebSocket, dashboard thumbnails from go-te",
   "nodes": [
-    { "id": "docker",   "label": "Docker discovery",   "sub": "container labels",          "tag": "infra",      "column": 0, "row": 1 },
-    { "id": "browser",  "label": "Browser",             "sub": "WASM xterm · mobile keybar","tag": "web",       "column": 0, "row": 0 },
-    { "id": "server",   "label": "Go HTTP server",      "sub": "WebSocket multiplexer",     "tag": "backend",   "column": 1, "row": 0 },
-    { "id": "dash",     "label": "Dashboard mode",      "sub": "live tile previews",        "tag": "web",        "column": 2, "row": 0,
-      "children": [
-        { "id": "gote",  "label": "go-te",       "sub": "VT100 state",   "tag": "processing" },
-        { "id": "tiles", "label": "Tile render",  "sub": "N sessions",    "tag": "web" }
-      ]
+    {
+      "id": "browser",
+      "label": "Browser",
+      "sub": "ghostty-web · keybar",
+      "tag": "web",
+      "column": 0,
+      "row": 0
     },
-    { "id": "pty",      "label": "PTY sessions",        "sub": "bash / agent shells",       "tag": "processing", "column": 3, "row": 0 }
+    {
+      "id": "sources",
+      "label": "Session sources",
+      "sub": "manifests · Docker labels",
+      "tag": "input",
+      "column": 0,
+      "row": 1
+    },
+    {
+      "id": "server",
+      "label": "Go HTTP server",
+      "sub": "WebSocket · SSE",
+      "tag": "backend",
+      "column": 1,
+      "row": 0
+    },
+    {
+      "id": "pty",
+      "label": "PTY sessions",
+      "sub": "shells · docker exec",
+      "tag": "processing",
+      "column": 2,
+      "row": 0
+    },
+    {
+      "id": "gote",
+      "label": "go-te",
+      "sub": "screen state → PNG/SVG",
+      "tag": "processing",
+      "column": 3,
+      "row": 0
+    }
   ],
   "edges": [
-    { "from": "browser", "to": "server",  "label": "WS", "accent": true },
-    { "from": "docker",  "to": "server" },
-    { "from": "server",  "to": "dash" },
-    { "from": "dash",    "to": "pty",     "accent": true }
+    {
+      "from": "browser",
+      "to": "server",
+      "label": "WS",
+      "accent": true
+    },
+    {
+      "from": "sources",
+      "to": "server"
+    },
+    {
+      "from": "server",
+      "to": "pty",
+      "accent": true
+    },
+    {
+      "from": "pty",
+      "to": "gote"
+    },
+    {
+      "from": "gote",
+      "to": "server"
+    }
   ]
 }

@@ -1,16 +1,16 @@
 {
-  "title": "Single-binary OpenTelemetry Collector with SQLite + web visualizer",
+  "title": "Small OpenTelemetry collector with SQLite storage and a separate web UI",
   "nodes": [
-    { "id": "sources",  "label": "OTLP sources",      "sub": "traces · metrics",         "tag": "input",      "column": 0, "row": 0 },
-    { "id": "collector","label": "OTel Collector",      "sub": "gRPC + HTTP receiver",     "tag": "backend",    "column": 1, "row": 0 },
-    { "id": "sqlite",   "label": "SQLite",              "sub": "spans · metrics store",    "tag": "state",      "column": 2, "row": 0 },
-    { "id": "web",      "label": "Web visualizer",      "sub": "trace explorer UI",        "tag": "web",        "column": 3, "row": 0 },
-    { "id": "export",   "label": "Exporters",           "sub": "OTLP · stdout · file",     "tag": "output",     "column": 2, "row": 1 }
+    { "id": "sources", "label": "OTLP sources", "sub": "traces", "tag": "input", "column": 0, "row": 0 },
+    { "id": "collector", "label": "Collector", "sub": "gRPC + HTTP · batch", "tag": "backend", "column": 1, "row": 0 },
+    { "id": "sqlite", "label": "SQLite", "sub": "traces · metrics", "tag": "state", "column": 2, "row": 0 },
+    { "id": "api", "label": "Query API", "sub": "port 3200", "tag": "backend", "column": 3, "row": 0 },
+    { "id": "web", "label": "Web UI", "sub": "Bun · port 3000", "tag": "web", "column": 4, "row": 0 }
   ],
   "edges": [
-    { "from": "sources",   "to": "collector", "label": "OTLP", "accent": true },
+    { "from": "sources", "to": "collector", "label": "OTLP", "accent": true },
     { "from": "collector", "to": "sqlite" },
-    { "from": "collector", "to": "export" },
-    { "from": "sqlite",    "to": "web",       "accent": true }
+    { "from": "sqlite", "to": "api" },
+    { "from": "api", "to": "web", "accent": true }
   ]
 }

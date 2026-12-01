@@ -75,13 +75,13 @@
   <text x="698" y="56" text-anchor="middle" class="label">go-ai</text>
   <text x="698" y="74" text-anchor="middle" class="sub">multi-provider inference</text>
 
+  <rect x="608" y="118" width="180" height="60" rx="8" class="box-accent"/>
+  <text x="698" y="144" text-anchor="middle" class="label">Terminal UI</text>
+  <text x="698" y="162" text-anchor="middle" class="sub">Pi-like commands</text>
+
   <rect x="848" y="30" width="180" height="60" rx="8" class="box-indigo"/>
   <text x="938" y="56" text-anchor="middle" class="label">Models</text>
   <text x="938" y="74" text-anchor="middle" class="sub">Copilot · OpenAI · Anthropic</text>
-
-  <rect x="608" y="190" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="698" y="216" text-anchor="middle" class="label">Terminal UI</text>
-  <text x="698" y="234" text-anchor="middle" class="sub">Pi-like commands</text>
 
   <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <text x="265" y="54" text-anchor="middle" class="sub">REST / SSE</text>
@@ -89,8 +89,7 @@
   <path d="M409,90 L409,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M499,148 L540,148 Q554,148 554,134 L554,74 Q554,60 568,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M788,60 L848,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-
-  <path d="M608,220 L594,220 Q580,220 580,206 L580,182 Q580,170 568,170 L499,170" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M608,148 L589,148 Q578,148 578,159 L578,159 Q578,170 567,170 L499,170" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
   <text x="529" y="262" text-anchor="middle" class="sub">Go coding agent — native TUI, bundled web UI and scripting</text>
 </svg>

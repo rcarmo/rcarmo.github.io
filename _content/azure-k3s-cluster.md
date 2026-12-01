@@ -2,30 +2,36 @@
 section: cloud-infra
 status: archived
 created: 2019-05-09
-tagline: Azure ARM template to deploy a lightweight Kubernetes cluster using k3s -- one make target, running in minutes.
+tagline: An Azure template for a resizable k3s cluster, with agents in a VM scale set that can run as spot instances.
 ---
 
 ## About
-azure-k3s-cluster provisions a full k3s Kubernetes cluster on Azure using a parameterised ARM template, orchestrated by a Makefile. One command spins up a resource group, VMs, networking, and a working k3s cluster with a server node and configurable number of agents. It was built to run a small Kubernetes cluster on ordinary Azure VMs without using AKS.
+An Azure Resource Manager template, driven by a Makefile, that deploys a [k3s](https://k3s.io) cluster on Ubuntu LTS: a single master VM, a VM scale set for agents and the network infrastructure around them. Agents can be added and removed by resizing the scale set, which suits running the node pool as spot instances. It is based on [azure-docker-swarm-cluster](https://github.com/rcarmo/azure-docker-swarm-cluster) and was written for experimentation; AKS is the option for production.
 
 ## How it works
-The Makefile wraps `az deployment group create` with the ARM template and a parameter file, then polls until all nodes are Ready. Cloud-init on each VM downloads and installs k3s, joins agent nodes to the server, and exports the kubeconfig. A teardown target deletes the entire resource group cleanly. The ARM template is parameterised for VM size, node count, OS disk, and k3s version.
+The cluster is split across two resource groups. `make deploy-storage` creates the `-storage` group with an Azure Files share that every node mounts at `/srv`. `make params` packs the `cloud-init` files and SSH keys into a parameter file, and `make deploy-compute` submits it with the ARM template to the `-compute` group. VMs are provisioned through `customData` rather than VM extensions.
+
+On first boot, `cloud-init` installs k3s and a few helper scripts. `master0` runs a small HTTP server, reachable only inside the cluster, that hands out join tokens to new agents and lets them signal when they leave; agents leave and rejoin on reboot, and the server cleans up the node table. A managed identity with role assignments lets the master manage the scale set.
 
 ## Features
-### ☁️ One-command deploy
-`make deploy` provisions VMs, networking, and a running k3s cluster -- no manual Azure portal steps.
+### ☁️ Makefile workflow
+`make keys`, `deploy-storage`, `params` and `deploy-compute` set the cluster up; other targets scale, stop, start or reimage the agents.
 
-### 🎛️ Parameterised template
-VM size, agent count, k3s version, and region are all parameters -- customise via a JSON file or Makefile overrides.
+### 🎛️ Environment overrides
+VM SKUs, agent count and priority, region, SSH port and k3s version are Makefile variables that can be set in a `.env` file. Defaults are `B1ls` VMs with spot agents.
 
-### 🪶 k3s, not AKS
-k3s runs on small Azure VMs and does not require an AKS-managed control plane.
+### 🪶 Shared storage
+The Azure Files share at `/srv` holds manifests, data and an optional private registry, and survives redeploying the compute group.
 
-### 🔑 Kubeconfig export
-The Makefile fetches the kubeconfig after deploy and patches the server address -- `kubectl` works immediately.
+### 🔑 Spot-friendly agents
+Join and leave helpers keep cluster membership in step with the scale set, and eviction notifications are handled.
 
-### 🗑️ Clean teardown
-`make destroy` deletes the resource group and everything in it -- no orphaned resources.
+### 🗑️ Split teardown
+`make destroy-compute` removes the VMs at the end of the day and keeps storage; `make destroy-cluster` removes both resource groups.
+
+## Posts
+- [A Diffuse Return](https://taoofmac.com/space/blog/2022/11/27/1800) — 2022-11-27
+- [2020 In Review](https://taoofmac.com/space/blog/2020/12/28/1830) — 2020-12-28
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290">

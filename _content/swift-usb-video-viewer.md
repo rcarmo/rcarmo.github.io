@@ -3,30 +3,30 @@ section: apple
 status: stable
 created: 2026-04-26
 logo: assets/logos-opt/swift-usb-video-viewer.png
-tagline: Native macOS floating window for USB video capture dongles -- no HDMI switcher needed.
+tagline: Native macOS floating window that previews live video from a USB capture dongle.
 ---
 
 ## About
-A small native macOS utility that previews live video from a USB capture device in a lightweight floating window. Built for the all-too-common workflow of poking at single-board computers with a $10 USB dongle instead of fighting with monitor inputs.
+A small native macOS utility window that previews live video from a USB capture device. It is meant for the all too regular use of single-board computers: plug the board into a $10 USB capture dongle instead of fiddling about with monitor inputs.
 
 ## How it works
-Uses AVFoundation to capture a selected USB video source, defaulting to the first device whose name contains `USB Video`. Optional audio passthrough can follow the video device or use a manually selected source. Renders the stream directly in a floating utility window with [Daisy](https://github.com/rcarmo/daisy)-style chrome: transparent titlebar, all-spaces behaviour, shadow, and movable window background. Window controls appear only on hover.
+AVFoundation captures from the first video source whose name contains `USB Video`, and the preview is drawn in a floating, resizable utility panel with [Daisy](https://github.com/rcarmo/daisy)-style chrome: a hidden transparent titlebar, all-spaces behaviour, a shadow and a movable window background. Window controls only appear when the mouse is over the video. When audio passthrough is on, the app picks the audio device linked to the capture device, or one with a matching name, and plays it through the Mac.
 
 ## Features
 ### 📺 Floating utility window
-Transparent titlebar, all-spaces, always-on-top -- stays out of the way until you need it.
+Stays above other windows on every Space, with standard macOS menus and shortcuts for fullscreen, minimise and zoom.
 
-### 🎛 Auto-source detection
-Defaults to the first `USB Video` device; right-click to restart or switch sources.
+### 🎛 Source selection
+Defaults to the first `USB Video` device; right-click the preview to restart it or pick another detected source.
 
 ### 🔊 Optional audio passthrough
-Play capture-device audio with volume, mute and source controls, including channels marked inactive by the device.
+Toggled from the Video menu or the context menu, with in-window volume and mute controls.
 
 ### 🃏 Test card fallback
 Shows a test card when no capture device is available.
 
 ### 🛠 Reproducible build
-Single `make` command builds the app bundle at `.build/USBVideoViewer.app`; icon generated from source.
+`make` builds `.build/USBVideoViewer.app`, with the icon generated from `Scripts/GenerateAppIcon.swift`. Release builds are ad-hoc signed, not notarised.
 
 ## Posts
 - [App Notes: Web App Viewer](https://taoofmac.com/space/notes/2026/04/29/1730) — 2026-04-29
@@ -84,11 +84,11 @@ Single `make` command builds the app bundle at `.build/USBVideoViewer.app`; icon
   <text x="120" y="56" text-anchor="middle" class="label">HDMI Source</text>
   <text x="120" y="74" text-anchor="middle" class="sub">SBC / console</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
   <text x="360" y="56" text-anchor="middle" class="label">USB Dongle</text>
   <text x="360" y="74" text-anchor="middle" class="sub">$10 capture card</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-orange"/>
   <text x="600" y="56" text-anchor="middle" class="label">macOS viewer</text>
   <text x="600" y="74" text-anchor="middle" class="sub">AVFoundation · audio</text>
 

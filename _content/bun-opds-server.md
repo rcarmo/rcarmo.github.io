@@ -2,33 +2,37 @@
 section: networking
 status: active
 created: 2026-04-03
-tagline: Read-only multi-library OPDS server for Calibre -- built for the XteInk X4 and CrossPoint Reader.
+tagline: Read-only multi-library OPDS server for Calibre, designed for the XteInk X4 with CrossPoint Reader.
 ---
 
 ## About
-A lightweight OPDS catalogue server that fronts one or more Calibre libraries and serves books to any OPDS-compatible e-reader. Built with Bun for low memory use and fast cold-start -- runs comfortably on a Raspberry Pi or NAS alongside Calibre. Includes KOReader progress sync via a kosync-compatible endpoint.
+bun-opds-server is a small read-only OPDS server for several Calibre libraries under one filesystem tree. It merges them into a single catalogue so an e-reader can point at one endpoint and download recent books in whatever format is available. It is aimed at [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader) on the XteInk X4 and similar e-ink devices, and also implements KOReader's progress sync API.
 
 ## How it works
-At startup it scans the configured Calibre `metadata.db` files and builds an in-memory catalogue. Incoming OPDS requests are answered with Atom XML feeds; book files are streamed directly from the Calibre library folder. A separate `/kosync` route implements the KOReader book-progress sync protocol, storing positions in a small SQLite database at the top of the library tree.
+The server looks for `metadata.db` files under `CALIBRE_ROOT`, opens each one read-only and merges books that have EPUB, PDF, CBZ or CBR files, de-duplicating by normalised title and keeping the newest copy. It rescans on a timer (every ten minutes by default). OPDS 1.x-style Atom feeds cover recent additions, recent updates, each library and search results, capped by `FEED_LIMIT` for e-reader compatibility; matching HTML pages paginate through the full set. KOReader sync state lives in a SQLite file, `koreader.db` at the top of the tree by default.
 
 ## Features
-### 📚 Multi-library support
-Serve multiple Calibre libraries from a single process -- each appears as a separate OPDS root catalogue.
+### 📚 Multiple libraries
+Every Calibre library under the root appears in one merged catalogue, with a separate view per library.
 
 ### 📖 KOReader progress sync
-Compatible with the KOReader kosync plugin -- devices sync reading positions automatically over Wi-Fi.
+Implements the kosync endpoints. Users are created on first successful sync, and only per-document progress is stored.
 
-### 🔍 Search & browse
-Full OPDS search endpoint plus browse-by-author, browse-by-series, and browse-by-tag catalogue feeds.
+### 🔍 Weighted search
+Results are ranked by title matches first, then author, series, tag and library matches, with recency as the tiebreaker.
 
-### 📄 Format negotiation
-Serves EPUB, PDF, CBZ, CBR, and other formats stored in the Calibre library; content-type headers are correct for each format.
+### 📄 Direct downloads
+EPUB, PDF, CBZ and CBR files are served straight from the library folders, with optional cover images and optional HTTP basic auth.
 
-### ⚡ Bun-native
-Uses Bun's built-in HTTP server, SQLite driver and file streaming without additional runtime packages.
+### ⚡ Bun only
+Uses Bun's HTTP server and SQLite driver, with no runtime npm dependencies.
 
-### 🐳 Docker-ready
-Published as a multi-arch container image; mounts the Calibre library folder as a read-only volume.
+### 🐳 Container image
+Tagged releases publish an `amd64` and `arm64` image to `ghcr.io/rcarmo/bun-opds-server`, with a sample Compose file that maps `PUID`/`PGID` so the container can read the library mounted read-only.
+
+## Posts
+- [Notes for August 3–8](https://taoofmac.com/space/notes/2026/08/08/1200) — 2026-08-08
+- [The Xteink X4](https://taoofmac.com/space/reviews/2026/04/04/1800) — 2026-04-04
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 188">

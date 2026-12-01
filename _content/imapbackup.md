@@ -2,35 +2,37 @@
 section: libraries
 status: maintained
 created: 2013-10-24
-tagline: Incremental IMAP mailbox backup to local mbox files -- works with Gmail, Exchange, and any IMAP server.
+tagline: A Python script for full, incremental backups of IMAP mailboxes to local mbox files.
 ---
 
 ## About
-imapbackup is a single-file Python script that connects to any IMAP server and downloads your email to local mbox files, incrementally. It only fetches messages it hasn't seen before, making subsequent runs fast even on large mailboxes. Works with Gmail (via app passwords), Exchange, Fastmail, and any standard IMAP server.
+imapbackup is a Python script for creating full backups of IMAP mailboxes as standard `mbox` files. It was first published around 2007 to back up mailboxes that Mac OS X Mail.app handled inconsistently, and has since had contributions from people using it for systems administration. Each run copies every message from every folder, or a chosen subset, and skips messages it already has.
 
 Related background: [Python](https://taoofmac.com/space/dev/python).
 
 ## How it works
-Connects over IMAP (SSL/TLS or STARTTLS), lists all folders, and for each folder downloads any message UIDs not already present in the local mbox. Messages are written to one mbox file per folder in a directory of your choosing. A simple status file tracks the last seen UID per folder so re-runs are fast and safe -- interrupted backups resume from the tracked UID.
+The script connects over IMAP or IMAP over SSL (port 993 with `--ssl`) and only performs read operations: folders are selected read-only and messages fetched with `BODY.PEEK`. For each folder it scans the local mbox for existing `Message-Id` headers and appends only messages that are not there yet; messages without a `Message-Id` get a stable synthetic one so they are not copied twice.
+
+There are three versions: `imapbackup.py` for Python 2.5+ (frozen, with optional gzip compression), `imapbackup38.py` for Python 3.8+, and the experimental `imapbackup312.py` for Python 3.12+, which drops built-in compression.
 
 ## Features
-### 📬 Incremental downloads
-Only fetches new messages since the last run -- safe to schedule as a daily cron job without re-downloading everything.
+### 📬 Incremental copies
+Re-runs append new messages to the existing mbox files instead of downloading everything again.
 
-### 📁 Per-folder mbox files
-One mbox file per IMAP folder, organised in a directory tree that mirrors the server's folder hierarchy.
+### 📁 One mbox per folder
+Folder names become dotted file names, or a Thunderbird-style `.sbd` directory layout with `--thunderbird`. The files can be imported into Mail.app.
 
-### 🔒 SSL/TLS support
-Connects over IMAPS (port 993) or upgrades via STARTTLS -- compatible with any server that supports standard IMAP security.
+### 🔍 Folder selection
+`--folders` and `--exclude-folders` limit the backup to part of the mailbox.
 
-### 📧 Gmail & Exchange compatible
-Tested with Gmail (app passwords), Microsoft 365, Fastmail, Dovecot, and Cyrus IMAP.
+### 🍏 iCloud workaround
+`--icloud` forces `BODY.PEEK` fetches for servers that would otherwise change message flags.
 
-### 🐍 Single-file script
-No dependencies beyond the Python standard library -- copy one file, run it, done.
+### 🐍 Standard library only
+No dependencies beyond Python itself.
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 178">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -75,27 +77,30 @@ No dependencies beyond the Python standard library -- copy one file, run it, don
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="720" height="202" class="bg" rx="8"/>
+  <rect width="728" height="178" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <rect x="30" y="30" width="180" height="60" rx="8" class="box-indigo"/>
   <text x="120" y="56" text-anchor="middle" class="label">IMAP server</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Gmail · Exchange · Fastmail</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">IMAP or IMAP over SSL</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="360" y="56" text-anchor="middle" class="label">imapbackup</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">Python script · append-only</text>
+  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="274" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text x="364" y="56" text-anchor="middle" class="label">imapbackup</text>
+  <text x="364" y="74" text-anchor="middle" class="sub">read-only IMAP session</text>
+  <rect x="278" y="98" width="82" height="48" rx="6" class="box"/>
+  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Scan mbox</text>
+  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">Message-Ids</text>
+  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Fetch new</text>
+  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">BODY.PEEK</text>
 
-  <rect x="270" y="118" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="144" text-anchor="middle" class="label">State file</text>
-  <text x="360" y="162" text-anchor="middle" class="sub">last UID per folder</text>
+  <rect x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="608" y="56" text-anchor="middle" class="label">Local mbox files</text>
+  <text x="608" y="74" text-anchor="middle" class="sub">one file per folder</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Local mbox files</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">one file per IMAP folder</text>
+  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M454,60 L518,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text x="486" y="54" text-anchor="middle" class="sub">append</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M360,90 L360,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-
-  <text x="360" y="198" text-anchor="middle" class="sub">Incremental runs fetch only unseen message UIDs</text>
+  <text x="364" y="174" text-anchor="middle" class="sub">Incremental runs append only messages whose Message-Id is not already saved</text>
 </svg>

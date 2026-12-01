@@ -2,34 +2,38 @@
 section: remote-access
 status: active
 created: 2026-02-02
-tagline: mDNS bridge -- relay Bonjour/Avahi service announcements across network segments.
+tagline: A DNS to mDNS bridge that makes .local hostnames resolve over Tailscale.
 logo: assets/logos-opt/mdnsbridge.png
 ---
 
 ## About
-mdnsbridge listens for mDNS/Bonjour service announcements on one network interface and re-announces them on another, making services visible across VLANs, containers, and VM networks without a full multicast router. A single static binary, no daemon configuration.
+mdnsbridge is a small DNS server that answers ordinary DNS queries for `.local` hostnames. Tailscale clients cannot see mDNS on a home LAN, so mdnsbridge runs on an exit node or subnet router that can, and Tailscale's split DNS sends the `local` domain to it. SSH, web browsers and most iOS apps that resolve names normally can then reach LAN machines by their Bonjour names from anywhere on the tailnet. Apps that browse mDNS/Bonjour directly still do not work, because Tailscale does not carry multicast.
 
 ## How it works
-Uses Go's raw multicast socket support to join the mDNS group (224.0.0.251:5353) on each configured interface. Incoming DNS-SD packets are parsed, filtered by service type if desired, and re-emitted on the target interface with TTL adjusted to prevent loops. Runs as a lightweight systemd service or inside a container with host networking.
+For each query, mdnsbridge checks Tailscale first. If `host.local` matches a node in `tailscale status --json`, it answers with a `CNAME` to the node's MagicDNS name plus its addresses, and it answers known `*.ts.net` names from the same local state instead of forwarding them, which avoids DNS loops. Other single-label `.local` names go to the local `avahi-daemon` through `avahi-resolve -4` or `-6`, returning the one address Avahi picks for each family. Multi-label names such as `service.example.com.local` are treated as search-suffix accidents and not resolved.
+
+Since v0.2.0 it can also forward all other DNS queries to an explicit upstream resolver, so one address can serve both mDNS and ordinary DNS. Forwarding is off by default and adds no authentication, so the listener should be bound to a specific address and firewalled.
 
 ## Features
-### 🌐 Cross-VLAN discovery
-Bridge mDNS between a home VLAN and a server VLAN so printers, AirPlay speakers, and Chromecast devices stay discoverable.
+### 🔗 Tailscale-first answers
+Tailscale node names resolve from live `tailscale status --json` data, refreshed every 10 seconds; if the CLI is missing, the Avahi fallback still works.
 
-### 🐳 Container-aware
-Works with Docker bridge networks and macvlan setups where mDNS doesn't cross the virtual interface boundary.
+### 🌐 Avahi fallback
+Unknown `.local` names resolve through `avahi-daemon`, with positive results cached for 5 seconds and negative results for 2.
 
-### 🔍 Service type filtering
-Optionally relay only specific service types (e.g. `_airplay._tcp`, `_http._tcp`) to reduce noise on the target segment.
+### 🧭 IPv4 overlap avoidance
+An opt-in flag withholds LAN IPv4 answers from Tailscale clients when a usable IPv6 address exists, for remote networks that reuse the same private subnet.
 
-### ⚡ Single static binary
-Compiled Go -- no runtime, no dependencies, drops into any Linux system or minimal container image.
+### ⚡ Static binaries
+Published Linux binaries for amd64, arm64 and armv7 are static; `make install` installs the right one with a systemd unit. The Avahi tools must be installed separately.
 
-### 🔄 Loop prevention
-Tracks recently forwarded records and suppresses re-forwarding to avoid amplification loops in meshed networks.
+### 🔄 Optional upstream forwarding
+Other DNS queries go to a configured upstream over UDP, with TCP fallback for truncated answers, preserving records, TTLs and DNSSEC flags.
 
 ## Posts
+- [Notes for November 1–8](https://taoofmac.com/space/notes/2026/11/08/1521) — 2026-11-08
 - [Notes for April 20-26](https://taoofmac.com/space/notes/2026/04/26/2144) — 2026-04-26
+- [Notes for February 2-7](https://taoofmac.com/space/notes/2026/02/07/2000) — 2026-02-07
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">

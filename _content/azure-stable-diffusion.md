@@ -2,24 +2,29 @@
 section: cloud-infra
 status: stable
 created: 2022-11-27
-tagline: One-command Stable Diffusion on Azure GPU spot instances.
+tagline: Stable Diffusion on an Azure GPU spot instance, deployed from an ARM template and a Makefile.
 ---
 
 ## About
-Makefile wrapping an Azure ARM template. `make deploy` provisions an NC-series GPU spot VM and installs AUTOMATIC1111. `make open` opens an SSH tunnel. `make destroy` tears it down. Spot pricing keeps costs under $0.10/hour.
+A quick hack to run Stable Diffusion on an Azure GPU spot instance: an Azure Resource Manager template, driven by a `Makefile`, that deploys an Ubuntu 20.04 VM on an NV6-series spot instance (`Standard_NV6` by default), installs the NVIDIA CUDA toolkit and AUTOMATIC1111's web UI, and mounts an Azure File Share at `/srv` so generated images survive between VM instances. The aim was a more persistent GPU setup than Google Colab notebooks without breaking the bank. It is not meant for production use.
 
 ## How it works
-`make deploy` runs an ARM template that provisions a diagnostics storage account, network resources, and a GPU spot VM, then uses cloud-init to install CUDA and AUTOMATIC1111. A helper service watches Azure spot-instance events so the machine can react cleanly to preemption or scheduled maintenance. `make destroy` removes the deployed resources.
+`make deploy-storage` creates the shared storage, `make params` generates the template parameters and `make deploy-compute` deploys the ARM template: a boot diagnostics storage account, the network resources and the spot VM. cloud-init then installs CUDA, the web UI and the Stable Diffusion checkpoints from Hugging Face (which needs a `HUGGINGFACE_TOKEN`), and reboots.
+
+A small helper service polls Azure Scheduled Events and runs a controlled shutdown when the VM is about to be preempted, rebooted or redeployed. `make ssh` opens a session with port 7860 forwarded to the web UI. `make destroy-compute` removes only the VM and network, keeping the file share, and `make destroy-environment` removes everything.
 
 ## Features
-### ⚡ Three commands
-make deploy, make open, make destroy. Under 10 minutes total.
+### ⚡ Make targets
+Keys, storage, parameters, compute, SSH and teardown are each a `make` target; Azure Cloud Shell has everything needed to run them.
 
 ### 💰 Spot pricing
-NC6s_v3: typically under $0.10/hour.
+The VM runs at spot priority, and the README includes a Resource Graph query to find the cheapest SKU and region.
 
 ### 🧰 Cloud-init setup
-CUDA, the web UI, and helper scripts are installed automatically on first boot.
+CUDA, the web UI, model checkpoints and a couple of web UI extensions are installed on first boot.
+
+### 💾 Persistent outputs
+Generated images go to the Azure File Share, so the VM can be destroyed at the end of the day.
 
 ## Posts
 - [A Diffuse Return](https://taoofmac.com/space/blog/2022/11/27/1800) — 2022-11-27

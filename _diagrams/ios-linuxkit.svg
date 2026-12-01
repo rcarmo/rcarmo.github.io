@@ -78,5 +78,5 @@
   <text x="728" y="54" text-anchor="middle" class="sub">apk</text>
   <path d="M698,60 L714,60 Q728,60 728,74 L728,134 Q728,148 742,148 L758,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
-  <text x="484" y="198" text-anchor="middle" class="sub">ARM64 Linux runtime — interpretation, optional AOT and Alpine userland</text>
+  <text x="484" y="198" text-anchor="middle" class="sub">ARM64 Linux runtime - interpreter, optional AOT and Alpine userland</text>
 </svg>

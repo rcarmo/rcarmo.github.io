@@ -2,34 +2,33 @@
 section: networking
 status: experimental
 created: 2026-01-06
-tagline: Digital signage for hackathons and events -- multicast video streaming to any screen on the LAN, the ghetto way.
+tagline: Digital signage for hackathons, the ghetto way -- JPEG slideshows multicast over UDP and shown in a browser.
 logo: assets/logos-opt/codebits-tv.png
 ---
 
 ## About
-codebits-tv is a minimal Go server that streams video content to screens around a venue using IP multicast. Point it at a playlist of video files, plug screens into the LAN, and every display shows the same stream in sync -- no HDMI matrix, no managed switches, no budget. Built for the Codebits hackathon and reused for similar events.
+codebits-tv is an experiment in streaming generated video frames over multicast UDP, based on three or four generations of digital signage hacks for the Codebits and Pixels Camp events. A Go server renders a slideshow from a directory of images into JPEG frames and multicasts them on the LAN; a proxy on each viewing machine joins the group and serves the frames as MJPEG to a browser.
 
 ## How it works
-The server reads a playlist, transcodes or repackages video via ffmpeg, and blasts the resulting UDP stream to a multicast group. Each display runs a lightweight receiver (VLC, ffplay, or a custom client) that joins the multicast group and renders the stream. A simple HTTP endpoint lets organisers update the playlist or switch content without touching the screens.
+The `server` loads the images, scales them to the output geometry (1920x1080 by default) and encodes about five JPEG frames per second, with optional crossfades between slides and an optional timestamp overlay. Each frame is split into MTU-sized UDP fragments with a small header and sent to the multicast group, by default `224.0.0.250:5000` with a TTL of 1, so it stays on the local network. A frame is only sent when it differs from the previous one.
+
+The `proxy` joins the group, reassembles fragments into frames and serves them at `/stream` as MJPEG, with a small HTML viewer at `/` that scales the image to the window. The `cli` tool opens the stream URL in the system browser.
 
 ## Features
 ### 📺 IP multicast delivery
-One multicast stream can feed additional receivers without adding a stream per screen.
+One sender feeds any number of proxies on the LAN, and each fragment can be sent more than once for redundancy.
 
-### 🎬 Playlist-driven
-Define a playlist of video files or URLs; the server loops them and announces transitions over HTTP so clients can display titles.
+### 🖼️ Slideshows
+A directory of PNG, JPEG, GIF or BMP images, with configurable interval, crossfade, JPEG quality and output size.
 
-### 🔧 ffmpeg pipeline
-Video is fed through ffmpeg for format normalisation and timestamp injection -- handles mixed source formats transparently.
+### 🌐 Browser viewer
+The proxy turns the multicast stream into MJPEG over HTTP, so any browser can display it.
 
-### 🌐 HTTP control API
-HTTP endpoints expose status, playlist updates and skip controls to devices on the LAN.
-
-### ⚡ Single binary
-Compiled Go -- deploy on any Linux box with ffmpeg installed; no other dependencies.
+### ⚡ Go binaries
+Three small commands built with `go build ./cmd/...`, using the Go standard library and `golang.org/x` packages.
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 114">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -74,27 +73,32 @@ Compiled Go -- deploy on any Linux box with ffmpeg installed; no other dependenc
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="720" height="202" class="bg" rx="8"/>
+  <rect width="1200" height="114" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Go server</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">playlist + ffmpeg</text>
+  <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text x="120" y="56" text-anchor="middle" class="label">Slide folder</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">PNG · JPEG · GIF · BMP</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="360" y="56" text-anchor="middle" class="label">UDP multicast</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">224.0.0.251</text>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="360" y="56" text-anchor="middle" class="label">server</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">~5 FPS JPEG frames</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Screen 1</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">VLC/ffplay</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-slate"/>
+  <text x="600" y="56" text-anchor="middle" class="label">UDP multicast</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">224.0.0.250:5000 · TTL 1</text>
 
-  <rect x="510" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="600" y="144" text-anchor="middle" class="label">Screen N</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">any receiver</text>
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="840" y="56" text-anchor="middle" class="label">proxy</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">reassembles frames</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="1080" y="56" text-anchor="middle" class="label">Browser</text>
+  <text x="1080" y="74" text-anchor="middle" class="sub">MJPEG at /stream</text>
+
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="360" y="198" text-anchor="middle" class="sub">HTTP control API</text>
+  <text x="600" y="110" text-anchor="middle" class="sub">Slideshow frames multicast on the LAN and viewed as MJPEG in a browser</text>
 </svg>

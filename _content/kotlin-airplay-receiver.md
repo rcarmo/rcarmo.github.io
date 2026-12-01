@@ -4,36 +4,38 @@ status: active
 created: 2026-04-28
 logo: assets/logos-opt/kotlin-airplay-receiver.png
 repo: rcarmo/kotlin-airplay-receiver
-tagline: AirPlay receiver for the Lenovo ThinkSmart View -- Kotlin + native RAOP, no UI, full-screen mirroring.
+tagline: A small Android AirPlay receiver made for the Lenovo ThinkSmart View.
 ---
 
 ## About
-A minimal Android AirPlay receiver built for the Lenovo ThinkSmart View (Android 8.1, 8-inch 1280×800 screen). Advertises itself as an AirPlay/RAOP target over Bonjour, receives H.264 screen mirroring and AAC audio from any Apple device, and renders full-screen with no in-app controls -- the device just becomes a dedicated wireless display.
+A small Android AirPlay receiver made for the Lenovo ThinkSmart View (Android 8.1, 8-inch 1280×800 screen). It advertises itself as an AirPlay/RAOP target under the device name, receives H.264 screen mirroring and, optionally, AAC audio. Listening starts on launch; a startup pane sets stream resolution, display behaviour and audio before a sender connects, and after that the app behaves like a dedicated receiver. Other Android devices may work, but they are not the design target.
 
 ## How it works
-The Kotlin application layer handles lifecycle, surface management, and audio output via `AudioTrack`. The native C/C++ stack underneath handles RAOP/AirPlay signalling, H.264 decryption and demux, AAC decoding, and JNI bridging to the Kotlin surface. DNS-SD registration uses vendored Java Bonjour bindings. The mirrored stream is held at 1280×720 and scaled to fill the screen by Android's surface compositor.
+The Kotlin application layer handles lifecycle, the startup pane, surface management and audio output through `AudioTrack`. A native C/C++ stack handles AirPlay and RAOP, mirroring, crypto and AAC decoding, with JNI bridging to Kotlin. Bonjour advertisement uses Android NSD.
+
+By default the receiver advertises a 1280×720 stream for the lowest latency and renders it into a centred 16:9 surface without distortion. A 1080p mode advertises 1920×1080 and lets the surface scale it down. Audio is off by default to keep video latency down; when it is off, the receiver rejects the sender's audio setup and mirroring carries on. When the sender disconnects, the app exits back to the previous screen.
 
 ## Features
 ### 📡 AirPlay / RAOP receiver
-Advertises under the device name -- any Apple device sees it as a standard AirPlay target.
+Advertises under the Android device name and answers the AirPlay `/info` request with the selected resolution.
 
 ### 🎬 H.264 screen mirroring
-Native decode pipeline; full-screen `SurfaceView` with no distortion on 1280×800.
+720p by default or 1080p on request, rendered to a centred proportional `SurfaceView`.
 
-### 🔊 AAC audio
-RAOP audio stack decodes AAC and plays PCM through `AudioTrack`.
+### 🔊 Optional AAC audio
+The native RAOP stack decodes AAC and plays PCM through `AudioTrack`; a vertical swipe on the right edge changes media volume.
 
-### 🖥 ThinkSmart View tuned
-Designed for the Lenovo ThinkSmart View's 8.1 Android runtime and display constraints.
+### 🖥 Display and diagnostics
+Display policy can follow the OS, stay awake or wake on stream activity. A traffic monitor overlay, pulled in from the top-right corner, shows bandwidth and local packet-to-render latency.
 
 ### 📦 CI-built APKs
-GitHub Actions produces `Receiver-release.apk` on every push -- no local Android toolchain needed.
+GitHub Actions builds `Receiver-release.apk` on every push and attaches it to tagged releases, signed with v1 and v2 signatures for Android 8.1.
 
 ### 🔒 GPLv3
-Native Playfair component retains GPLv3; all vendored code documented in `docs/vendor-audit.md`.
+Licensed under GPLv3 because of the retained native Playfair component. Vendored code is listed in `docs/vendor-audit.md`.
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 114">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -78,19 +80,41 @@ Native Playfair component retains GPLv3; all vendored code documented in `docs/v
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="480" height="114" class="bg" rx="8"/>
+  <rect width="968" height="202" class="bg" rx="8"/>
 
-  <rect x="30" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Apple Device</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">Mac / AirPlay</text>
+  <rect x="30" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text x="120" y="56" text-anchor="middle" class="label">Apple sender</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">AirPlay mirroring</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box"/>
-  <text x="360" y="56" text-anchor="middle" class="label">ThinkSmart</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">1280×800 display</text>
+  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="274" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="364" y="56" text-anchor="middle" class="label">Receiver app</text>
+  <text x="364" y="74" text-anchor="middle" class="sub">Kotlin · startup pane</text>
+  <rect x="278" y="98" width="82" height="48" rx="6" class="box-slate"/>
+  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">NSD</text>
+  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">advertising</text>
+  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
+  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">RAOP</text>
+  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">native C/C++</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="608" y="56" text-anchor="middle" class="label">SurfaceView</text>
+  <text x="608" y="74" text-anchor="middle" class="sub">H.264 · 720p/1080p</text>
 
-  <text x="240" y="110" text-anchor="middle" class="sub">No UI — full-screen only</text>
+  <rect x="518" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="608" y="144" text-anchor="middle" class="label">AudioTrack</text>
+  <text x="608" y="162" text-anchor="middle" class="sub">AAC to PCM, optional</text>
+
+  <rect x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="848" y="56" text-anchor="middle" class="label">ThinkSmart View</text>
+  <text x="848" y="74" text-anchor="middle" class="sub">1280×800 · Android 8.1</text>
+
+  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M454,60 L472,60 Q486,60 486,74 L486,134 Q486,148 500,148 L518,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M698,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+
+  <text x="484" y="198" text-anchor="middle" class="sub">AirPlay mirroring to a Lenovo ThinkSmart View</text>
 </svg>
 
 ## Posts

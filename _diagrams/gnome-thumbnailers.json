@@ -1,55 +1,85 @@
 {
+  "title": "GNOME thumbnailers for 3D printing formats",
   "nodes": [
     {
-      "id": "gnome-files",
-      "label": "GNOME Files",
-      "sub": "thumbnailer call",
+      "id": "nautilus",
+      "label": "Nautilus",
+      "sub": "GNOME 42+ · bwrap",
+      "tag": "input",
       "column": 0,
-      "row": 0,
-      "tag": "output"
+      "row": 0
     },
     {
-      "id": "raw-heic",
-      "label": "RAW/HEIC",
-      "sub": "dcraw \u00b7 libheif",
+      "id": "entries",
+      "label": ".thumbnailer",
+      "sub": "MIME type to script",
+      "tag": "scripting",
       "column": 1,
-      "row": 0,
-      "tag": "web"
+      "row": 0
     },
     {
-      "id": "3d-stl-obj",
-      "label": "3D (STL/OBJ)",
-      "sub": "blender headless",
-      "column": 1,
-      "row": 1,
-      "tag": "artifacts"
-    },
-    {
-      "id": "png-thumb",
-      "label": "PNG thumb",
-      "sub": "~256px cache",
+      "id": "slicer",
+      "label": "3MF / G-code",
+      "sub": "embedded slicer PNG",
+      "tag": "processing",
       "column": 2,
-      "row": 0,
-      "tag": "state"
+      "row": 0
+    },
+    {
+      "id": "scad",
+      "label": "SCAD / STL",
+      "sub": "openscad · xvfb-run",
+      "tag": "processing",
+      "column": 2,
+      "row": 1
+    },
+    {
+      "id": "blend",
+      "label": "Blend",
+      "sub": "blender-thumbnailer",
+      "tag": "external",
+      "column": 2,
+      "row": 2
+    },
+    {
+      "id": "thumb",
+      "label": "PNG thumbnail",
+      "sub": "~/.cache/thumbnails",
+      "tag": "output",
+      "column": 3,
+      "row": 0
     }
   ],
   "edges": [
     {
-      "from": "gnome-files",
-      "to": "raw-heic"
+      "from": "nautilus",
+      "to": "entries",
+      "accent": true
     },
     {
-      "from": "gnome-files",
-      "to": "3d-stl-obj"
+      "from": "entries",
+      "to": "slicer"
     },
     {
-      "from": "raw-heic",
-      "to": "png-thumb"
+      "from": "entries",
+      "to": "scad"
     },
     {
-      "from": "3d-stl-obj",
-      "to": "png-thumb"
+      "from": "entries",
+      "to": "blend"
+    },
+    {
+      "from": "slicer",
+      "to": "thumb",
+      "accent": true
+    },
+    {
+      "from": "scad",
+      "to": "thumb"
+    },
+    {
+      "from": "blend",
+      "to": "thumb"
     }
-  ],
-  "title": ""
+  ]
 }

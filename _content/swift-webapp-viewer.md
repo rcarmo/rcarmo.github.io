@@ -3,36 +3,35 @@ section: apple
 status: active
 created: 2026-04-28
 logo: assets/logos-opt/swift-webapp-viewer.png
-tagline: Chromeless macOS web app viewer -- one URL, one native WebKit window, no browser furniture.
+tagline: A small native macOS shell that opens one website in WebKit windows without Safari's browser chrome.
 ---
 
 ## About
-A small native Swift shell that opens a specific URL in a WebKit window with as little visible chrome as macOS will allow. No address bar, no tab strip, no bookmark bar -- just the page in a native window. Can install any URL as a standalone app in `~/Applications` with its own icon, bundle identifier, and preference store.
+Web App Viewer is a small native Swift app that opens a specific website in WebKit windows with as little visible chrome as macOS allows: there is no address bar, tab strip, bookmark bar, toolbar or Safari-style fullscreen frame. It exists because Safari Web Apps still bring too much browser furniture along, especially in fullscreen.
 
 ## How it works
-Each window is a `WKWebView` that fills the frame. An invisible draggable strip at the top (right of the traffic lights) lets you move the window even with the titlebar suppressed. Traffic-light controls and scrollbars appear only while the pointer is over the window. Same-origin links stay inside the app, new-window links open another app window, and external links go to Safari. The app installs itself as a standalone per-URL app via a drop/paste window with icon and name customisation.
+The site comes from `DefaultWebAppURL` in `Info.plist`; if that is blank, a startup window accepts a dropped or pasted URL. Each window is a `WKWebView` that fills the frame. An invisible strip at the top, to the right of the traffic lights, lets you drag the window while the titlebar is hidden, and the traffic lights and scrollbars appear only while the pointer is over the window. Same-origin links stay inside the app, same-origin new-window links open another app window, and external links go to Safari.
+
+It is a focused wrapper rather than a browser, so background Web Push, extensions, tabs and bookmarks are not implemented. Release builds are ad-hoc signed, not notarised.
 
 ## Features
-### 🪟 Chromeless WebKit window
-No toolbar, no address bar, no fullscreen frame -- just the page.
-
 ### 📦 App installer
-Installs any URL as its own macOS app in `~/Applications` with manifest/favicon icon selection and custom naming.
+Installs the current URL as its own app in `~/Applications`, with its own name, bundle identifier and preference store, and an icon picked from the site's manifest or favicon or dropped in.
 
 ### 📜 User Scripts
-Per-URL JavaScript injection from Preferences -- regex URL matching, syntax-highlighted editor, enable/disable per script.
+Per-URL JavaScript injected at document start, matched by regular expression, with a syntax-highlighted editor and per-script enable/disable in Preferences.
 
 ### 🔔 Foreground notifications
 Supports the standard Web `Notification` API while the app is running.
 
 ### 📲 Share Extension + macOS Service
-"Open in Web App Viewer" in the Services menu, Share sheet, and `webappviewer://open?url=…` URI scheme.
+"Open in Web App Viewer" in the Services menu and Share sheet, plus a `webappviewer://open?url=...` URL scheme.
 
 ### 🔍 Web Inspector
-View menu, Option-Command-I, context menu, or Safari Develop menu -- embedded views are inspectable.
+From the View menu, Option-Command-I, the page context menu or Safari's Develop menu.
 
 ### 📁 Downloads + drops
-File downloads to `~/Downloads`; accepts `.webloc`, `public.url`, and text URL drops on the Dock icon.
+File downloads to `~/Downloads`; accepts `.webloc`, `public.url` and plain-text URL drops on the Dock icon.
 
 ## Gallery
 - [Startup window](assets/screenshots/swift-webapp-viewer/startup-window.svg) — URL drop/paste window

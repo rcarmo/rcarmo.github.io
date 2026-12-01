@@ -1,19 +1,90 @@
 {
-  "title": "Measured local inference profiles on constrained hardware",
+  "title": "Gemma service on the Sigma, plus the SpaceMIT K3 backend",
   "nodes": [
-    { "id": "client", "label": "Pi client", "sub": "OpenAI-compatible API", "tag": "input", "column": 0, "row": 0 },
-    { "id": "service", "label": "Local provider", "sub": "systemd · 2 KV slots", "tag": "web", "column": 1, "row": 0 },
-    { "id": "models", "label": "GGUF models", "sub": "target · assistant · mmap", "tag": "state", "column": 2, "row": 0 },
-    { "id": "sigma", "label": "Intel CPU path", "sub": "8 pinned threads · AVX-VNNI", "tag": "processing", "column": 3, "row": 0 },
-    { "id": "k3", "label": "SpaceMIT path", "sub": "RVV · IME · TCM", "tag": "processing", "column": 3, "row": 1 },
-    { "id": "result", "label": "Measured response", "sub": "telemetry · promotion gates", "tag": "output", "column": 4, "row": 0 }
+    {
+      "id": "client",
+      "label": "Pi client",
+      "sub": "OpenAI-compatible API",
+      "tag": "input",
+      "column": 0,
+      "row": 0
+    },
+    {
+      "id": "service",
+      "label": "Local provider",
+      "sub": "one conversation",
+      "tag": "web",
+      "column": 1,
+      "row": 0
+    },
+    {
+      "id": "prefill",
+      "label": "Iris Xe prefill",
+      "sub": "Vulkan · K/V hand-off",
+      "tag": "processing",
+      "column": 2,
+      "row": 0
+    },
+    {
+      "id": "decode",
+      "label": "CPU MTP decode",
+      "sub": "8 P-core threads",
+      "tag": "processing",
+      "column": 3,
+      "row": 0
+    },
+    {
+      "id": "models",
+      "label": "GGUF models",
+      "sub": "mmap · target + MTP",
+      "tag": "state",
+      "column": 2,
+      "row": 1
+    },
+    {
+      "id": "k3",
+      "label": "SpaceMIT K3",
+      "sub": "RVV · IME · TCM",
+      "tag": "processing",
+      "column": 3,
+      "row": 1
+    },
+    {
+      "id": "result",
+      "label": "Response",
+      "sub": "SSE · telemetry",
+      "tag": "output",
+      "column": 4,
+      "row": 0
+    }
   ],
   "edges": [
-    { "from": "client", "to": "service", "accent": true },
-    { "from": "service", "to": "models" },
-    { "from": "models", "to": "sigma", "accent": true },
-    { "from": "models", "to": "k3" },
-    { "from": "sigma", "to": "result", "accent": true },
-    { "from": "k3", "to": "result" }
+    {
+      "from": "client",
+      "to": "service",
+      "accent": true
+    },
+    {
+      "from": "service",
+      "to": "prefill"
+    },
+    {
+      "from": "prefill",
+      "to": "decode",
+      "accent": true
+    },
+    {
+      "from": "decode",
+      "to": "result",
+      "accent": true
+    },
+    {
+      "from": "models",
+      "to": "decode"
+    },
+    {
+      "from": "models",
+      "to": "k3"
+    }
   ]
 }

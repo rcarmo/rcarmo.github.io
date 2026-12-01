@@ -6,9 +6,9 @@ tagline: Pure Go GTE-Small text embeddings with hand-written SIMD kernels.
 ---
 
 ## About
-Forked from [antirez/gte-pure-C](https://github.com/antirez/gte-pure-C). A pure Go implementation of the [GTE-Small](https://huggingface.co/thenlper/gte-small) text embedding model. Produces 384-dimensional, L2-normalized embeddings suitable for similarity search and clustering.
+A pure Go implementation of the [GTE-Small](https://huggingface.co/thenlper/gte-small) text embedding model, ported from [antirez/gte-pure-C](https://github.com/antirez/gte-pure-C). It produces 384-dimensional, L2-normalised embeddings for similarity search and clustering.
 
-A single static binary with little allocation in the inference path. All matrix operations use hand-written SIMD assembly (AVX2+FMA on amd64, NEON on arm64) -- no gonum, no goroutine churn, no CGo in the default build.
+The default build is a single static binary without cgo. Matrix operations use hand-written SIMD assembly (AVX2+FMA on amd64, NEON on arm64) instead of gonum, and the inference path neither starts goroutines nor allocates more than once per embedding. An embedding takes about 10 ms on an i7-12700 and 20 ms on a CIX P1 arm64 board.
 
 ## Motivation
 This followed [`asterisk`](asterisk-embedding-model) and gave me a reason to work with Go assembly. Non-GPU performance still falls short of what I wanted. Comparing SIMD and NVIDIA execution taught me enough to start [`go-pherence`](go-pherence), even though my potato RTX3060 provides barely any speedup.
@@ -16,24 +16,25 @@ This followed [`asterisk`](asterisk-embedding-model) and gave me a reason to wor
 I'm pretty happy with it, and it was a great learning experience even if I haven't yet sorted out the vector database I will be using it with.
 
 ## How it works
-Like Salvatore's original, it loads a converted GTE-Small model at startup, tokenises input with a bundled WordPiece tokeniser, runs matrix multiplications (through hand-tuned SIMD kernels), and returns mean-pooled L2-normalized embeddings as a Go slice. Profiling led me away from the `gonum` BLAS implementation AI had suggested and towards kernels that avoid goroutine and allocation overhead.
+Like Salvatore's original, it loads a GTE-Small model converted from the Hugging Face weights by a Python script, tokenises input with a WordPiece tokeniser, runs the encoder layers through the SIMD kernels and returns a mean-pooled, L2-normalised `[]float32`. Profiling led me away from the `gonum` BLAS implementation AI had suggested and towards kernels that avoid goroutine and allocation overhead: gonum made 1,404 allocations per embedding against one here.
 
+An optional OpenBLAS build through cgo lowers average latency to about 5.5 ms on amd64 at the cost of a dynamic binary. A Q4-quantised model shrinks the weights from 63 MB to 20 MB and keeps rank ordering, but is several times slower because the FP32 weights already fit in L3 cache.
 
 ## Features
 ### 🔢 384-dim embeddings
-Returns L2-normalized 384-dimensional vectors compatible with GTE-Small's training distribution -- plug directly into cosine similarity, FAISS, or any vector store.
+L2-normalised vectors for cosine similarity, with `Embed`, `EmbedBatch` and a parallel batch call.
 
 ### ⚡ Hand-written SIMD
-AVX2+FMA on amd64, NEON on arm64 -- non-temporal matmul, fused dot products, and packed transpose kernels written in Go assembly. No CGo required.
+AVX2+FMA on amd64 and NEON on arm64: matrix multiplication, dot product, Q4 dequantisation and packed transpose kernels in Go assembly.
 
 ### 🧊 1 allocation per embed
-The entire inference path allocates once (uppercase→lowercase token lowering). For all-lowercase input: **0 allocations**.
+The one allocation lowers uppercase tokens; all-lowercase input allocates nothing.
 
 ### 📉 Flat latency
-Avoids starting goroutines in the inference path. Batching can further reduce latency variation.
+With no goroutine churn, garbage collection pressure stays around 700 bytes/s at 100 queries per second. Batching 100 texts cuts p99 latency further.
 
 ### 📦 Static binary
-Default `make` produces a fully self-contained static binary with no C dependencies -- portable to any amd64 or arm64 target.
+`make` builds a self-contained binary with no C dependencies for amd64 or arm64.
 
 ## Gallery
 - [Optimization results](assets/screenshots/go-gte/optimization-results.svg) — 4-phase optimization from baseline to SIMD
@@ -94,22 +95,22 @@ Default `make` produces a fully self-contained static binary with no C dependenc
   <text x="120" y="74" text-anchor="middle" class="sub">query or document</text>
 
   <rect x="30" y="118" width="180" height="60" rx="8" class="box"/>
-  <text x="120" y="144" text-anchor="middle" class="label">GGUF weights</text>
-  <text x="120" y="162" text-anchor="middle" class="sub">23 MB model file</text>
+  <text x="120" y="144" text-anchor="middle" class="label">Model file</text>
+  <text x="120" y="162" text-anchor="middle" class="sub">.gtemodel FP32 or Q4</text>
 
   <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
   <rect x="319" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="409" y="56" text-anchor="middle" class="label">Embed pipeline</text>
-  <text x="409" y="74" text-anchor="middle" class="sub">single static binary</text>
+  <text x="409" y="74" text-anchor="middle" class="sub">AVX2+FMA or NEON</text>
   <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Tokenizer</text>
+  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Tokeniser</text>
   <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">WordPiece</text>
   <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">6L Attention</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">BERT encoder</text>
+  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Encoder</text>
+  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">SIMD matmul</text>
   <rect x="458" y="98" width="82" height="48" rx="6" class="box-purple"/>
   <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Mean pool</text>
-  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">L2 normalize</text>
+  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">L2 normalise</text>
 
   <rect x="608" y="30" width="180" height="60" rx="8" class="box-orange"/>
   <text x="698" y="56" text-anchor="middle" class="label">384-dim vector</text>
@@ -119,7 +120,7 @@ Default `make` produces a fully self-contained static binary with no C dependenc
   <path d="M210,148 L251,148 Q265,148 265,134 L265,74 Q265,60 279,60 L319,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M499,60 L608,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="409" y="198" text-anchor="middle" class="sub">Pure Go GTE-small — single binary, 1 alloc per embed, flat latency</text>
+  <text x="409" y="198" text-anchor="middle" class="sub">Pure Go GTE-Small: single static binary, one allocation per embedding</text>
 </svg>
 
 ## Posts

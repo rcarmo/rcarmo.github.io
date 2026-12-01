@@ -1,55 +1,20 @@
 {
+  "title": "Pool and SMART checks sent as Gotify or Pushover alerts",
   "nodes": [
+    { "id": "cron", "label": "root crontab", "sub": "scheduled run", "tag": "input", "column": 0, "row": 0 },
     {
-      "id": "proxmox-ve",
-      "label": "Proxmox VE",
-      "sub": "cron job",
-      "column": 0,
-      "row": 0,
-      "tag": "state"
+      "id": "monitor", "label": "monitor.py", "sub": "Python standard library", "tag": "scripting", "column": 1, "row": 0,
+      "children": [
+        { "id": "zpool", "label": "zpool", "sub": "pool status", "tag": "processing" },
+        { "id": "smartctl", "label": "smartctl", "sub": "SMART · TBW", "tag": "processing" }
+      ]
     },
-    {
-      "id": "zpool-status",
-      "label": "zpool status",
-      "sub": "parse output",
-      "column": 1,
-      "row": 0,
-      "tag": "output"
-    },
-    {
-      "id": "graphite",
-      "label": "Graphite",
-      "sub": "metrics push",
-      "column": 2,
-      "row": 0,
-      "tag": "input"
-    },
-    {
-      "id": "grafana",
-      "label": "Grafana",
-      "sub": "dashboard",
-      "column": 2,
-      "row": 1,
-      "tag": "web"
-    }
+    { "id": "gotify", "label": "Gotify", "sub": "summary + disk alerts", "tag": "output", "column": 2, "row": 0 },
+    { "id": "pushover", "label": "Pushover", "sub": "summary + disk alerts", "tag": "output", "column": 2, "row": 1 }
   ],
   "edges": [
-    {
-      "from": "proxmox-ve",
-      "to": "zpool-status"
-    },
-    {
-      "from": "zpool-status",
-      "to": "graphite"
-    },
-    {
-      "from": "zpool-status",
-      "to": "grafana"
-    },
-    {
-      "from": "graphite",
-      "to": "grafana"
-    }
-  ],
-  "title": ""
+    { "from": "cron", "to": "monitor", "accent": true },
+    { "from": "monitor", "to": "gotify", "accent": true },
+    { "from": "monitor", "to": "pushover" }
+  ]
 }

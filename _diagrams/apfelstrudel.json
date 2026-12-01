@@ -1,5 +1,5 @@
 {
-  "title": "AI-assisted live coding with Strudel.cc + MCP tools",
+  "title": "Live coding with Strudel and an agent that edits the pattern through tools",
   "nodes": [
     {
       "id": "browser",
@@ -9,72 +9,21 @@
       "column": 0,
       "row": 0,
       "children": [
-        {
-          "id": "editor",
-          "label": "Strudel editor",
-          "sub": "CodeMirror",
-          "tag": "web"
-        },
-        {
-          "id": "chat",
-          "label": "Chat sidebar",
-          "sub": "AI messages",
-          "tag": "processing"
-        }
+        { "id": "editor", "label": "Strudel editor", "sub": "CodeMirror", "tag": "web" },
+        { "id": "chat", "label": "Chat sidebar", "sub": "agent replies", "tag": "processing" }
       ]
     },
-    {
-      "id": "server",
-      "label": "Bun server",
-      "sub": "HTTP + WebSocket",
-      "tag": "backend",
-      "column": 1,
-      "row": 0
-    },
-    {
-      "id": "llm",
-      "label": "LLM provider",
-      "sub": "OpenAI / Anthropic / local",
-      "tag": "external",
-      "column": 2,
-      "row": 0
-    },
-    {
-      "id": "mcp",
-      "label": "MCP tools",
-      "sub": "evaluate \u00b7 set_tempo \u00b7 get",
-      "tag": "scripting",
-      "column": 1,
-      "row": 1
-    },
-    {
-      "id": "audio",
-      "label": "Web Audio",
-      "sub": "SuperDough synthesis",
-      "tag": "output",
-      "column": 2,
-      "row": 1
-    }
+    { "id": "server", "label": "Bun server", "sub": "HTTP + WebSocket", "tag": "backend", "column": 1, "row": 0 },
+    { "id": "agent", "label": "Agent loop", "sub": "pattern + chat message", "tag": "processing", "column": 2, "row": 0 },
+    { "id": "llm", "label": "LLM provider", "sub": "OpenAI / Azure / LM Studio", "tag": "external", "column": 3, "row": 0 },
+    { "id": "tools", "label": "Agent tools", "sub": "set_pattern · play · set_tempo", "tag": "scripting", "column": 2, "row": 1 },
+    { "id": "audio", "label": "Web Audio", "sub": "in-browser synthesis", "tag": "output", "column": 3, "row": 1 }
   ],
   "edges": [
-    {
-      "from": "browser",
-      "to": "server",
-      "label": "WebSocket",
-      "accent": true
-    },
-    {
-      "from": "server",
-      "to": "llm",
-      "accent": true
-    },
-    {
-      "from": "server",
-      "to": "mcp"
-    },
-    {
-      "from": "mcp",
-      "to": "audio"
-    }
+    { "from": "browser", "to": "server", "label": "WebSocket", "accent": true },
+    { "from": "server", "to": "agent", "accent": true },
+    { "from": "agent", "to": "llm", "accent": true },
+    { "from": "agent", "to": "tools" },
+    { "from": "tools", "to": "audio", "label": "playback" }
   ]
 }

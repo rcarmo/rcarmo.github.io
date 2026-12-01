@@ -2,37 +2,33 @@
 section: agents
 status: active
 created: 2026-01-30
-tagline: Mobile-first Python web UI for AI agents, with a Go port -- ACP and Pi over RPC.
+tagline: A browser workspace for coding agents over ACP or Pi RPC, laid out to work on a phone.
 logo: assets/logos-opt/vibes.png
 ---
 
 ## About
-Vibes is a Python web app for talking to AI coding agents from a phone, with a Go port that packages the frontend and SQLite storage in a single binary. Both implementations support ACP agents and Pi via RPC.
+Vibes puts a coding agent, a workspace editor and an optional terminal in a browser, with a layout that also works on a phone or tablet. It was built for personal use over Tailscale, inspired by Toad, and follows [piclaw](piclaw)'s classic web UI. The Python version is on `main`; a Go port on the `go` branch ships as a single binary with the frontend and SQLite storage embedded. Both talk to ACP agents and to Pi over RPC.
 
 ## Motivation
 I wanted something I could use on my iPhone and iPad without adopting OpenClaw. GitHub Copilot and Codex through ACP worked, but felt limiting. [Pi](https://pi.dev) exposed the extension points I needed to explore an agent-based IDE that could run from my iPad.
 
-
 ## How it works
-The Python server forwards prompts to an installed ACP agent or Pi RPC backend and streams replies over SSE. Browser assets are packaged with the application, alongside a workspace editor and an optional POSIX terminal.
+The server runs in the directory it exposes as the workspace, forwards prompts to a separately installed ACP agent (Copilot, OpenCode and others) or to Pi's RPC mode, and streams replies to the browser over SSE. Conversations and attachments are stored in SQLite. The Python package includes the built browser assets, so it needs neither Bun nor Go to run.
 
-Vibes binds to localhost and has no built-in login. Anyone who can reach it can operate the agent and workspace tools. Conversations share the server account and workspace; remote use needs authentication and HTTPS in front of it.
+Vibes binds to localhost and has no built-in login: anyone who can reach it can edit workspace files and operate the agent, and with the terminal enabled, get a shell. All conversations share the server account and workspace. Remote use needs authentication and HTTPS in front of it.
 
 ## Features
 ### 📱 Browser workspace
-Chat, attachments, a tabbed CodeMirror editor, Vim mode and pop-out views for phones, tablets and desktops.
+Chat with Markdown, maths, diagrams and attachments, plus a workspace tree, a tabbed CodeMirror editor with Vim mode and pop-out views.
 
 ### ⚡ ACP and Pi RPC
-Connect to separately installed and authenticated coding agents. Vibes includes neither a model nor a provider subscription.
+Works with separately installed and authenticated coding agents; Vibes includes neither a model nor a provider subscription.
 
 ### 🗂 Sessions and plans
-Persistent conversations, queued follow-ups, run-bound steering and a shared revision-checked plan drawer.
+Persistent conversations, queued follow-ups, steering of the active turn and a plan drawer shared with the agent, with revision checks against stale saves.
 
 ### 🖥 Optional terminal
-POSIX terminal sessions with reconnect and pop-out support, enabled explicitly.
-
-### 🐍 Python with a Go port
-Python is on `main`; the Go port has its own build and releases on `go`.
+POSIX terminal sessions with reconnect and pop-out support, enabled with `VIBES_ENABLE_TERMINAL=1`.
 
 ## Posts
 - [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20

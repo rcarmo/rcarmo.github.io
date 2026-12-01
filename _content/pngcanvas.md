@@ -2,35 +2,35 @@
 section: libraries
 status: archived
 created: 2013-12-27
-tagline: Pure-Python PNG rendering with zero dependencies -- draw lines, rectangles, and text directly to PNG files.
+tagline: A minimalist library to render PNG images using pure Python.
 ---
 
 ## About
-pngcanvas is a minimalist Python library for generating PNG images from scratch without Pillow, ImageMagick, or any other dependency. Draw lines, filled rectangles, text, and basic shapes using a simple canvas API, then write the result to a PNG file. Originally built for constrained environments -- embedded systems, serverless functions, CGI scripts -- where pulling in a full imaging library is impractical.
+pngcanvas is a minimalist library for drawing PNG images in pure Python, inspired by Thomas Fuchs' [spark_pr](https://github.com/madrobby/spark_pr/blob/master/spark_pr.rb) and first published in 2005. It needs only the standard library, was popular with the Google App Engine crowd, and was later released under the MIT licence.
 
 Related background: [Python](https://taoofmac.com/space/dev/python).
 
 ## How it works
-The library implements the PNG format spec directly: an IHDR chunk, IDAT chunk (with raw pixel data compressed via the Python standard library's zlib), and IEND chunk. Drawing operations modify an in-memory RGBA pixel array. Text rendering uses a bundled bitmap font. The resulting PNG is written to any file-like object -- no temp files, no external processes.
+A `PNGCanvas` holds the image as an in-memory RGBA byte array. Drawing methods write to that array, and `dump()` returns PNG bytes: an IHDR chunk, one IDAT chunk compressed with `zlib`, and IEND. `load()` reads truecolour PNGs, with or without alpha, back into a canvas.
 
 ## Features
-### 🐍 Zero dependencies
-Uses only the Python standard library -- `zlib` for compression, `struct` for binary packing. Works on any Python 2.7+ or 3.x.
+### 🐍 Standard library only
+Uses `zlib` and `struct`; the classifiers list Python 2.6, 2.7 and 3.x.
 
 ### 🎨 Drawing primitives
-Lines, filled and outlined rectangles, circles, and arbitrary polygon fills via scanline rasterisation.
+Single pixels, antialiased lines and polylines (Xiaolin Wu's algorithm), outlined and filled rectangles, and vertical gradients.
 
-### 🔤 Bitmap text
-Bundled bitmap font for rendering ASCII labels directly onto the canvas -- useful for charts and diagrams.
-
-### 💾 Any file target
-`canvas.dump(fileobj)` writes to any file-like object -- disk file, BytesIO buffer, HTTP response body.
+### 🖼 Copy and blend
+Copy or alpha-blend a rectangle of one canvas onto another location.
 
 ### 📦 Single-file library
-The entire library is one Python file -- copy it into your project and import it with no installation.
+The whole library is one Python file of under 400 lines.
+
+## Posts
+- [python-grimoire.github.io](https://taoofmac.com/space/links/2014/01/09/2348) — 2014-01-09
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 188">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -75,28 +75,37 @@ The entire library is one Python file -- copy it into your project and import it
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="720" height="188" class="bg" rx="8"/>
+  <rect width="1200" height="202" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-teal"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Python script</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">your code</text>
+  <text x="120" y="56" text-anchor="middle" class="label">Python code</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">PNGCanvas(w, h)</text>
 
   <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="360" y="56" text-anchor="middle" class="label">Canvas API</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">draw · fill · text</text>
+  <text x="360" y="56" text-anchor="middle" class="label">Drawing methods</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">lines · rects · gradients</text>
 
-  <rect x="270" y="118" width="180" height="60" rx="8" class="box-warm"/>
-  <text x="360" y="144" text-anchor="middle" class="label">PNG encoder</text>
-  <text x="360" y="162" text-anchor="middle" class="sub">zlib · struct</text>
+  <rect x="270" y="118" width="180" height="60" rx="8" class="box-rose"/>
+  <text x="360" y="144" text-anchor="middle" class="label">load()</text>
+  <text x="360" y="162" text-anchor="middle" class="sub">truecolour PNG</text>
 
-  <rect x="510" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="600" y="56" text-anchor="middle" class="label">.png file</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">any fileobj</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box"/>
+  <text x="600" y="56" text-anchor="middle" class="label">RGBA bytearray</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">in-memory canvas</text>
 
-  <path d="M210,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M210,60 L226,60 Q240,60 240,74 L240,134 Q240,148 254,148 L270,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="750" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="840" y="56" text-anchor="middle" class="label">dump()</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">IHDR · IDAT · IEND</text>
+
+  <rect x="990" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="1080" y="56" text-anchor="middle" class="label">PNG bytes</text>
+  <text x="1080" y="74" text-anchor="middle" class="sub">zlib-compressed</text>
+
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M450,148 L466,148 Q480,148 480,134 L480,74 Q480,60 494,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,60 L750,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M930,60 L990,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-
+  <text x="600" y="198" text-anchor="middle" class="sub">Pure-Python PNG drawing with the standard library</text>
 </svg>

@@ -5,36 +5,38 @@ section: remote-access
 status: active
 created: 2026-06-09
 logo: assets/logos-opt/womprat.png
-tagline: Single-binary Windows SSH terminal and browser for your tailnet -- tsnet embedded, no VPN client needed
+tagline: A single-binary Windows client for SSH, web, VNC and RDP access to machines on a tailnet.
 ---
 
 ## About
-A portable Windows (ARM64 and Intel) SSH terminal and browser for your tailnet. Embeds Tailscale via `tsnet`, opens SSH sessions in tabbed terminals, and provides native WebView2 browser tabs for tailnet services -- all in one executable. No separate VPN or SSH client configuration. Browser tabs use the installed Microsoft Edge WebView2 runtime; saved credentials stay in the encrypted local configuration. Copy one binary, launch, unlock your config, and go.
+Womprat opens SSH terminals, web applications, VNC desktops and RDP desktops on a Tailscale network in one tabbed window. It runs its own `tsnet` node, so the machine needs neither the system Tailscale client nor any route changes, and closing Womprat closes that node. Windows ARM64 is the primary target; releases also include Windows x64 and a Linux x86-64 AppImage.
 
 ## How it works
-The app embeds a userspace Tailscale node via `tsnet` -- no system-level VPN required. SSH connections go directly over the tailnet with host-key pinning on first use. WebView2 browser tabs access tailnet HTTP services through the embedded node. Configuration, including hosts, credentials and layouts, is protected at rest using Windows DPAPI.
+Every tab reaches the tailnet through the embedded node. Browser tabs use WebView2 on Windows (WebKitGTK on Linux) through a loopback proxy, SSH sessions and downloads use a Go client, and VNC and RDP go through a local WebSocket bridge. If the tailnet route is unavailable, traffic fails closed instead of falling back to host DNS or the normal network. The loopback proxies do not authenticate local programs, so other software on the machine can use them while Womprat is connected.
+
+Settings, saved tabs, history, host profiles and credentials are encrypted at rest, with user-scoped DPAPI on Windows or AES-GCM and a machine-local key file on Linux. An optional master password adds a check before Womprat starts its Tailscale node or serves protected data.
 
 ## Features
 ### 🔑 Embedded tsnet
-Full Tailscale networking in-process -- no system VPN client needed.
+Registers its own node with a Tailscale auth key. Public sites need an exit node, selected in Settings.
 
-### 💻 Tabbed SSH terminal
-Native terminal tabs with SSH sessions to tailnet hosts. Host keys pinned on first use.
+### 💻 SSH terminals
+Tabbed terminals using saved keys or a password prompt. Host keys are pinned on first use and later mismatches are rejected.
 
-### 🌐 WebView2 browser tabs
-Access tailnet web services (Proxmox, Grafana, etc.) without exposing them to the public internet.
+### 🌐 Browser tabs
+Native web views with back and forward, zoom, drag-to-reorder, optional session restore and address-bar search.
+
+### 🖥 VNC and RDP
+Remote desktops in tabs. RDP server certificates are not verified, and RDP H.264 graphics are not implemented.
 
 ### 📦 Single binary
-One `.exe` -- copy and run. ARM64 and Intel Windows.
+One `.exe`, with no installer or administrator rights, that needs the WebView2 runtime current Windows 10 and 11 installations include. Encrypted settings are tied to the Windows user, so each machine needs its own configuration.
 
-### 🔒 Encrypted config
-Saved hosts, credentials, and layouts encrypted at rest.
-
-### 🖥 Windows native
-WinUI3 / WebView2 -- no Electron, no Java, no Python runtime.
+## Posts
+- [Notes for June 7-14](https://taoofmac.com/space/notes/2026/06/14/1800) — 2026-06-14
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 178">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 178">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -79,34 +81,37 @@ WinUI3 / WebView2 -- no Electron, no Java, no Python runtime.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="968" height="178" class="bg" rx="8"/>
+  <rect width="1058" height="178" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Windows user</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">ARM64 / Intel</text>
+  <text x="120" y="56" text-anchor="middle" class="label">Desktop user</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">Windows ARM64 / x64 · Linux</text>
 
-  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-accent"/>
-  <text x="364" y="56" text-anchor="middle" class="label">womprat.exe</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">WinUI3 + WebView2</text>
+  <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="319" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text x="409" y="56" text-anchor="middle" class="label">Womprat</text>
+  <text x="409" y="74" text-anchor="middle" class="sub">Go · WebView2 / WebKitGTK</text>
   <rect x="278" y="98" width="82" height="48" rx="6" class="box-green"/>
   <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">SSH tabs</text>
   <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">host-key pinning</text>
   <rect x="368" y="98" width="82" height="48" rx="6" class="box-accent"/>
   <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Browser tabs</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">WebView2</text>
+  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">loopback proxy</text>
+  <rect x="458" y="98" width="82" height="48" rx="6" class="box-orange"/>
+  <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">VNC / RDP</text>
+  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">WebSocket bridge</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="608" y="56" text-anchor="middle" class="label">tsnet</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">embedded Tailscale node</text>
+  <rect x="608" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="698" y="56" text-anchor="middle" class="label">tsnet</text>
+  <text x="698" y="74" text-anchor="middle" class="sub">embedded node · fails closed</text>
 
-  <rect x="758" y="30" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="848" y="56" text-anchor="middle" class="label">Tailnet</text>
-  <text x="848" y="74" text-anchor="middle" class="sub">hosts + services</text>
+  <rect x="848" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text x="938" y="56" text-anchor="middle" class="label">Tailnet</text>
+  <text x="938" y="74" text-anchor="middle" class="sub">hosts + services</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M499,60 L608,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M788,60 L848,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
 
-  <text x="484" y="174" text-anchor="middle" class="sub">Single-binary tailnet client — SSH + browser + embedded tsnet</text>
+  <text x="529" y="174" text-anchor="middle" class="sub">Single-binary tailnet client - SSH, web, VNC and RDP tabs over an embedded tsnet node</text>
 </svg>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 178">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -43,32 +43,39 @@
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="818" height="178" class="bg" rx="8"/>
+  <rect width="960" height="290" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">YAML config</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">steps · packages · files</text>
+  <text x="120" y="56" text-anchor="middle" class="label">YAML file</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">cloud-init-style steps</text>
 
-  <rect x="262" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="319" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="409" y="56" text-anchor="middle" class="label">Provisioner</text>
-  <text x="409" y="74" text-anchor="middle" class="sub">Python orchestrator</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-slate"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Network</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">interfaces</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-slate"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Packages</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">apt / pip</text>
-  <rect x="458" y="98" width="82" height="48" rx="6" class="box-warm"/>
-  <text x="499" y="119" text-anchor="middle" class="label" style="font-size:11px">Files</text>
-  <text x="499" y="133" text-anchor="middle" class="sub" style="font-size:9px">templates</text>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text x="360" y="56" text-anchor="middle" class="label">ground-init.py</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">steps in file order</text>
 
-  <rect x="608" y="30" width="180" height="60" rx="8" class="box-slate"/>
-  <text x="698" y="56" text-anchor="middle" class="label">Target VM</text>
-  <text x="698" y="74" text-anchor="middle" class="sub">SSH / local exec</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="600" y="56" text-anchor="middle" class="label">Packages</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">apt · dnf · brew</text>
 
-  <path d="M210,60 L319,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path d="M499,60 L608,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <rect x="510" y="118" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="600" y="144" text-anchor="middle" class="label">Files and groups</text>
+  <text x="600" y="162" text-anchor="middle" class="sub">write_files · groups</text>
 
-  <text x="409" y="174" text-anchor="middle" class="sub">Declarative VM provisioning — cloud-init alternative for bare metal</text>
+  <rect x="510" y="206" width="180" height="60" rx="8" class="box-purple"/>
+  <text x="600" y="232" text-anchor="middle" class="label">Builds and commands</text>
+  <text x="600" y="250" text-anchor="middle" class="sub">git · runcmd</text>
+
+  <rect x="750" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="840" y="144" text-anchor="middle" class="label">Local machine</text>
+  <text x="840" y="162" text-anchor="middle" class="sub">Linux or macOS desktop</text>
+
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M450,60 L466,60 Q480,60 480,74 L480,222 Q480,236 494,236 L510,236" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,60 L706,60 Q720,60 720,74 L720,134 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M690,236 L706,236 Q720,236 720,222 L720,162 Q720,148 734,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+
+  <text x="480" y="286" text-anchor="middle" class="sub">cloud-init-style YAML steps applied to a local Linux or macOS desktop</text>
 </svg>

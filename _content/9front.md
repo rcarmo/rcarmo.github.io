@@ -2,38 +2,40 @@
 section: retro-embedded
 status: experimental
 created: 2026-04-25
-tagline: Personal Plan 9/9front ports to oddball ARM SBCs
+tagline: Personal Plan 9/9front ports to oddball ARM SBCs, starting with the Orange Pi 4 Pro.
 logo: assets/logos-opt/9front.png
 ---
 
 ## About
-A port of [9front](http://9front.org) — the community fork of Plan 9 from Bell Labs — to the [Orange Pi 4 Pro](http://www.orangepi.org/html/hardWare/computerAndMicrocontrollers/service-and-support/Orange-Pi-4-Pro.html) (Allwinner A733, 8-core ARM64). Provides a QEMU-based development workflow and SD card image builder for bringing up 9front on new hardware.
+A port of [9front](http://9front.org), the community fork of Plan 9 from Bell Labs, to the [Orange Pi 4 Pro](http://www.orangepi.org/html/hardWare/computerAndMicrocontrollers/service-and-support/Orange-Pi-4-Pro.html) (Allwinner A733, 8-core ARM64). The repository has a QEMU-based kernel build workflow, an SD card image builder and serial capture helpers for bring-up on the board.
 
 ## Motivation
-I needed a refresher on `uboot` as a stepping stone to get [Haiku](https://www.haiku-os.org) running that board, and Plan9/9front is a kernel simple enough to wrap my head around while doing hardware bringup. And being who I am, I decided to be systematic about it.
+I needed a refresher on `uboot` as a stepping stone to get [Haiku](https://www.haiku-os.org) running on that board, and Plan9/9front is a kernel simple enough to wrap my head around while doing hardware bringup. And being who I am, I decided to be systematic about it.
 
 ## How it works
-I've set things up so that a cross-compilation workflow builds the kernel inside a running 9front QEMU instance (which also acts as a control to trace the vanilla ARM kernel, even though I am still very much stuck on `uboot`).
+I've set things up so that a cross-compilation workflow builds the kernel inside a running 9front QEMU instance (which also acts as a control to trace the vanilla ARM kernel).
 
-Automated `expect` scripts pack the port files in `port/a733/` into a FAT image, mount it inside the VM, compile against the 9front kernel tree, and extract the resulting kernel into a bootable SD card image containing the Allwinner SPL and `uboot`.
+`make portdisk` packs the port files in `port/a733/` into a FAT image, and an `expect` script mounts it inside the VM, compiles against the 9front kernel tree and copies the kernel back out. `make sdcard` then writes it to an SD card image alongside the Allwinner SPL and `uboot`.
 
 It's hard going since a) there is a lot of SD card swapping involved and b) most of the process is setting markers to get some sort of progress out of the board via a serial console, and there isn't really a lot of documentation about how to do this kind of thing (or if there is, it is locked away in some obscure mailing list). And, as extra fun, the order in which things like the MMU and interrupts are set up is all over the place (possibly because of `uboot` Linux-centric assumptions).
 
+The boot chain now gets through `uboot` into the kernel, past the MMU switch and scheduler start-up, and as far as the first user process (`pid1`). Current work is on its first fault-return and syscall path.
+
 ## Features
 ### 🔧 QEMU-first development
-Port files are edited on the host and injected into a live 9front QEMU session via a FAT portdisk image. `make kernel` automates the full compile-extract cycle.
+Port files are edited on the host and copied into a 9front QEMU session on a FAT disk image. `make kernel` runs the pack, compile and extract steps unattended.
 
 ### 🗂️ Arm64 code reuse
-Reuses the 9front `sys/src/9/arm64/` shared kernel code — GICv3, ARM timer, MMU, trap, FPU — and adds only A733-specific drivers.
+Builds on the 9front `sys/src/9/arm64/` kernel. The GIC, timer, early MMU setup, trap and scheduler paths are currently local overrides with bring-up instrumentation; `fpu.c`, `mmu.c`, `sysreg.c` and the cache code are still shared.
 
 ### 📟 UART driver
-Custom `uartaw.c` — Allwinner UART (8250-compatible MMIO) at `0x02500000` for early console output.
+`uartaw.c` drives the Allwinner UART (8250-compatible, MMIO) at `0x02500000` and prints the boot breadcrumbs on the serial console.
 
 ### 📦 SD card image builder
-Produces a 64 MB bootable image with Allwinner SPL at 8 KiB, U-Boot at 16.8 MiB, and a FAT32 partition containing the kernel and boot script.
+Produces a 64 MB bootable image with the Allwinner SPL at 8 KiB, the U-Boot package at 16.8 MiB and a FAT32 partition at 32 MiB holding the kernel and boot script.
 
 ### 🧩 Pinned bootstrap blobs
-Board bootstrap binaries (SPL, U-Boot, DTB) are checked in under `bootstrap/orangepi4pro/` so the build is fully reproducible without a BSP toolchain.
+Boot binaries and the DTB, extracted from the vendor Debian 1.0.6 image, are checked in under `bootstrap/orangepi4pro/` and used by the SD card builder by default.
 
 ## Posts
 - [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03

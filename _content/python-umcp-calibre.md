@@ -11,17 +11,14 @@ tagline: Calibre plugin that exposes live libraries to MCP clients without a sec
 ## About
 `python-umcp-calibre` runs an MCP server inside the Calibre GUI process. Agents can search libraries, inspect books and, when explicitly enabled, perform mutations through Calibre's own APIs and job system.
 
-Calibre keeps database, cache and filesystem state in memory. The plugin never opens `metadata.db` independently and does not switch the visible library as a side effect of a read.
+Calibre keeps its database, caches and filesystem state in the GUI process, so the plugin uses the live database object and never opens `metadata.db` from a sidecar. Reads from other libraries do not switch the visible library.
 
 ## How it works
 The released plugin serves Streamable HTTP at `POST /mcp`. Read-only tools expose library aliases, searches, metadata, formats, bounded EPUB inspection, quality assessment, duplicate discovery and bridge job state. Inactive libraries use Calibre secondary handles.
 
-Writes must be explicitly enabled and are restricted to the supported Calibre version, currently 9.15.0, with a bearer token saved in the plugin UI. Additional configuration checks prevent accidental enablement. Short operations run on the GUI thread; conversion, import and other long tasks use Calibre's native job machinery.
+Mutation tools only appear on Calibre 9.15.0, the version they are tested against, when a token is saved in the plugin UI and mutations are enabled there. If `CALIBRE_UMCP_BRIDGE_TOKEN` is set, it must match the saved token. Mutations also check the expected active library and its generation before changing anything. Short operations run on the GUI thread; conversion, import and other long tasks use Calibre's native job machinery.
 
 ## Features
-### Live Calibre state
-Reads and writes execute inside the GUI process, preserving Calibre's in-memory database and cache invariants.
-
 ### Bounded discovery
 Clients begin with a compact capability surface and can request one tool schema at a time. Results use stable ordering, opaque cursors and truncation metadata.
 
@@ -35,13 +32,13 @@ Scores EPUB quality with reason codes, compares candidates and finds duplicates 
 Supports metadata, formats, covers, import, trash, duplicate merge, conversion, library copy or move, disk export, configured e-mail recipients, job cancellation and guarded library switching.
 
 ### Policy boundaries
-Import and export roots, destination libraries and recipients are configured in the UI. Non-loopback MCP access requires a bearer token; an environment token alone cannot unlock writes.
+Import and export roots, destination libraries and recipients are configured in the UI. Binding to a non-loopback address requires a bearer token. A token set only in the environment authenticates requests but does not enable mutations.
 
 ### Native task history
 Persistent, redacted task history includes conversions, scheduled downloads and automatic e-mail jobs. Cancellation and cross-library moves report partial work; a completed task does not establish message delivery.
 
 ### Compatibility paths
-The repository retains an older read-only stdio/HTTP server and JSON-RPC helper, but neither is the released mutation surface.
+The repository also keeps an older read-only stdio/HTTP server, which the supplied Dockerfile builds, and a JSON-RPC helper used by tests. Neither exposes mutation tools.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">

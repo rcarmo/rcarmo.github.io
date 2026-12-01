@@ -1,55 +1,77 @@
 {
+  "title": "Pure-Python PNG drawing with the standard library",
   "nodes": [
     {
-      "id": "python-script",
-      "label": "Python script",
-      "sub": "your code",
+      "id": "code",
+      "label": "Python code",
+      "sub": "PNGCanvas(w, h)",
+      "tag": "scripting",
       "column": 0,
-      "row": 0,
-      "tag": "scripting"
+      "row": 0
     },
     {
-      "id": "canvas-api",
-      "label": "Canvas API",
-      "sub": "draw \u00b7 fill \u00b7 text",
+      "id": "draw",
+      "label": "Drawing methods",
+      "sub": "lines · rects · gradients",
+      "tag": "backend",
       "column": 1,
-      "row": 0,
-      "tag": "backend"
+      "row": 0
     },
     {
-      "id": "png-encoder",
-      "label": "PNG encoder",
-      "sub": "zlib \u00b7 struct",
+      "id": "load",
+      "label": "load()",
+      "sub": "truecolour PNG",
+      "tag": "input",
       "column": 1,
-      "row": 1,
-      "tag": "artifacts"
+      "row": 1
     },
     {
-      "id": "-png-file",
-      "label": ".png file",
-      "sub": "any fileobj",
+      "id": "canvas",
+      "label": "RGBA bytearray",
+      "sub": "in-memory canvas",
+      "tag": "state",
       "column": 2,
-      "row": 0,
-      "tag": "output"
+      "row": 0
+    },
+    {
+      "id": "dump",
+      "label": "dump()",
+      "sub": "IHDR · IDAT · IEND",
+      "tag": "processing",
+      "column": 3,
+      "row": 0
+    },
+    {
+      "id": "png",
+      "label": "PNG bytes",
+      "sub": "zlib-compressed",
+      "tag": "output",
+      "column": 4,
+      "row": 0
     }
   ],
   "edges": [
     {
-      "from": "python-script",
-      "to": "canvas-api"
+      "from": "code",
+      "to": "draw",
+      "accent": true
     },
     {
-      "from": "python-script",
-      "to": "png-encoder"
+      "from": "draw",
+      "to": "canvas"
     },
     {
-      "from": "canvas-api",
-      "to": "-png-file"
+      "from": "load",
+      "to": "canvas"
     },
     {
-      "from": "png-encoder",
-      "to": "-png-file"
+      "from": "canvas",
+      "to": "dump"
+    },
+    {
+      "from": "dump",
+      "to": "png",
+      "accent": true
     }
-  ],
-  "title": ""
+  ]
 }

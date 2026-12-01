@@ -1,14 +1,56 @@
 {
-  "title": "Browser-based Remote Desktop client via Go + WASM",
+  "title": "Browser RDP client with a Go WebSocket bridge",
   "nodes": [
-    { "id": "browser",  "label": "Browser",         "sub": "xterm.js + canvas",        "tag": "web",       "column": 0, "row": 0 },
-    { "id": "server",   "label": "Go proxy",         "sub": "WebSocket gateway",        "tag": "backend",   "column": 1, "row": 0 },
-    { "id": "rdp",      "label": "RDP protocol",     "sub": "WASM decoder",             "tag": "processing","column": 2, "row": 0 },
-    { "id": "target",   "label": "Windows host",     "sub": "RDP 3389",                 "tag": "external",  "column": 3, "row": 0 }
+    {
+      "id": "browser",
+      "label": "Browser",
+      "sub": "Canvas / WebGL",
+      "tag": "web",
+      "column": 0,
+      "row": 0,
+      "children": [
+        {
+          "id": "wasm",
+          "label": "WASM",
+          "sub": "TinyGo codecs",
+          "tag": "processing"
+        },
+        {
+          "id": "audio",
+          "label": "Audio",
+          "sub": "Web Audio",
+          "tag": "output"
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "label": "Go server",
+      "sub": "RDP-WebSocket bridge",
+      "tag": "backend",
+      "column": 1,
+      "row": 0
+    },
+    {
+      "id": "target",
+      "label": "RDP server",
+      "sub": "XRDP · Windows",
+      "tag": "external",
+      "column": 2,
+      "row": 0
+    }
   ],
   "edges": [
-    { "from": "browser", "to": "server",  "label": "WS", "accent": true },
-    { "from": "server",  "to": "rdp" },
-    { "from": "rdp",     "to": "target",  "label": "RDP" }
+    {
+      "from": "browser",
+      "to": "server",
+      "label": "WebSocket",
+      "accent": true
+    },
+    {
+      "from": "server",
+      "to": "target",
+      "label": "TCP 3389"
+    }
   ]
 }

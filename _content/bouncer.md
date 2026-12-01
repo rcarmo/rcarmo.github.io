@@ -7,36 +7,33 @@ tagline: Passkey reverse proxy with local HTTPS, trusted-proxy and embedded Funn
 ---
 
 ## About
-Bouncer protects HTTP backends with WebAuthn passkeys and persistent sessions. A single Go process can serve local HTTPS, trusted external proxies and multiple embedded Tailscale Funnel ingresses, with host-based routing to the right backend.
-
-Its built-in CA and iOS/macOS trust profiles handle local certificate onboarding. Explicit ingress configuration keeps listener addresses and trusted proxy settings separate from backend routing.
+Bouncer protects HTTP backends with WebAuthn passkeys and persistent sessions. One Go process serves local HTTPS, trusted external proxies and multiple embedded Tailscale Funnel nodes, and routes requests to backends by hostname. Sites (hostnames, relying-party IDs and backends) and ingresses (listeners, proxy trust and discovery) are declared separately in one YAML file, which also holds the user database.
 
 ## How it works
-Each configured ingress accepts requests for declared sites. Local HTTPS uses certificates from the built-in CA; external TLS proxies must be configured as trusted ingresses. Users enrol passkeys with an on-demand one-time token, then receive persistent sessions before the reverse proxy forwards requests.
+Requests without a valid session go to a passkey login; authenticated requests are forwarded to the backend, including long-lived SSE streams and WebSocket upgrades. Sessions last 7 days by default and persist across restarts.
 
-Long-lived SSE connections and WebSocket upgrades pass through the proxy. Routing changes can reload with SIGHUP without restarting unchanged listeners.
+New passkeys can only be registered in onboarding mode (`--onboarding`), using a 12-digit one-time code issued on demand. Codes expire after 10 minutes and lock after 10 wrong guesses, and only an operator reset clears the lockout. Local network users can optionally skip the code.
+
+Sending `SIGHUP` reloads hostnames, sites and backends without restarting unchanged listeners. Established streams keep their backend until they disconnect.
 
 ## Features
-### 🔑 Passkey authentication
-WebAuthn sign-in with persistent sessions and one-time enrolment tokens.
+### 🔑 Passkey sign-in
+WebAuthn only, with no passwords or TOTP codes. In multi-site mode a session is bound to its site and to the passkey that created it.
 
 ### 🔐 Local HTTPS
-Built-in CA and server certificates, plus trust-onboarding profiles for iOS and macOS.
+A built-in root CA issues the server certificates, and Bouncer serves `.mobileconfig` profiles to install that CA on iOS and macOS.
 
-### 🌐 Explicit ingresses
-Local sockets, trusted external proxies and multiple embedded tsnet/Funnel nodes, with optional mDNS discovery.
-
-### 🔄 Routing reloads
-Host-based backend selection and SIGHUP reloads preserve unchanged listeners.
+### 🌐 Ingresses
+Local sockets with optional mDNS/Bonjour announcements, trusted external proxies such as a Cloudflare connector, and multiple embedded tsnet/Funnel nodes.
 
 ### 📣 Enrolment alerts
-Optional Pushover notifications with enrolment details and lockout handling.
+Optional Pushover notifications with the client IP, user agent and approximate location from Cloudflare headers or a local DB-IP Lite database.
 
 ### ❄️ Nix packaging
 A locked flake supplies packages and a development shell for Linux x86_64 and aarch64. Runtime state stays outside the Nix store.
 
 ### 🧪 Experimental Funnel support
-Embedded tsnet/Funnel ingresses are implemented; live tailnet enrolment, certificates and teardown are not yet verified.
+Embedded tsnet/Funnel ingresses pass local tests, but live tailnet enrolment, certificates and teardown have not yet been verified with a tailnet account.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202">
@@ -116,3 +113,4 @@ Embedded tsnet/Funnel ingresses are implemented; live tailnet enrolment, certifi
 
 ## Posts
 - [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
+- [Notes for February 23–March 1](https://taoofmac.com/space/notes/2026/03/01/1800) — 2026-03-01

@@ -8,24 +8,24 @@ tagline: A small FRRouting network lab with a 3D workbench, MCP diagnostics and 
 ---
 
 ## About
-Minicore simulates a small IP network using six FRRouting routers and two packet endpoints. A 3D browser workbench shows the topology alongside live routing diagnostics, while MCP tools let agents inspect the same network.
+Minicore is an IP network simulator with six FRRouting routers, two packet endpoints and nine data links, built for troubleshooting exercises. A 3D browser workbench shows the topology alongside live routing diagnostics, and MCP tools let agents inspect the same network.
 
 Humans and agents can also cause faults -- the fun bit -- then restore the lab and check that routing has recovered. Inspection and fault controls have separate permissions.
 
 ## How it works
-Docker runs the routers and endpoints on isolated data links, with OSPF, a provider iBGP mesh and access eBGP sessions. A Python/uMCP service supplies the HTTP and MCP interfaces; Preact and Three.js render the workbench.
+Docker runs the routers and endpoints on isolated data links with Linux forwarding, OSPF, a provider iBGP full mesh and two access eBGP sessions. A Python/uMCP service supplies the HTTP and MCP interfaces; Preact and Three.js render the workbench.
 
 Read-only Operator tools expose inventory, neighbours, routes and bounded probes. Separately authenticated God tools apply fixed faults such as link loss, delay or a prefix blackhole. Whole-node faults can use an optional inventory-bound host service; the management application has no Docker socket or Linux capabilities.
 
 ## Features
 ### Live routing
-Inspect interfaces, BGP/OSPF neighbours and exact-prefix comparisons between BGP, RIB and FIB.
+Inspect interfaces, BGP/OSPF neighbours, routes and exact-prefix comparisons between BGP, RIB and FIB. Interface rates, routing changes and IGMP signalling are kept in a 60-second in-memory window.
 
 ### Interactive workbench
 Select routers and links, move inspectors and follow live logs. An accessible fallback complements the 3D view.
 
 ### MCP diagnostics
-Operator tools provide bounded observations and shared evidence without arbitrary shell access.
+Six Operator tools cover inventory, interfaces, routes, neighbours, bounded probes and shared evidence. Four God tools control the fixed faults and recovery.
 
 ### Reversible faults
 Apply predefined node/link faults and restore the baseline, including after an interrupted fault.
@@ -34,7 +34,7 @@ Apply predefined node/link faults and restore the baseline, including after an i
 The default private profile permits anonymous Operator access on loopback. God tools always need credentials; remote access requires authentication, TLS and source filtering.
 
 ### Lab requirements
-Targets Linux amd64 with Docker and user-systemd. This is a fixed troubleshooting lab; provisioning requires host permissions.
+Needs Linux amd64, Docker Engine 28+, Compose 2.36+, Bun, Python 3.12+ and user-systemd. Host provisioning uses sudo to set file permissions.
 
 ## Gallery
 - [Minicore workbench](assets/screenshots/minicore/workbench.png) -- Live topology with BGP and interface inspectors

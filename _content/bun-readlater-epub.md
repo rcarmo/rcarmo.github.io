@@ -8,33 +8,36 @@ tagline: Self-hosted read-later service that turns saved article URLs into EPUBs
 ---
 
 ## About
-`bun-readlater-epub` takes a URL from a Safari bookmarklet, extracts the article and writes a self-contained EPUB in a dedicated Calibre library. OPDS clients such as KOReader handle delivery and reading, which keeps the service focused on capture and conversion.
+`bun-readlater-epub` takes a URL from a Safari bookmarklet or its own web form, extracts the article and writes a self-contained EPUB into a dedicated Calibre library. Reading is left to OPDS clients such as KOReader.
 
 It is designed for one user on a trusted network. Authentication is a shared token and the queue is intentionally serial.
 
 ## How it works
 The Bun HTTP service records each submission in SQLite and passes it to a serial queue. The fetch stage normalises and deduplicates URLs, applies timeout and size limits, extracts readable HTML and can fall back to an archived copy.
 
-Images are fetched, resized, converted to greyscale e-ink modes and embedded locally. The EPUB packager and Calibre `metadata.db` writer use Bun and standard-library primitives rather than external EPUB or Calibre management libraries. The result appears in a dedicated library for downstream OPDS clients.
+Images are fetched, resized, converted to greyscale e-ink modes and embedded locally. The EPUB packager and the Calibre `metadata.db` writer are implemented directly with Bun and standard-library code. Runtime dependencies are `@mozilla/readability`, `linkedom` and `imagescript`.
 
 ## Features
 ### Safari capture
-A Safari bookmarklet uses a plain form submit for compatibility and returns a small acknowledgement page after saving.
+The bookmarklet uses a plain form submit for browser compatibility and returns an acknowledgement page after saving. URLs can also be submitted from the home and queue pages.
 
 ### Defensive fetching
-Browser-like requests, timeouts, retries, content-type checks, size limits, canonical URL deduplication and tracking-parameter removal.
+Safari-like requests, timeouts, retries, content-type checks, HTML size limits, canonical URL deduplication and tracking-parameter removal. Refetching unchanged content is skipped.
 
 ### Offline EPUBs
 Readable article HTML and locally embedded images are packaged directly into self-contained EPUB files.
 
 ### E-ink image modes
-Adaptive greyscale processing includes `gray8` and `gray4-dither` output modes.
+`gray8` for photos and gradients, `gray4-dither` for diagrams and screenshots, with images capped at 800×600 by default.
 
 ### Calibre library writer
 Creates the Calibre-compatible library hierarchy and updates `metadata.db` without invoking Calibre.
 
 ### Queue visibility
 The web UI shows queue status, item detail, attempt history, and retry or refetch controls.
+
+## Posts
+- [Notes for August 3–8](https://taoofmac.com/space/notes/2026/08/08/1200) — 2026-08-08
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 202">

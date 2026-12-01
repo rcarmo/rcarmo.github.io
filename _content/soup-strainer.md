@@ -1,31 +1,35 @@
 ---
 section: libraries
-status: archived
+status: maintained
 created: 2013-03-17
-tagline: Readability/Decruft article extraction reimplemented with BeautifulSoup and html5lib — article extraction from HTML.
+tagline: A reimplementation of the Readability/Decruft algorithm using BeautifulSoup and html5lib.
 ---
 
 ## About
-soup-strainer is a Python implementation of the Readability "decruft" algorithm used to remove navigation, advertising and boilerplate from web pages. It uses BeautifulSoup and html5lib to parse malformed HTML5, then returns the article body from a raw HTML string. The project predates most current Python Readability implementations.
+soup-strainer is a Python reimplementation of the Readability "decruft" algorithm. It scores the markup of an HTML page to work out which parts are the article and which are navigation, comments, sharing widgets and other clutter, then returns cleaned-up markup with the article. Most Python ports of the time used lxml; this one takes the parts it needed from those implementations, refactors them and ports them to BeautifulSoup 4, so it can run as pure Python with html5lib.
+
+The December 2026 Python 3 port needs Python 3.10 or later, uses the installed BeautifulSoup and html5lib instead of vendored copies, and fixes a bug that left the Python 2 version returning an empty document.
 
 ## How it works
-The algorithm scores candidate block elements by analysing their text density, link density, class names, and tag types -- high text density with low link density signals article content. The top-scoring candidate and its siblings are kept; everything else is stripped. html5lib applies HTML5 parsing rules to malformed markup, which helps with pages that lxml-based parsers interpret differently.
+`Strainer.feed()` first removes elements whose class or ID matches "unlikely" patterns such as comments, sidebars and navigation. It then scores the remaining text blocks by text length, link density, ARIA attributes, tag type and positive or negative class and ID names, including a few Portuguese and German hints such as `artigo` and `kommentar`. The best block is extended with siblings that score well or look like body paragraphs, and the result is sanitised.
+
+If that aggressive pass finds nothing, or returns less than 250 characters, it runs again without removing the unlikely elements. html5lib is the default parser; BeautifulSoup's lxml or standard-library `html.parser` can be selected instead.
 
 ## Features
-### 📰 Article body extraction
-Strips nav, ads, headers, and footers -- returns the main readable content block as clean HTML.
-
-### 🧹 html5lib parsing
-Uses html5lib for spec-compliant HTML5 parsing -- handles broken markup, missing closing tags, and encoding issues gracefully.
+### 📰 Article extraction
+Returns the main content block as HTML, optionally prettified or annotated with the score of each element.
 
 ### 🔗 Link density scoring
-Scores candidate elements by text-to-link ratio -- correctly identifies navigation blocks that look like content.
+Blocks where most of the text is link text, such as navigation and related-link lists, score lower.
+
+### 🧹 Markup clean-up
+Removes scripts, styles, forms, iframes, embeds and comments, and strips sizing, style, colour and event attributes and Word `Mso` classes.
 
 ### 🐍 Pure Python
-No native extensions, no headless browser -- runs anywhere Python and BeautifulSoup are available.
+Runs on Python 3.10 or later with BeautifulSoup and html5lib alone; lxml is an optional, faster parser.
 
-### 📦 Single module
-The entire algorithm fits in one importable Python file -- drop it into any scraping or content pipeline.
+## Posts
+- [soup-strainer](https://taoofmac.com/space/links/2013/03/17/1710) — 2013-03-17
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 178">

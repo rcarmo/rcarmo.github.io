@@ -40,6 +40,9 @@ Uninstalling erases app data; updates need the matching signing certificate. The
 ## Gallery
 - [Mushi on Android](assets/screenshots/mushi/screenshot.webp) -- Code-mode web search with Japanese reading annotations
 
+## Posts
+- [Apple Shoots Itself on Foot, Agentic Edition](https://taoofmac.com/space/blog/2026/11/28/1108) — 2026-11-28
+
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
   <style>

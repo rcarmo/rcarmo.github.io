@@ -2,30 +2,34 @@
 section: cloud-infra
 status: archived
 created: 2016-09-13
-tagline: Auto-scaling Docker Swarm cluster for Azure -- ARM template plus Makefile, manager and worker VMSS included.
+tagline: A dynamically resizable Docker Swarm cluster for Azure, deployed from an ARM template and a Makefile.
 ---
 
 ## About
-azure-docker-swarm-cluster provisions a Docker Swarm cluster on Azure using ARM templates, with 1–5 master VMs plus a worker VM Scale Set. Auto-scaling rules on the worker VMSS respond to CPU load, expanding and shrinking the cluster automatically. A Makefile wraps the Azure CLI for storage and compute deployment. A reference template from the pre-Kubernetes container era.
+azure-docker-swarm-cluster is a barebones Azure Resource Manager template that deploys a Docker Swarm cluster on Ubuntu 18.04: 1 to 5 master VMs, a VM scale set for workers and the network around them. Workers can be added and removed by resizing the scale set, and a few helper scripts make nodes join and leave the swarm as they are created and destroyed. It was built in 2016 as a template for services that scale dynamically, and to show how to use `cloud-init`, VM scale sets and other ARM template features.
 
 ## How it works
-The ARM template creates master VMs in an availability set, a worker VM Scale Set, shared storage, and the required network resources. Cloud-init on the master nodes initialises the Swarm and runs a small helper service on `master0` that hands out join tokens to workers as they boot. A public load balancer fronts the worker nodes for application traffic, and autoscale settings resize the worker VMSS under load.
+The template creates a storage account with an Azure File Share mounted on every machine, master VMs in an availability set, the worker scale set and a public load balancer in front of the workers. VMs are provisioned from `cloud-init` files passed as `customData`, so each fresh deployment installs the current Docker release instead of relying on VM extensions or a baked image.
+
+`master0` runs a small HTTP server, reachable only inside the cluster, that hands out worker join tokens and has an endpoint for agents to signal they are leaving; it also cleans up the node table once they are gone. Agents fetch a token and join on boot, and drain and leave on shutdown. An autoscale setting adds workers when average CPU goes above 50% and removes them below 25%.
+
+The defaults are `B1ls` VMs with 32GB managed disks. The README describes it as written for conciseness: the token exchange has no TLS or shared secret, and the load balancer has no health probes.
 
 ## Features
-### 📈 Auto-scaling workers
-Azure VMSS auto-scale rules expand the worker pool under load and shrink it when idle -- no manual intervention.
+### 📈 CPU-based autoscaling
+Azure autoscale rules grow and shrink the worker scale set between configurable minimum and maximum counts.
 
-### 🔑 Swarm helper bootstrap
-`master0` runs a small helper service that provides join tokens and cleans up departing workers -- simple cloud-init driven cluster membership.
+### 🔑 Join and leave helpers
+`cloud-init` installs systemd units on each agent that join the swarm on boot and drain the node on shutdown.
 
-### 🔄 Manager HA
-Odd-numbered manager VMSS ensures Raft quorum survives a single node failure without manual recovery.
+### ⚙️ Makefile workflow
+Make targets wrap the Azure CLI for each step: `deploy-storage`, `deploy-compute`, `scale-agents-<n>`, `destroy-cluster` and so on.
 
-### ⚙️ Makefile orchestration
-`make deploy` / `make destroy` wraps the Azure CLI -- no portal clicks, full automation from first principles.
+### 🧪 Test services
+Targets deploy a Swarm visualiser, a replicated or global web service and a Redis-backed stack, plus `chaos-monkey` to restart agents in random order.
 
-### 📦 Pre-Kubernetes reference
-Documents the Docker Swarm era architecture; useful for comparing operational complexity against modern Kubernetes templates.
+## Posts
+- [Life as a middle-aged Geek](https://taoofmac.com/space/blog/2016/09/15/2240) — 2016-09-15
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290">

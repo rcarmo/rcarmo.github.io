@@ -3,32 +3,32 @@ section: retro-embedded
 status: active
 created: 2026-04-27
 logo: assets/logos-opt/previous-jit.png
-tagline: ARM64 JIT-enabled fork of the Previous NeXT emulator — transplanting a modern AArch64 JIT toolchain.
+tagline: ARM64 JIT fork of the Previous NeXT emulator, transplanting a modern AArch64 JIT.
 ---
 
 ## About
-An ARM64 JIT-focused fork of [Previous](https://previous.alternative-system.com/), the NeXT Computer emulator. Doing for Previous what `macemu-jit` did for Basilisk II and SheepShaver: bring over a newer AArch64-capable JIT toolchain, connect it to the emulator, and compare its behaviour with the interpreter.
+An ARM64 JIT-focused fork of [Previous](https://previous.alternative-system.com/), the NeXT Computer emulator. It aims to do for Previous what `macemu-jit` did for Basilisk II and SheepShaver: bring over a newer AArch64-capable JIT, wire it into the emulator cleanly and build a fast validation loop around it, while keeping the original emulator usable and the upstream code recognisable.
 
 ## How it works
-The fork brings the `uae_cpu_2026` JIT/compiler into Previous through a bridge in the CPU loop. It translates emulated instructions to native ARM64 code, while retaining the interpreter for comparison.
+The fork brings the `uae_cpu_2026` JIT compiler into Previous through a bridge in the CPU loop, which translates 68k code to native ARM64. The JIT is built only with `-DENABLE_EXPERIMENTAL_UAE2026_JIT=ON`, and `PREVIOUS_UAE2026_JIT=0` runs the interpreter for comparison.
 
-Opcode comparisons and headless boot tests check the new path. The JIT remains behind an experimental build flag so the upstream interpreter can still be used.
+The compiler, RAM/MMU bridge, timing path and block verifier are integrated, and a headless boot reaches the NeXTSTEP Workspace on AArch64 with no verifier mismatches. Status-register moves still use the exact generated handlers by default, and the native RAM/MMU path without an interpreter fallback on faults has not yet booted to the desktop. In a bounded benchmark the JIT ran CPU loops about 1.8 times faster than the interpreter from a cold start and 6.3 times faster warm.
 
 ## Features
 ### 🏗 Transplanted JIT runtime
-`uae_cpu_2026` vendored; bridge and runtime scaffolding complete.
+`uae_cpu_2026` is vendored and connected through a bridge, with a plan to move from generated `compemu.cpp` towards explicit ARM64 lowering.
 
 ### 🔬 Opcode equivalence tests
-Interpreter vs JIT comparison across risky and missing opcode families.
+An interpreter-versus-JIT comparison script with curated vectors for risky and missing opcode families; the full opcode and forced-fault suite passes 155 of 155.
 
 ### 💨 Headless boot tests
-Checks guest startup without requiring an interactive display.
+Scripts boot a fresh copy of a hash-pinned NeXTSTEP image without a display and check how far it gets.
 
-### 🖥 Full NeXT hardware emulation
-Original 68030 Cube, NeXTcube/station variants, NeXTdimension board.
+### ⏱ Timing comparison
+Interpreter and JIT runs are compared on SCSI transactions, interrupt cadence and exceptions at a fixed point in guest execution.
 
-### 🔩 Experimental build flag
-`-DENABLE_EXPERIMENTAL_UAE2026_JIT=ON` -- keeps upstream usable in parallel.
+### 🖥 Upstream NeXT hardware
+Previous emulates the original 68030 NeXT Computer, the NeXTcube and NeXTstation variants and the NeXTdimension board.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 114">
@@ -92,5 +92,6 @@ Original 68030 Cube, NeXTcube/station variants, NeXTdimension board.
 </svg>
 
 ## Posts
+- [Notes for May 17-24](https://taoofmac.com/space/notes/2026/05/24/1445) — 2026-05-24
 - [Notes for May 3-10](https://taoofmac.com/space/notes/2026/05/10/1433) — 2026-05-10
 - [Notes for April 27 – May 3](https://taoofmac.com/space/notes/2026/05/03/2200) — 2026-05-03

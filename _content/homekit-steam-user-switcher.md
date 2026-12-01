@@ -2,26 +2,26 @@
 section: cloud-infra
 status: stable
 created: 2025-08-09
-tagline: Switch Steam accounts on a shared PC via HomeKit.
+tagline: Switch the Steam account on a shared Linux gaming PC from Apple's Home app.
 ---
 
 ## About
-A Python service that exposes Steam account selection as a HomeKit Television accessory on Linux. Each configured Steam user appears as an input, so an automation can select the account for a shared gaming PC.
+A Python service that exposes Steam accounts as the inputs of a virtual HomeKit Television accessory on Linux, so the Home app can switch which account a shared gaming PC logs into. It was written for a headless machine, to switch Steam users without fiddling with a KVM.
 
 ## How it works
-The service uses HAP-python to advertise a HomeKit accessory. Selecting an input changes Steam's local `AutoLoginUser` setting; turning the accessory off restarts Steam so the change takes effect. This does not require Steam's Web API.
+The service uses HAP-python to advertise the accessory and reads the accounts from Steam's `loginusers.vdf`, labelling each input with its persona name. Selecting an input stops the Steam (or gamescope) session, rewrites `AutoLoginUser` in `registry.vdf` and the login flags in `loginusers.vdf`, and starts Steam again with the new account. Everything happens through local files.
 
-It runs as a systemd user service and keeps HomeKit pairing state under `~/.local/state/homekit-steam-user-switcher/`.
+It runs as a systemd user service and keeps HomeKit pairing state under `~/.local/state/homekit-steam-user-switcher/`. A `--switch` option changes account from the command line without HomeKit.
 
 ## Features
 ### 🏠 HomeKit accessory
-Steam users appear as inputs on a virtual Television accessory.
+Steam users appear as inputs on a virtual Television accessory, which can also be used in scenes.
 
-### 🎮 Local account selection
-Changes Steam's `AutoLoginUser` setting and restarts the client to apply it.
+### 🎮 Local account switching
+Updates Steam's own configuration files and restarts the session to apply the change.
 
 ### 🐧 Linux user service
-Runs under systemd in the desktop user's session.
+Runs under systemd in the desktop user's session and needs Python 3.9 or later.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 188">

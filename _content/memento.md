@@ -5,20 +5,20 @@ section: agents
 status: active
 created: 2026-07-17
 logo: assets/logos-opt/memento.png
-tagline: Shared, durable memory for multiple AI agents, with authenticated MCP access, Git history and rebuildable search.
+tagline: Shared memory for several AI agents: an authenticated MCP service over Markdown concepts in Git, with rebuildable search.
 ---
 
 ## About
-`memento` stores knowledge that should outlive a conversation and be useful to several agents: people, projects, machines, services and the decisions connecting them. Chats, reminders, provider credentials and machine-specific notes stay with their owners.
+`memento` is an authenticated MCP service over a Git repository of Markdown concepts, written so that several [Piclaw](piclaw) instances can share facts without sharing their chats, reminders, credentials or machine-specific notes. It holds knowledge that should outlive a conversation and be useful to more than one agent: where a service runs, why one system replaced another, and how people, projects, machines and services relate.
 
-Built for several [Piclaw](piclaw) instances, it provides authenticated MCP access to Markdown concepts in Git. Agents can search, follow links and propose changes; authorised curators can review proposals or edit concepts directly. The service and local model workers run in Go.
+Agents can search, follow links, read concepts and propose changes; authorised curators review proposals or edit concepts directly. The daemon and its local model workers are written in Go and ship as a non-root, multi-architecture container.
 
 ## How it works
-Concepts have stable IDs, metadata and ordinary Markdown links. Git holds their content and history. `control.sqlite` records operations, proposals, principals and access activity; `derived.sqlite` holds rebuildable search, graph and embedding data. Routine updates reuse existing embeddings where content is unchanged.
+Concepts have stable IDs, metadata and ordinary Markdown links. Git holds their content and history. `control.sqlite` records operations, proposals, principals and access activity; `derived.sqlite` holds search, graph and embedding data that can be rebuilt from the checkout. Routine updates reuse existing embeddings where content is unchanged.
 
-Writes check namespace permissions, the expected revision and idempotency keys before committing and updating indexes. Curators with write access to every affected path may review their own proposals; the audit trail records both author and reviewer. Trash can be restored. Explicitly confirmed purges remove current content and assets while retaining Git history.
+Writes check namespace permissions, the expected revision and an idempotency key before committing and updating indexes, so a retry returns the recorded result instead of making another commit. Curators with write access to every affected path may review their own proposals; the audit trail records both author and reviewer. Trashed concepts can be restored. Purges need explicit confirmation and remove current content and assets while keeping Git history.
 
-FTS5 and graph search work without a model. Optional GTE embeddings add semantic ranking, and a local Needle model can propose a read operation that deterministic code validates. Short-lived workers release model memory after use. Optional generated answers draw only on concepts the caller may read.
+FTS5 and graph search work without a model. Optional GTE-small embeddings add semantic ranking, and a fine-tuned 26M-parameter Needle model can propose a read operation that Memento validates before running it. Needle routes run in short-lived Go workers, and on memory-constrained hosts embeddings are computed one concept at a time in a worker that releases model memory after each item. Optional generated answers draw only on concepts the caller may read.
 
 ## Gallery
 - [Live memory graph](assets/screenshots/memento/live-graph.png) -- Memento 0.5.4 showing the current knowledge graph
@@ -54,6 +54,7 @@ An optional graph view shows links, provenance and proposals. It is disabled by 
 ## Posts
 - [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
 - [Building Piclaw on Top of an Opinionated Coding Agent](https://taoofmac.com/space/blog/2026/08/21/2218) — 2026-08-21
+- [Notes for August 3–8](https://taoofmac.com/space/notes/2026/08/08/1200) — 2026-08-08
 - [Marked Down](https://taoofmac.com/space/blog/2026/07/21/1840) — 2026-07-21
 - [Notes for July 13–19](https://taoofmac.com/space/notes/2026/07/19/1500) — 2026-07-19
 

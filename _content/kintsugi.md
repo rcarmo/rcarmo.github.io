@@ -5,45 +5,45 @@ section: agents
 status: experimental
 created: 2026-10-09
 logo: assets/logos-opt/kintsugi.png
-tagline: Self-hosted coding-agent workspaces with VS Code, draw.io and native AMD64/ARM64 support.
+tagline: Runs coding agents on your own server, with your choice of model providers and tools for checking their work.
 ---
 
 ## About
-Kintsugi is an experimental fork of [AgentsInTheCloud](https://github.com/lucasmeijer/AgentsInTheCloud) for working with coding agents on self-hosted infrastructure. Its web interface brings together agent conversations, workspace files, Git changes and tools, with embedded VS Code and draw.io editing and previews.
+Kintsugi runs coding agents on your own server, with your choice of model providers and tools for checking their work. It is an opinionated fork of Lucas Meijer's [AgentsInTheCloud](https://github.com/lucasmeijer/AgentsInTheCloud), named after the Japanese art of repairing pottery with gold. Its web interface brings together agent conversations, workspace files, Git changes, terminals, embedded VS Code and draw.io editing, and previews.
 
-It adds per-agent plans, delegated work, workspace resource monitoring and controls for reaching private services.
+The fork adds per-agent plans, code mode and subagents, workspace resource monitoring, a credential catalogue, private-network access controls, shared MCP connections and an opt-in token optimiser.
 
 ## How it works
-A Bun server manages workspaces and agent sessions on a dedicated Linux Docker host. Workspace modules provide agents, tools and views. WebSocket live updates have a per-browser SSE fallback.
+A Bun server on a dedicated Linux Docker host provisions a container for each workspace and runs agent sessions in it. Browsers get live updates over WebSocket, with an SSE fallback that can be chosen per browser for clients that cannot hold a WebSocket open.
 
-An instance credential catalogue grants access per workspace template. Agents receive placeholders; an egress proxy substitutes credentials for the configured destination. Private-network access requires exact host and port grants, separately from Git-host credentials. HTTP/OAuth MCP connections can be shared selectively; stdio servers stay bound to a workspace.
+Credentials live in an instance catalogue and are granted per workspace template. Agents only see placeholders; an egress proxy substitutes the real value for the configured destination. Private-network access needs exact host and port grants, separately from Git-host credentials. HTTP and OAuth MCP connections can be shared with selected workspaces; stdio servers stay bound to one workspace.
 
-Versioned AMD64 and ARM64 images support pinned updates and host-updater rollback. Updates interrupt running workspaces, so finish active work first.
+Releases publish native AMD64 and ARM64 images. A host updater installs them, with version pins and rollback. Updates interrupt running workspaces.
 
 ## Features
 ### Coding-agent workspaces
-Plans, code mode, subagents, background work and full-text agent-history search.
+Per-agent plans, code mode with slash templates, subagents, a Background view for delegated work and full-text search over agent history.
 
 ### VS Code and draw.io
-Embedded code editing, diagram editing and previews, tables and read-only Office document views.
+Embedded code and diagram editing, previews, CSV/TSV tables and read-only DOCX, Excel/ODS and PPTX views.
 
 ### Workspace monitoring
-CPU, RAM, swap and task limits, with resource charts and out-of-memory diagnostics.
+RAM, swap, CPU and task limits, out-of-memory protection, and CPU, RAM and I/O charts collected even when no browser is open.
 
 ### Credentials and networking
-Per-template credential grants, proxy-side substitution and exact private host/port permissions. GitHub, GitLab, Bitbucket and Gitea connections.
+Per-template credential grants with proxy-side substitution and exact private host and port permissions. Git connections for GitHub, GitLab.com, Bitbucket Cloud and Gitea.
 
 ### Optional token optimisation
-Context pruning, learned facts and tool suggestions are off by default. Basic mode adds no model calls; model-assisted cost and quality effects are unmeasured.
+A TypeScript port of Microsoft's TokenEconomizer for context pruning, learned facts and loop detection, off by default. Basic mode makes no extra model calls; the cost and quality effects of the model-assisted mode have not been measured.
 
 ### MCP connections
-Shared HTTP/OAuth connections with per-workspace agent restrictions, workspace-bound stdio servers and bounded result recall.
+HTTP and OAuth servers shared across workspaces with per-workspace agent restrictions, workspace-bound stdio servers and bounded result recall.
 
 ### Deployment controls
-Native AMD64/ARM64 images, configurable release sources, version pins and rollback.
+Native AMD64 and ARM64 images, configurable release sources, version pins and rollback.
 
 ### Optional management API
-Disabled by default, with scoped bearer tokens and TLS for non-loopback listeners. It does not expose agent prompting, terminals or commands.
+A JSON API, disabled by default, with scoped bearer tokens and TLS required on non-loopback listeners. It does not expose agent prompting, terminals or commands.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
@@ -117,4 +117,8 @@ Disabled by default, with scoped bearer tokens and TLS for non-loopback listener
 </svg>
 
 ## Posts
+- [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
+- [Apple Shoots Itself on Foot, Agentic Edition](https://taoofmac.com/space/blog/2026/11/28/1108) — 2026-11-28
+- [Notes for November 14–21](https://taoofmac.com/space/notes/2026/11/21/1704) — 2026-11-21
+- [Notes for October 12-17](https://taoofmac.com/space/notes/2026/10/17/1740) — 2026-10-17
 - [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10

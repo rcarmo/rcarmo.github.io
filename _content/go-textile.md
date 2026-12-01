@@ -16,7 +16,7 @@ The parser aims for parity with php-textile and passes all of its vendored fixtu
 ## How it works
 Input is scanned rune by rune, without regex-heavy parsing. Block parsing handles headings, paragraphs, blockquotes, code, lists, tables, definition lists and HTML blocks; inline parsing then handles emphasis, links, images, footnotes, attributes and glyph substitution before rendering.
 
-`TextileToHtml` uses the default options. `TextileToHtmlWithOptions` selects restricted or lite parsing, HTML5 or XHTML output, link and image prefixes, raw blocks and glyph handling. The fixture tests run with `go test ./...` and can be filtered or limited for focused runs.
+`TextileToHtml` uses the default options. `TextileToHtmlWithOptions` selects restricted or lite parsing, HTML5 or XHTML output, link and image prefixes, raw blocks and glyph handling.
 
 ## Features
 ### Block syntax
@@ -35,7 +35,10 @@ HTML sanitisation and URL scheme allowlisting, with a separate lite mode for min
 HTML5 or XHTML void tags, link relationships, URL prefixes, optional raw HTML blocks and glyph control.
 
 ### Fixture-driven tests
-Vendored php-textile fixtures from a pinned upstream commit, with filters and limits for focused runs.
+Vendored php-textile fixtures from a pinned upstream commit, run with `go test ./...` and filtered or limited by environment variables.
+
+## Posts
+- [Notes for February 8-15](https://taoofmac.com/space/notes/2026/02/15/1530) — 2026-02-15
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">

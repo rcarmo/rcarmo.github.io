@@ -2,33 +2,37 @@
 section: networking
 status: stable
 created: 2025-11-21
-tagline: LLM-powered RSS digest -- full-text extraction, runs on a Raspberry Pi.
+tagline: Turns RSS, Atom and Mastodon sources into AI-summarised topic bulletins, published as HTML and RSS.
 logo: assets/logos-opt/feed-summarizer.png
 ---
 
 ## About
-Cron-job RSS/Atom summarizer. Fetches feeds, extracts full article text with readability-lxml, batches prompts to Azure OpenAI, and writes static HTML and JSON digests. No daemon, no database. Powers feeds.carmo.io.
+Feed Summarizer is an `asyncio`-based Python service that fetches RSS/Atom (and optionally Mastodon) sources, stores raw items in SQLite, summarises them with Azure OpenAI, groups the summaries into topic bulletins and publishes each bulletin as an HTML page and an RSS entry. It powers feeds.carmo.io, and started as a Node-RED flow for personal use before becoming a Python script.
 
 ## How it works
-The fetcher pulls feed entries, fetches linked pages when needed, and uses readability-lxml to extract the article body. Summaries are generated via Azure OpenAI, then published as static HTML and JSON output. Add it to crontab and forget it.
+The pipeline runs in four stages: fetch, summarise, publish and upload. The fetcher polls feeds concurrently with conditional requests (ETag and Last-Modified) and backs off on errors. The summariser sends new items to Azure OpenAI in batches, and the publisher renders the bulletins into a local `public/` tree, which can then be synced to Azure Blob Storage static website hosting.
+
+`python main.py run` does one full pass and can be called from cron. `python main.py scheduled` keeps running and triggers the pipeline at the times listed in `feeds.yaml`, in a configured timezone.
 
 ## Features
-### 📰 Full-text extraction
-readability-lxml extracts the article body, not just the RSS description.
+### 📰 Reader mode
+Optional full-text extraction with readability-lxml, and GitHub README enrichment for repository links, to give the model more context than the feed description.
 
-### 🤖 Azure OpenAI summarisation
-Uses the OpenAI Python client against Azure OpenAI for async summarisation.
+### 🧹 Duplicate merging
+SimHash, with an optional BM25/FTS5 fallback, merges near-duplicate summaries and keeps every source link.
 
-### ⏰ Cron-friendly
-One Python script, no daemon.
+### 📄 HTML and RSS output
+Bulletins are rendered as responsive HTML and RSS 2.0 feeds, with optional passthrough feeds of raw items.
 
-### 📄 Static output
-Writes both HTML and JSON digests for publishing.
+### ☁️ Azure publishing
+Uploads skip unchanged files by MD5 and can delete remote files that no longer exist locally. OpenTelemetry traces can be exported to Azure Application Insights.
 
 ## Posts
 - [Notes for September 13-20](https://taoofmac.com/space/notes/2026/09/20/1800) — 2026-09-20
 - [Seizing The Means Of Production (Again)](https://taoofmac.com/space/notes/2026/02/01/1940) — 2026-02-01
 - [My Rube Goldberg RSS Pipeline](https://taoofmac.com/space/blog/2026/01/17/2130) — 2026-01-17
+- [How I Manage My Personal Infrastructure in 2026](https://taoofmac.com/space/blog/2026/01/09/1900) — 2026-01-09
+- [Notes for December 25-31](https://taoofmac.com/space/notes/2025/12/31/1830) — 2025-12-31
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">
@@ -80,38 +84,38 @@ Writes both HTML and JSON digests for publishing.
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
   <text x="120" y="56" text-anchor="middle" class="label">RSS / Atom / Mastodon</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">OPML + config</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">feeds.yaml</text>
 
   <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
   <text x="360" y="56" text-anchor="middle" class="label">Fetcher</text>
-  <text x="360" y="74" text-anchor="middle" class="sub">asyncio workers</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">conditional GET · reader mode</text>
 
   <rect x="270" y="118" width="180" height="60" rx="8" class="box"/>
   <text x="360" y="144" text-anchor="middle" class="label">SQLite</text>
-  <text x="360" y="162" text-anchor="middle" class="sub">articles + state</text>
+  <text x="360" y="162" text-anchor="middle" class="sub">raw items + state</text>
 
   <rect x="510" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="600" y="56" text-anchor="middle" class="label">Summarizer</text>
-  <text x="600" y="74" text-anchor="middle" class="sub">LLM-powered</text>
+  <text x="600" y="56" text-anchor="middle" class="label">Summariser</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">batches · SimHash merge</text>
 
   <rect x="510" y="118" width="180" height="60" rx="8" class="box-indigo"/>
-  <text x="600" y="144" text-anchor="middle" class="label">LLM provider</text>
-  <text x="600" y="162" text-anchor="middle" class="sub">OpenAI / Anthropic / local</text>
+  <text x="600" y="144" text-anchor="middle" class="label">Azure OpenAI</text>
+  <text x="600" y="162" text-anchor="middle" class="sub">summaries</text>
 
   <rect x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
   <text x="840" y="56" text-anchor="middle" class="label">Publisher</text>
-  <text x="840" y="74" text-anchor="middle" class="sub">Atom feed output</text>
+  <text x="840" y="74" text-anchor="middle" class="sub">HTML + RSS 2.0 bulletins</text>
 
   <rect x="750" y="118" width="180" height="60" rx="8" class="box-slate"/>
   <text x="840" y="144" text-anchor="middle" class="label">Azure Blob</text>
-  <text x="840" y="162" text-anchor="middle" class="sub">optional upload</text>
+  <text x="840" y="162" text-anchor="middle" class="sub">optional static website</text>
 
   <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M360,90 L360,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M450,148 L466,148 Q480,148 480,134 L480,74 Q480,60 494,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M600,90 L600,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M840,90 L840,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
-  <text x="480" y="198" text-anchor="middle" class="sub">asyncio pipeline — fetch → summarize → publish → upload</text>
+  <text x="480" y="198" text-anchor="middle" class="sub">asyncio pipeline - fetch, summarise, publish, upload</text>
 </svg>

@@ -1,39 +1,16 @@
 {
+  "title": "Spec-driven build of a live disk usage sunburst, in Bun and SwiftUI",
   "nodes": [
-    {
-      "id": "ai-spec",
-      "label": "AI spec",
-      "sub": "structured comments",
-      "column": 0,
-      "row": 0,
-      "tag": "web"
-    },
-    {
-      "id": "copilot",
-      "label": "Copilot",
-      "sub": "code generation",
-      "column": 1,
-      "row": 0,
-      "tag": "external"
-    },
-    {
-      "id": "swiftui",
-      "label": "SwiftUI",
-      "sub": "treemap app",
-      "column": 2,
-      "row": 0,
-      "tag": "web"
-    }
+    { "id": "spec", "label": "SPEC.md", "sub": "written spec", "tag": "input", "column": 0, "row": 0 },
+    { "id": "copilot", "label": "Copilot", "sub": "code generation", "tag": "external", "column": 1, "row": 0 },
+    { "id": "bun", "label": "Bun app", "sub": "scan · watch · SSE", "tag": "backend", "column": 2, "row": 0 },
+    { "id": "browser", "label": "Browser", "sub": "SVG sunburst", "tag": "web", "column": 3, "row": 0 },
+    { "id": "swiftui", "label": "SwiftUI app", "sub": "FSEvents · Canvas", "tag": "output", "column": 2, "row": 1 }
   ],
   "edges": [
-    {
-      "from": "ai-spec",
-      "to": "copilot"
-    },
-    {
-      "from": "copilot",
-      "to": "swiftui"
-    }
-  ],
-  "title": ""
+    { "from": "spec", "to": "copilot", "accent": true },
+    { "from": "copilot", "to": "bun" },
+    { "from": "copilot", "to": "swiftui" },
+    { "from": "bun", "to": "browser", "label": "SSE", "accent": true }
+  ]
 }

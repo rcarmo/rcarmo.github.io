@@ -3,33 +3,30 @@ section: cloud-infra
 status: active
 created: 2026-04-27
 logo: assets/logos-opt/go-dance.png
-tagline: Local-first private CA for homelabs -- ACME, single binary, step-ca embedded.
+tagline: A simple private certificate authority for LAN and homelab use, wrapping an embedded step-ca.
 ---
 
 ## About
-`dance` is a small private certificate authority for LAN and homelab use. A single Go binary wraps an embedded `step-ca` backend and exposes a browser-friendly landing page, a password-protected admin UI, and an ACME endpoint -- so Caddy and other ACME clients enrol without any extra plumbing.
+`dance` is a small private certificate authority for LAN and homelab use. A single Go binary embeds a `step-ca` authority and adds a landing page for installing the root certificate, a password-protected admin UI and an ACME endpoint, so Caddy and other ACME clients can get certificates for local services. It is an early scaffold: the pieces below work, and richer enrolment and policy workflows are still to come.
 
 ## How it works
-`step-ca` runs in-process, writing to SQLite. `dance` fronts it with session-authenticated admin routes, a certificate inventory view, passive revocation, and EAB token management. Root certificate onboarding pages handle macOS, iOS, and other platforms. Everything is a single binary launched with environment variables.
+`step-ca` runs in-process from a standard `ca.json`, keeping its own certificate database. `dance` keeps admins and audit events in a separate SQLite file and reads the CA database to list recently issued certificates. Configuration is through `DANCE_*` environment variables; when no embedded authority is configured, ACME requests can be proxied to an external `step-ca`. An HTTPS enrolment API with scoped bearer credentials, described through OpenAPI and `llms.txt`, lets agents and scripts manage enrolment.
 
 ## Features
 ### 🔐 Embedded private CA
-`step-ca` runs in-process; no separate daemon needed.
+`step-ca` runs inside the same process, so there is no separate daemon to manage.
 
 ### 📜 ACME endpoint
-Compatible with Caddy, certbot, and any RFC 8555 client.
+Local services enrol through ACME. EAB tokens for the ACME provisioners are created and deleted from the admin UI.
 
 ### 🖥 Admin UI
-Certificate inventory, revocation, EAB token creation -- all in-browser.
+Root fingerprint and validity, recent certificate inventory, certificate detail pages and revocation.
 
 ### 📲 Trust onboarding
-Root cert download pages for macOS, iOS, and generic platforms.
+Per-platform pages for installing the root certificate on macOS, iOS, Windows and Linux, including an Apple `.mobileconfig` profile and a PowerShell script.
 
-### 🗄 SQLite state
-Audit log and admin state in a single local file.
-
-### 📦 Single binary
-`go build ./cmd/dance` -- one file, no runtime deps.
+### 📦 Release builds
+Linux and Windows binaries for AMD64 and ARM64, `linux/amd64` and `linux/arm64` container images, and a Nix flake. There are no macOS release builds.
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">

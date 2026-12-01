@@ -1,25 +1,22 @@
 {
-  "title": "DeepSeek V4 Flash inference — pure Go, AVX2 + CUDA PTX",
+  "title": "Sparse MoE inference in Go -- memory-mapped GGUF weights, CPU SIMD and optional GPU backends",
   "nodes": [
-    { "id": "model",    "label": "Safetensors weights", "sub": "128 GB Q2 via mmap",       "tag": "input",      "column": 0, "row": 0 },
-    { "id": "engine",   "label": "Inference engine",     "sub": "43-layer pipeline",        "tag": "processing", "column": 1, "row": 0,
+    { "id": "model",   "label": "GGUF weights",     "sub": "DeepSeek V4 Flash · 128 GB", "tag": "input",      "column": 0, "row": 0 },
+    { "id": "engine",  "label": "Inference engine", "sub": "43 transformer layers",   "tag": "processing", "column": 1, "row": 0,
       "children": [
-        { "id": "attn",  "label": "MLA Attention", "sub": "LoRA + KV cache",  "tag": "processing" },
-        { "id": "moe",   "label": "MoE FFN",       "sub": "256 experts top-6", "tag": "processing" },
-        { "id": "hc",    "label": "Hyper-conn",     "sub": "4-stream mixing",   "tag": "processing" }
+        { "id": "attn", "label": "MLA",        "sub": "latent attention", "tag": "processing" },
+        { "id": "moe",  "label": "MoE experts", "sub": "top-4 or top-6",  "tag": "processing" }
       ]
     },
-    { "id": "compute",  "label": "Compute backends",    "sub": "",                         "tag": "backend",    "column": 2, "row": 0,
-      "children": [
-        { "id": "avx",   "label": "AVX2/NEON",  "sub": "SIMD GEMM",    "tag": "processing" },
-        { "id": "cuda",  "label": "CUDA PTX",    "sub": "GPU kernels",   "tag": "infra" }
-      ]
-    },
-    { "id": "api",      "label": "OpenAI API",           "sub": "/v1/chat/completions",     "tag": "output",     "column": 3, "row": 0 }
+    { "id": "cpu",     "label": "CPU kernels",      "sub": "AVX2 · NEON assembly",    "tag": "backend",    "column": 2, "row": 0 },
+    { "id": "gpu",     "label": "GPU backends",     "sub": "CUDA · Vulkan · Metal",   "tag": "infra",      "column": 2, "row": 1 },
+    { "id": "out",     "label": "CLI and server",   "sub": "ds4chat · ds4server",     "tag": "output",     "column": 3, "row": 0 }
   ],
   "edges": [
-    { "from": "model",   "to": "engine",  "label": "mmap", "accent": true },
-    { "from": "engine",  "to": "compute" },
-    { "from": "compute", "to": "api",     "accent": true }
+    { "from": "model",  "to": "engine", "label": "mmap", "accent": true },
+    { "from": "engine", "to": "cpu" },
+    { "from": "engine", "to": "gpu" },
+    { "from": "cpu",    "to": "out", "accent": true },
+    { "from": "gpu",    "to": "out" }
   ]
 }

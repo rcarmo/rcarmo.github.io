@@ -1,68 +1,73 @@
 {
-  "title": "Docker sandbox for coding agents with shared workspace",
+  "title": "Coding-agent sandbox with opt-in SSH, RDP and Docker-in-Docker",
   "nodes": [
     {
-      "id": "agent",
-      "label": "Agent CLI",
-      "sub": "claude / toad / aider",
+      "id": "client",
+      "label": "Remote client",
+      "sub": "SSH · mosh · RDP",
       "tag": "input",
       "column": 0,
       "row": 0
     },
     {
+      "id": "webterm",
+      "label": "webterm",
+      "sub": "browser terminal",
+      "tag": "web",
+      "column": 0,
+      "row": 1
+    },
+    {
       "id": "container",
-      "label": "Docker container",
-      "sub": "isolated sandbox",
+      "label": "agentbox container",
+      "sub": "Debian stable · opt-in services",
       "tag": "infra",
       "column": 1,
       "row": 0,
       "children": [
         {
+          "id": "agents",
+          "label": "Agents",
+          "sub": "Copilot · Pi",
+          "tag": "processing"
+        },
+        {
           "id": "tools",
-          "label": "Dev tools",
-          "sub": "git \u00b7 bun \u00b7 python",
+          "label": "Tools",
+          "sub": "gh · bun · uv",
           "tag": "state"
         },
         {
-          "id": "shell",
-          "label": "Shell",
-          "sub": "bash + tmux",
-          "tag": "state"
+          "id": "dind",
+          "label": "Docker",
+          "sub": "privileged",
+          "tag": "backend"
         }
       ]
     },
     {
       "id": "workspace",
-      "label": "Shared workspace",
-      "sub": "bind-mounted volume",
+      "label": "/workspace",
+      "sub": "mounted project folder",
       "tag": "artifacts",
       "column": 2,
       "row": 0
-    },
-    {
-      "id": "webterm",
-      "label": "webterm",
-      "sub": "browser terminal UI",
-      "tag": "web",
-      "column": 0,
-      "row": 1
     }
   ],
   "edges": [
     {
-      "from": "agent",
+      "from": "client",
       "to": "container",
       "accent": true
     },
     {
-      "from": "container",
-      "to": "workspace"
+      "from": "webterm",
+      "to": "container"
     },
     {
-      "from": "webterm",
-      "to": "container",
-      "accent": true,
-      "label": "SSH/exec"
+      "from": "container",
+      "to": "workspace",
+      "accent": true
     }
   ]
 }

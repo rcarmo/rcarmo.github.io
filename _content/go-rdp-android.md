@@ -4,35 +4,37 @@ repo: rcarmo/go-rdp-android
 section: remote-access
 status: experimental
 created: 2026-04-30
-tagline: Native Android RDP server -- screen sharing without ADB, built on go-rdp
+tagline: Native Android RDP server experiment in Kotlin and Go, without ADB as the runtime architecture.
 logo: assets/logos-opt/go-rdp-android.png
 ---
 
 ## About
-An Android RDP server experiment that explores how far a normal installed app can go toward exposing the Android screen over RDP without relying on ADB as the runtime architecture. Built in Kotlin with a Go core via gomobile, reusing the [go-rdp](go-rdp) protocol stack for the RDP wire format. Screen capture uses MediaProjection; input injection uses the Accessibility Service API.
+go-rdp-android explores how far a normal installed Android app can go toward exposing the Android screen over RDP without relying on ADB. It is written in Kotlin and Go, with a Go RDP server core bridged into the app through gomobile and built on [go-rdp](go-rdp) as the original protocol implementation and reference. Screen capture uses MediaProjection and input goes through an AccessibilityService.
+
+It is a CI-first prototype. GitHub Actions builds the APK, runs it in an Android emulator, connects FreeRDP to it with RDP, TLS and NLA security, and checks screenshots and input. Physical devices and Microsoft Remote Desktop have not been validated yet, and the README says it should not be exposed to untrusted networks.
 
 ## How it works
-The Kotlin app hosts a foreground service that acquires a MediaProjection virtual display for screen capture. Frames are handed to the Go RDP encoder (linked via gomobile) which handles the RDP protocol, bitmap compression, and client sessions. Input events from RDP clients are translated into Android accessibility actions -- taps, swipes, and key presses -- through a bound AccessibilityService. No root, no ADB tunnel required.
+The Kotlin app runs a foreground service that captures the screen through a MediaProjection virtual display and passes RGBA frames to the Go server core. The core handles the RDP connection sequence, TLS and NLA authentication, and sends frames as RDPGFX Planar updates, falling back to 24-bit bitmap tiles for clients without RDPGFX. Unchanged tiles are skipped, and an adaptive capture interval plus bounded queues drop or coalesce frames when the client falls behind. Mouse, keyboard and touch events from the client become Accessibility gestures, which are more limited than shell or ADB input injection.
 
 ## Features
 
-### 📱 No ADB required
-Runs as a normal installed Android app -- no root, no developer mode, no USB tunnel.
+### 📱 Installed app
+Runs as a normal Android app with no root and no developer mode; the user grants screen capture and accessibility access.
 
-### 🔗 go-rdp core
-Reuses [go-rdp](go-rdp)'s protocol stack via gomobile -- RDP encoding, session management, bitmap compression.
+### 🔗 Go server core
+TPKT, X.224, MCS and GCC handling, TLS and Hybrid/NLA authentication, failed-login lockout and a persistent TLS certificate, bound into Android with gomobile.
 
 ### 🖥 MediaProjection capture
-System-level screen capture through Android's MediaProjection API.
+Screen capture through Android's MediaProjection API, with an optional downscale mode. Protected content cannot be captured.
 
-### 👆 Accessibility input injection
-RDP mouse/keyboard events translated to Android taps, swipes, and keys via AccessibilityService.
+### 👆 Accessibility input
+Pointer taps and drags and RDPEI touch contacts become Accessibility gestures. Keyboard text and secondary buttons are still limited.
 
 ### 🧪 Desktop mock server
-Includes a standalone Go mock for testing RDP clients without an Android device.
+A standalone Go mock server and a scriptable probe client test the RDP path without an Android device.
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 178">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -77,37 +79,31 @@ Includes a standalone Go mock for testing RDP clients without an Android device.
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="968" height="178" class="bg" rx="8"/>
+  <rect width="720" height="202" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">RDP client</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">any standard client</text>
+  <text x="120" y="56" text-anchor="middle" class="label">MediaProjection</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">Kotlin service · RGBA</text>
 
-  <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect x="274" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="364" y="56" text-anchor="middle" class="label">Android app</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">Kotlin foreground service</text>
-  <rect x="278" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Media capture</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">MediaProjection</text>
-  <rect x="368" y="98" width="82" height="48" rx="6" class="box-purple"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Accessibility</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">input injection</text>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text x="360" y="56" text-anchor="middle" class="label">Go server core</text>
+  <text x="360" y="74" text-anchor="middle" class="sub">gomobile · TLS · NLA</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text x="608" y="56" text-anchor="middle" class="label">go-rdp core</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">gomobile · RDP encoder</text>
+  <rect x="510" y="30" width="180" height="60" rx="8" class="box-indigo"/>
+  <text x="600" y="56" text-anchor="middle" class="label">RDP client</text>
+  <text x="600" y="74" text-anchor="middle" class="sub">tested with FreeRDP</text>
 
-  <rect x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="848" y="56" text-anchor="middle" class="label">Android screen</text>
-  <text x="848" y="74" text-anchor="middle" class="sub">display + touch events</text>
+  <rect x="510" y="118" width="180" height="60" rx="8" class="box-orange"/>
+  <text x="600" y="144" text-anchor="middle" class="label">Accessibility</text>
+  <text x="600" y="162" text-anchor="middle" class="sub">client input as gestures</text>
 
-  <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <text x="242" y="54" text-anchor="middle" class="sub">RDP</text>
-  <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path d="M698,60 L758,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text x="240" y="54" text-anchor="middle" class="sub">frames</text>
+  <path d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <text x="480" y="54" text-anchor="middle" class="sub">RDP</text>
+  <path d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L510,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
 
-  <text x="484" y="174" text-anchor="middle" class="sub">Native Android RDP server — Kotlin + Go via gomobile</text>
+  <text x="360" y="198" text-anchor="middle" class="sub">Android RDP server prototype -- Kotlin capture and input around a Go server core bound with gomobile</text>
 </svg>
 
 ## Posts

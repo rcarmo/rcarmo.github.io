@@ -9,33 +9,27 @@ tagline: Local finite-choice decisions with Gemma -- yes/no probabilities, named
 ---
 
 ## About
-Go System One uses Gemma 4 12B to answer questions with a fixed set of allowed outcomes. Give it a support ticket and it can estimate whether it is urgent, choose a team and score its severity, returning probabilities rather than a free-form explanation.
+Go System One uses Gemma 4 12B to answer questions with a fixed set of allowed outcomes: yes/no probabilities, named choices and ordered scores. Given a support ticket, for example, it can estimate whether it is urgent, pick a team and score its severity, returning a probability distribution over the allowed answers.
 
-It implements a Jev-like decision interface using a Gemma checkpoint, not Jev weights. A native Go runtime handles inference, with CPU/SIMD execution and NVIDIA PTX loaded through the driver API. The NVIDIA runtime needs neither cgo nor a CUDA toolkit; model files are downloaded separately under the Gemma licence.
+It applies a Jev-like decision interface to a pinned Gemma checkpoint; it does not load Jev weights or claim parity with a released Jev model. Inference runs in a native Go runtime, on CPU with SIMD or on NVIDIA GPUs through hand-tuned PTX kernels loaded via the driver API, without cgo, llama.cpp or a CUDA toolkit. On an RTX 3060 the pinned benchmark request has a median of 72.80 ms. Model files are downloaded separately under the Gemma licence.
 
 ## How it works
-The caller supplies context, instructions and the allowed answers. The server validates the request and compiles those answers into a tree of token sequences. Gemma scores the permitted paths, reusing shared prefixes rather than generating arbitrary text and trying to parse it afterwards.
+The caller supplies context, instructions and the allowed answers. The server validates the request and compiles those answers into a tree of token sequences, and Gemma scores only the paths in that tree, reusing prompt state and shared prefixes.
 
-The API normalises scores over the supplied candidates. A choice returns the winning label and its distribution; an ordered score returns the expected level, which can be fractional. A `noul` question returns the probability of yes. These probabilities describe the model's preference among the allowed answers, not calibrated estimates of correctness.
+Scores are normalised over the supplied candidates. A choice returns the winning label and its distribution; an ordered score returns the expected level, which can be fractional; a `noul` question returns the probability of yes. These are the model's preferences among the allowed answers and are not calibrated against real-world correctness. Confidence values follow a public approximation whose parity with TypeSafe's is unverified.
 
 ## Features
 ### Typed questions
-`POST /v1/systemone` accepts one state and `noul`, `choice` or `score` questions, including structured descriptions of the choices.
+`POST /v1/systemone` accepts one state and TypeSafe-style `noul`, `choice` or `score` questions, including structured descriptions of the choices.
 
 ### Batch decisions
 `POST /v1/decision` evaluates independent contexts against boolean and enum fields, with automatic or explicit tree scoring.
 
 ### Native Go inference
-CPU/SIMD and NVIDIA execution for the pinned Gemma checkpoint. The runtime does not depend on llama.cpp.
-
-### Shared-prefix scoring
-Reuses prompt state and shared candidate prefixes while scoring the allowed answer sequences.
+CPU/SIMD and NVIDIA execution for the pinned Gemma checkpoint, checked against a CPU oracle and llama.cpp reference results.
 
 ### Browser playground
-An embedded web UI for both APIs, showing answers, candidate distributions and request timings in light or dark mode.
-
-### Explicit limits
-Confidence uses local approximations and is not verified against TypeSafe's formulas. Matching its question types does not reproduce Jev's training or calibration; decisions still need evaluation against the intended task.
+An embedded web UI for both APIs, showing answers, candidate distributions and request timings.
 
 ## Gallery
 - [Decision playground](assets/screenshots/go-system-one/playground.png) -- Noul, Choice and Score results with candidate probabilities

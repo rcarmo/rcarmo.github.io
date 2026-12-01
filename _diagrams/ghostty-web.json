@@ -1,39 +1,14 @@
 {
+  "title": "Ghostty's VT parser in the browser; the host application supplies the PTY transport",
   "nodes": [
-    {
-      "id": "browser",
-      "label": "Browser",
-      "sub": "xterm.js",
-      "column": 0,
-      "row": 0,
-      "tag": "web"
-    },
-    {
-      "id": "typescript",
-      "label": "TypeScript",
-      "sub": "WS bridge",
-      "column": 1,
-      "row": 0,
-      "tag": "scripting"
-    },
-    {
-      "id": "ghostty-pty",
-      "label": "Ghostty PTY",
-      "sub": "native process",
-      "column": 2,
-      "row": 0,
-      "tag": "processing"
-    }
+    { "id": "host", "label": "Host app", "sub": "PTY · WebSocket", "tag": "external", "column": 0, "row": 0 },
+    { "id": "wasm", "label": "Ghostty WASM", "sub": "VT parser · state", "tag": "processing", "column": 1, "row": 0 },
+    { "id": "api", "label": "Terminal API", "sub": "xterm.js-compatible", "tag": "scripting", "column": 2, "row": 0 },
+    { "id": "renderer", "label": "Renderer", "sub": "Canvas2D default", "tag": "web", "column": 3, "row": 0 }
   ],
   "edges": [
-    {
-      "from": "browser",
-      "to": "typescript"
-    },
-    {
-      "from": "typescript",
-      "to": "ghostty-pty"
-    }
-  ],
-  "title": ""
+    { "from": "host", "to": "wasm", "label": "output", "accent": true },
+    { "from": "wasm", "to": "api" },
+    { "from": "api", "to": "renderer", "accent": true }
+  ]
 }

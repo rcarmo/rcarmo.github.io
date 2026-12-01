@@ -7,18 +7,18 @@ tagline: ZMK configuration for the GEIST Totem split keyboard, with four layers,
 ---
 
 ## About
-This repository builds custom ZMK firmware for the [GEIST Totem](https://github.com/GEIGEIGEIST/TOTEM) split keyboard with Seeeduino XIAO BLE controllers. The active user layout is `config/totem.keymap`; the larger keymap under `boards/shields/totem/` is the shield default.
+This repository builds custom ZMK firmware for the [GEIST Totem](https://github.com/GEIGEIGEIST/TOTEM) split keyboard with Seeeduino XIAO BLE controllers. The active layout is `config/totem.keymap`; the larger keymap under `boards/shields/totem/` is the shield default.
 
-The configuration provides four layers, mouse controls, sticky modifiers, Caps Word, NKRO, Bluetooth profile management and ZMK Studio support.
+The configuration has four layers, mouse controls, sticky modifiers, Caps Word, NKRO, three Bluetooth profiles and ZMK Studio support.
 
 ## How it works
-`config/totem.keymap` defines Base, Symbol, Navigation and Adjust layers. Pressing the Symbol and Navigation layer keys together activates Adjust through a conditional layer.
+`config/totem.keymap` defines Base, Symbol, Navigation and Adjust layers, with Symbol on the left thumb and Navigation on the right. Holding both activates Adjust through a conditional layer.
 
-GitHub Actions builds left, right and settings-reset UF2 images from `build.yaml`. Studio RPC is enabled on the left half, allowing live keymap changes over USB; the configuration keeps Studio locking enabled.
+Pushing a change makes GitHub Actions build left, right and settings-reset UF2 images from `build.yaml`. The left half is built with Studio RPC over USB, so the keymap can be edited live in the ZMK Studio web app without reflashing; Studio locking stays enabled, and the Adjust layer has a `&studio_unlock` key.
 
 ## Features
 ### Four-layer layout
-Base uses QWERTY. Symbol contains brackets and operators, Navigation combines arrows, numbers and mouse controls, and Adjust contains media, Bluetooth and function keys.
+Base uses QWERTY. Symbol has brackets and operators, Navigation combines arrows, numbers and mouse controls, and Adjust has media, Bluetooth and function keys.
 
 ### Mouse controls
 Navigation provides pointer movement, buttons and scrolling through ZMK's pointing support.
@@ -27,13 +27,13 @@ Navigation provides pointer movement, buttons and scrolling through ZMK's pointi
 One-shot modifiers use quick release and a one-second timeout. Caps Word continues through underscore, minus and backspace.
 
 ### ZMK Studio
-The left-half build includes Studio RPC over USB UART. Studio locking remains enabled in `config/totem.conf`.
+The left-half build includes Studio RPC over USB UART. Studio locking is enabled in `config/totem.conf`.
 
 ### NKRO and Bluetooth
-NKRO is enabled, with commands for Bluetooth profile selection, clearing pairings and switching output between USB and Bluetooth.
+NKRO is enabled, and the Adjust layer selects one of three Bluetooth profiles or clears the current pairing.
 
-### Reproducible firmware
-The build matrix produces separate left/right UF2 files plus settings-reset firmware for recovery.
+### Settings reset
+The build matrix produces a settings-reset image alongside the left and right halves, for recovery before reflashing.
 
 ## Gallery
 - [Base layer](assets/screenshots/zmk-config-totem/layer-base.png) — QWERTY, modifiers and thumb keys

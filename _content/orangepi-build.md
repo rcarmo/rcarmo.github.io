@@ -2,28 +2,36 @@
 section: retro-embedded
 status: active
 created: 2026-03-01
-tagline: Debian image builder for Orange Pi 6 Plus — Cix P1 SoC patches on top of the official build system.
+tagline: Orange Pi 6 Plus patches for the official Orange Pi build system, for building Debian images.
 logo: assets/logos-opt/orangepi-build.png
 ---
 
 ## About
-Forked from [orangepi-xunlong/orangepi-build](https://github.com/orangepi-xunlong/orangepi-build). Carries patches for the Orange Pi 6 Plus (Cix P1 SoC) Debian image build, on top of the official Orange Pi build system that covers Allwinner, Rockchip, Starfive, and Cix boards.
+A fork of [orangepi-xunlong/orangepi-build](https://github.com/orangepi-xunlong/orangepi-build), the official Orange Pi build system, with patches for building Debian images for the Orange Pi 6 Plus (Cix P1 SoC). The changes cover Debian Trixie, the boot chain, first boot and GPU/NPU support; the background is in [The Orange Pi 6 Plus -- Building the Image](https://taoofmac.com/space/reviews/2026/04/11/1900#building-the-image).
 
 ## How it works
-The build system runs on Ubuntu 22.04 and cross-compiles a full Debian image for the target board. It handles U-Boot, kernel, device tree, rootfs assembly, and image packaging. The fork adds board-specific patches and configuration for the Orange Pi 6 Plus and its Cix P1 SoC — a newer addition to the Orange Pi lineup that isn't fully upstream yet.
+The build runs as root on an Ubuntu 22.04 host (an x86_64 VM works) and cross-compiles the kernel packages, then assembles a Debian root filesystem with `debootstrap` into a flashable image under `output/images/`. The board, kernel branch and release are chosen with `BOARD`, `BRANCH` and `RELEASE`; the Orange Pi 6 Plus server image uses `orangepi6plus`, `next` and `trixie`. Image customisations live in `userpatches/customize-image.sh`.
+
+Images are built by hand on a build host; pushing to the repository does not trigger a build.
 
 ## Features
 ### 🍊 Orange Pi 6 Plus
-Board-specific patches for the Cix P1 ARM SoC.
+Trixie, boot-chain, first-boot and GPU/NPU fixes for the Cix P1 board. GRUB defaults to Device Tree boot.
 
-### 📦 Full Debian images
-Produces ready-to-flash SD card or eMMC images with a working Debian userland.
+### 📦 Flashable images
+`BUILD_OPT=image` produces kernel packages and an uncompressed `.img` for writing to an SD card, with a `.sha` checksum where generated.
 
-### 🔧 Official build system
-Based on the well-maintained orangepi-build toolchain — same workflow as all other Orange Pi boards.
+### 🔧 Makefile helpers
+`make build` wraps `build.sh` for ordinary builds, and `make build-detached` runs it in the background with logs under `output/`.
+
+### 🗜️ EROFS support
+The shipped kernel configurations build EROFS in, with LZ4 compression, so separate EROFS images can be mounted after a kernel rebuild.
 
 ### 🖥 Multi-board support
-The upstream build system covers 20+ boards across Allwinner H6/H616/T527, Rockchip RK3399/RK3566/RK3588, Starfive JH7110, and Cix P1.
+The upstream build system covers about 25 boards across Allwinner (H6, H616, T527, A733), Rockchip (RK3399, RK3566, RK3588S, RK3588), Cix P1, Starfive JH7110 and Ky X1.
+
+## Posts
+- [The Orange Pi 6 Plus](https://taoofmac.com/space/reviews/2026/04/11/1900) — 2026-04-11
 
 ## Diagram
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 178">
@@ -74,32 +82,32 @@ The upstream build system covers 20+ boards across Allwinner H6/H616/T527, Rockc
   <rect width="968" height="178" class="bg" rx="8"/>
 
   <rect x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text x="120" y="56" text-anchor="middle" class="label">Kernel patches</text>
-  <text x="120" y="74" text-anchor="middle" class="sub">DTS · drivers · defconfig</text>
+  <text x="120" y="56" text-anchor="middle" class="label">Fork patches</text>
+  <text x="120" y="74" text-anchor="middle" class="sub">Cix P1 · userpatches</text>
 
   <rect x="262" y="22" width="204" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
   <rect x="274" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text x="364" y="56" text-anchor="middle" class="label">Build system</text>
-  <text x="364" y="74" text-anchor="middle" class="sub">cross-compile toolchain</text>
+  <text x="364" y="56" text-anchor="middle" class="label">build.sh</text>
+  <text x="364" y="74" text-anchor="middle" class="sub">Ubuntu 22.04 host</text>
   <rect x="278" y="98" width="82" height="48" rx="6" class="box-warm"/>
   <text x="319" y="119" text-anchor="middle" class="label" style="font-size:11px">Kernel</text>
-  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">6.x aarch64</text>
+  <text x="319" y="133" text-anchor="middle" class="sub" style="font-size:9px">debs</text>
   <rect x="368" y="98" width="82" height="48" rx="6" class="box-warm"/>
-  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">U-Boot</text>
-  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">bootloader</text>
+  <text x="409" y="119" text-anchor="middle" class="label" style="font-size:11px">Rootfs</text>
+  <text x="409" y="133" text-anchor="middle" class="sub" style="font-size:9px">debootstrap</text>
 
   <rect x="518" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text x="608" y="56" text-anchor="middle" class="label">SD card image</text>
-  <text x="608" y="74" text-anchor="middle" class="sub">bootable Armbian</text>
+  <text x="608" y="56" text-anchor="middle" class="label">Debian image</text>
+  <text x="608" y="74" text-anchor="middle" class="sub">output/images/</text>
 
   <rect x="758" y="30" width="180" height="60" rx="8" class="box-indigo"/>
   <text x="848" y="56" text-anchor="middle" class="label">Orange Pi 6 Plus</text>
-  <text x="848" y="74" text-anchor="middle" class="sub">RK3588 · 16 GB</text>
+  <text x="848" y="74" text-anchor="middle" class="sub">Cix P1 · SD card</text>
 
   <path d="M210,60 L274,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
   <path d="M454,60 L518,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <path d="M698,60 L758,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
   <text x="728" y="54" text-anchor="middle" class="sub">flash</text>
 
-  <text x="484" y="174" text-anchor="middle" class="sub">Orange Pi 6 Plus kernel and U-Boot patches</text>
+  <text x="484" y="174" text-anchor="middle" class="sub">Orange Pi 6 Plus Debian image build</text>
 </svg>
