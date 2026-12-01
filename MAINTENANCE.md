@@ -14,12 +14,28 @@ This is the handover runbook for `rcarmo.github.io`. Read it with `AGENTS.md`, w
 | `build.ts` | Builds the site into the project temp tree (`make paths` shows where). |
 | `diagram-render.ts` | `renderDiagram(graph)` turns diagram JSON into the site's SVG style. |
 | `convert-diagrams.ts` | One-off converter from old hand-drawn SVG to JSON. Not used for new diagrams. |
-| `audit-*.ts`, `typography.ts` | Link, style and diagram audits. |
-| `project-paths.ts`, `scripts/` | Temp-path resolution, run cleanup and profiling helpers. |
+| `audit-*.ts`, `typography.ts`, `prose-rules.ts` | Link, style and diagram audits. `prose-rules.ts` holds the copy lint rules used by `audit-style.ts`. |
+| `project-paths.ts`, `scripts/` | Temp-path resolution, run cleanup, profiling helpers and `setup.sh`. |
+| `package.json`, `bun.lock` | Pins Bun (`packageManager`) and Playwright. No runtime dependencies. |
 | `textile/`, `wisp/` | Legacy browser demos, published as they are. |
+| `.kintsugi/` | Kintsugi workspace setup (`setup.sh` runs `make setup`) and presentation rules (`AGENTS.md`). |
+| `.pi/skills/` | Agent skills. Pi reads them natively and Kintsugi discovers them there too; keep skills here, not in `.kintsugi/skills`. |
 | `AUDIT.md`, `POST-REFERENCE-REVIEW.md`, `REPOSITORY-REVIEW.md`, `CORRECTNESS-AUDIT.md` | Records of past reviews. Not published; update only when a new review supersedes them. |
 
 The default branch is `master`. Root Markdown files are not copied into the site.
+
+## Setup
+
+Run `make setup` once per machine. If `bun --version` differs from `packageManager` in `package.json` (1.4.5), it replaces the `bun` on `PATH` with that release from GitHub (using `sudo` when the directory is not writable). It then installs rsvg-convert and the Inter and JetBrains Mono fonts used by social cards (apt or Homebrew), runs `bun install` for Playwright and downloads Chromium into the project cache. CI reads the Bun version from the same field. In Kintsugi, `.kintsugi/setup.sh` runs it automatically for fresh workspaces.
+
+`make build` then `make serve` (default `PORT=8080`) previews the staged site over HTTP.
+
+Every temp, cache and output path comes from `make paths`. The commands below read it rather than assuming a host layout:
+
+```sh
+T=$(make -s paths | sed -n 's/^TMP_ROOT=//p')     # project temp root
+site=$(make -s paths | sed -n 's/^SITE_DIR=//p')  # staged site
+```
 
 ## Page format
 
@@ -67,7 +83,7 @@ done
 1. **Check it belongs.** Own repositories qualify. For a fork, compare it with its parent and include it only if most of the work is Rui's:
 
    ```sh
-   export GH_TOKEN="$GITHUB_PICLAW_BOT"
+   # Needs an authenticated gh: `gh auth login`, or GH_TOKEN exported from the host's GitHub token.
    gh api repos/rcarmo/<repo> --jq '{fork,parent:.parent.full_name,created_at,pushed_at}'
    gh api "repos/<parent>/compare/<parent-branch>...rcarmo:<branch>" --jq '{ahead_by,behind_by,files:(.files|length)}'
    ```
@@ -112,21 +128,24 @@ await Bun.write("_diagrams/<id>.svg", renderDiagram(g));'
 cat _diagrams/<id>.svg >> _content/<id>.md && printf '\n' >> _content/<id>.md
 ```
 
-The JSON, the SVG file and the inline copy must stay in step. To change a label, edit all three; do not regenerate a hand-drawn legacy diagram just to change one word. Child boxes are 82 px wide, so keep their subtitles short; `make audit-browser` reports any text overflow.
+The JSON is the source. The SVG file and the inline copy must be exactly what `renderDiagram` produces from it: to change anything, edit the JSON, re-render and replace both copies. `make audit` reports `svg-render-drift` for a hand-edited SVG and `inline-svg-drift` for a stale inline copy. Do not hand-edit SVGs; if a route or placement looks wrong, adjust `column`/`row` in the JSON or fix the renderer.
+
+The renderer draws each edge as a Z-shaped route through the gap between columns. When that route would cross another box, or the edge points to an earlier column, it tries each column gap in turn, then a channel below the spanned columns that enters the target from underneath. Backward edges enter low on the target's side so they do not merge with forward edges leaving its centre. Child boxes are 82 px wide, so keep their subtitles short; `make audit-browser` reports any text overflow.
 
 ## Validation
 
 Run everything into one disposable run directory:
 
 ```sh
-R=/workspace/tmp/rcarmo.github.io/runs/<purpose>/<YYYYMMDD>
+T=$(make -s paths | sed -n 's/^TMP_ROOT=//p')
+R=$T/runs/<purpose>/<YYYYMMDD>
 make PORTFOLIO_RUN_DIR=$R test build audit audit-browser
 ```
 
 Pass criteria:
 
-- 43 tests pass.
-- `style.json` has 0 errors and 0 fixes. Its warnings are advisories (about 54: fallback logos and older punctuation); a new page should add at most a fallback-logo warning.
+- 52 tests pass.
+- `style.json` has 0 errors and 0 fixes (`fix` findings are confident slop from `prose-rules.ts`). Its warnings are advisories; after the December 2026 copy review the only ones left are fallback logos (29). A new page should add at most a fallback-logo warning; review any other warning with the `copy-review` skill.
 - `diagrams.json` and `diagrams-browser.json` have 0 errors, warnings and review items.
 - The link audit reports all internal links OK.
 
@@ -155,11 +174,11 @@ for (const theme of ["light", "dark"] as const) {
 await browser.close(); server.stop(true);
 ```
 
-Run it after `make build`:
+Run it from the repository root after `make build`. `NODE_PATH` lets the script, which lives in the run directory, find the repository's Playwright:
 
 ```sh
 site=$(make -s paths | sed -n 's/^SITE_DIR=//p')
-PLAYWRIGHT_BROWSERS_PATH=/workspace/tmp/rcarmo.github.io/cache/playwright TMPDIR=$R bun $R/check.ts "$site"
+NODE_PATH="$PWD/node_modules" PLAYWRIGHT_BROWSERS_PATH=$T/cache/playwright TMPDIR=$R bun $R/check.ts "$site"
 ```
 
 Expect 0 overflow in both themes. On narrow screens:
@@ -169,15 +188,15 @@ Expect 0 overflow in both themes. On narrow screens:
 - Card logos use `loading="lazy"`; scroll to them before measuring.
 - Console 403 errors come from GitHub API rate limits on the repository widgets, not from the site.
 
-Locally `rsvg-convert` is missing, so PNG diagram and social-card generation is skipped with a warning. CI installs it.
+Without `rsvg-convert`, PNG diagram and social-card generation is skipped with a warning. `make setup` installs it locally; CI installs it in the workflow.
 
 ## Pre-release profiling
 
-Before each release run `make PORTFOLIO_RUN_DIR=$R test-profile` and read `$R/profile-conclusions.md`. Raw captures are deleted automatically after analysis. Reference figures from November 2026: about 250–310 ms of sampled CPU for the full site build; test CPU is dominated by `spawnSync` in `project-paths.test.ts`, which builds isolated fixtures. Look for new outliers; do not claim speed changes without an equivalent baseline.
+Before each release run `make PORTFOLIO_RUN_DIR=$R test-profile` and read `$R/profile-conclusions.md`. Raw captures are deleted automatically after analysis. Reference figures from November 2026: about 250–310 ms of sampled CPU for the full site build without `rsvg-convert`. With it installed (`make setup`, CI), the build is dominated by 182 `rsvg-convert` child processes, about 100 ms each; `build.ts` runs them in parallel, which cut the profiled build from about 19 s to 6 s on a 16-core workspace in December 2026; test CPU is dominated by `spawnSync` in `project-paths.test.ts`, which builds isolated fixtures. Look for new outliers; do not claim speed changes without an equivalent baseline.
 
 ## Publishing
 
-Publish only when Rui asks. The `v*` tag triggers `.github/workflows/build.yml`, which builds, profiles and pushes the site to `gh-pages`; GitHub Pages then deploys it.
+Publish only when Rui asks. `gh` must be authenticated (`gh auth login`, or `GH_TOKEN` exported from the host's GitHub token); the commands below use it as a command-scoped credential helper and never store the token. The `v*` tag triggers `.github/workflows/build.yml`, which builds, profiles and pushes the site to `gh-pages`; GitHub Pages then deploys it.
 
 ```sh
 git config user.name "Rui Carmo"
@@ -185,15 +204,15 @@ git config user.email "392683+rcarmo@users.noreply.github.com"
 GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!gh auth git-credential' fetch origin master
 git rev-list --left-right --count HEAD...origin/master   # merge (never rebase) if the right count is non-zero
 git add <reviewed source files> && git commit -m "<summary>"
-test -n "$GITHUB_PICLAW_BOT" && make -f /workspace/Makefile github-push REPO="$PWD" BRANCH=master
+test -z "$(git status --porcelain)" && GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin master   # refuses a dirty tree
 git tag -a vYYYY.MM.DD.N -m "<summary>"                 # N starts at 1 and increments within a day
-make -f /workspace/Makefile github-push-tag REPO="$PWD" BRANCH=master TAG=vYYYY.MM.DD.N
+test -z "$(git status --porcelain)" && GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin vYYYY.MM.DD.N
 ```
 
-Both push targets refuse a dirty working tree. Then confirm the deployment:
+Both pushes refuse a dirty working tree. Then confirm the deployment:
 
 ```sh
-export GH_TOKEN="$GITHUB_PICLAW_BOT"
+# Needs an authenticated gh: `gh auth login`, or GH_TOKEN exported from the host's GitHub token.
 gh run list -R rcarmo/rcarmo.github.io -L 5                  # tag build, then "pages build and deployment"
 gh run watch <id> -R rcarmo/rcarmo.github.io --exit-status
 curl -s -o /dev/null -w '%{http_code}\n' "https://rcarmo.github.io/projects/<id>/?nc=$(date +%s)"
@@ -222,9 +241,11 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.11.26.1` | Added `go-textile`. |
 | `v2026.11.27.1` | MailMCP icon and desktop-app details. |
 | `v2026.12.01.1` | Maintenance runbook; `processing` tag fixed in 12 diagrams (they had used the unknown `process` tag and rendered plain); `sushy` status badge fixed. |
+| `v2026.12.01.2` | Copy review of every page against upstream sources; about 35 diagrams corrected; renderer routes around boxes and backward edges; post listings updated; `make setup`/`make serve`; Kintsugi setup; skills in `.pi/skills`. |
 
 ## Known issues
 
 - **Commit identity.** The history uses Rui's personal addresses; no commit yet uses `392683+rcarmo@users.noreply.github.com`. That includes the seven commits from `dc1f7404` to `7ec81d1b` (17–27 November 2026), made after the workspace rule changed. Do not rewrite history; use the noreply identity for all new commits.
 - **Pages without a logo.** 27 visible pages use the fallback logo, including older infrastructure and library projects and several recent additions (`nixos-azure-arm64`, `rexweb`, `minicore`, `fedora-silverblue-macbook`, `swift-app-template`). `python-umcp-calibre` and `wrdp` point `logo:` explicitly at `default.png`.
 - **Candidates not added.** A November 2026 review of Swift and Mac repositories found two of Rui's own repositories without pages: `EditorBridge` (2 commits) and `wasi-sqlite` (2022). Neither was added. The other unlisted Swift and Mac repositories are forks with little or no Rui-authored work.
+- **Copy review, December 2026.** Every visible page was checked against its upstream README and source with the `copy-review` skill. Several pages described features that did not exist (for example `daisy`, `mdnsbridge`, `codebits-tv`, `proxmox-zpool-monitoring`, `gnome-thumbnailers`, `pngcanvas`, `ground-init`, `onepage-by-spec`) and were rewritten, along with about 35 diagrams. `proxmox-zpool-monitoring` moved from `networking` to `cloud-infra`. The `soup-strainer` bug found in passing (`remove_breaks` discarded its result) was fixed in that project's Python 3 port.

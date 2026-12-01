@@ -23,6 +23,7 @@ button:hover { background: #2563eb; }
 <h1>Diagram Colour Picker</h1>
 <div class="grid" id="grid"></div>
 <div class="submit-row"><button onclick="submit()">Send updated colours</button></div>
+<pre id="result" hidden></pre>
 <script>
 // Current colours — update these from diagram-render.ts THEME_CSS before posting
 const tags = [
@@ -76,12 +77,18 @@ function submit() {
     }
   });
   const changed = Object.keys(result).length;
-  if (!changed) {
-    window.piclawWidget.submit({ text: 'No colour changes — keeping current palette.' });
-  } else {
-    const lines = Object.entries(result).map(([tag, c]) => `${tag}: fill=${c.fill} stroke=${c.stroke}`);
-    window.piclawWidget.submit({ text: 'Updated colours:\n' + lines.join('\n') });
-  }
+  const lines = Object.entries(result).map(([tag, c]) => `${tag}: fill=${c.fill} stroke=${c.stroke}`);
+  send(changed ? 'Updated colours:\n' + lines.join('\n') : 'No colour changes — keeping current palette.');
+}
+
+// Hosts with a widget bridge receive the text directly; anywhere else the
+// result is shown on the page and copied to the clipboard for pasting.
+function send(text) {
+  if (window.piclawWidget) return window.piclawWidget.submit({ text });
+  const out = document.getElementById('result');
+  out.hidden = false;
+  out.textContent = text;
+  navigator.clipboard?.writeText(text).then(() => { out.textContent = text + '\n\n(copied to clipboard)'; }, () => {});
 }
 </script>
 </body>

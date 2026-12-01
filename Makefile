@@ -38,17 +38,21 @@ export PORTFOLIO_SITE_DIR := $(TMP_ROOT)/build/$(CHECKOUT_KEY)/site
 # Raw captures are disposable run scratch, not archives.
 export PORTFOLIO_PROFILE_ROOT := $(PORTFOLIO_RUN_DIR)/profiles
 
-.PHONY: help paths init build test test-profile audit audit-browser browser-install clean
+.PHONY: help paths init setup build serve test test-profile audit audit-browser browser-install clean
 help:
-	@printf '%s\n' 'build: stage the publishable site outside source' 'test: development tests' 'test-profile: pre-release CPU/heap capture for immediate analysis and disposal' 'audit: link/style/diagram reports in current run' 'audit-browser: browser diagram checks' 'browser-install: install project-scoped Chromium' 'paths: print configured paths' 'clean: remove only this checkout staged site (not caches, runs or evidence)'
+	@printf '%s\n' 'setup: install pinned Bun if needed, rsvg-convert, fonts, Playwright and Chromium' 'build: stage the publishable site outside source' 'serve: serve the staged site over HTTP (PORT=8080)' 'test: development tests' 'test-profile: pre-release CPU/heap capture for immediate analysis and disposal' 'audit: link/style/diagram reports in current run' 'audit-browser: browser diagram checks' 'browser-install: install project-scoped Chromium' 'paths: print configured paths' 'clean: remove only this checkout staged site (not caches, runs or evidence)'
 paths:
 	@printf '%s\n' 'TMP_ROOT=$(TMP_ROOT)' 'RUN_DIR=$(PORTFOLIO_RUN_DIR)' 'ORIGINAL_TMPDIR=$(PROJECT_ORIGINAL_TMPDIR)' 'SITE_DIR=$(PORTFOLIO_SITE_DIR)' 'PROFILE_ROOT=$(PORTFOLIO_PROFILE_ROOT)'
 init:
 	@cd "$(ROOT)" && bun project-paths.ts
+setup: init
+	@cd "$(ROOT)" && bash scripts/setup.sh
 build: init
 	@cd "$(ROOT)" && bun build.ts
+serve: init
+	@cd "$(ROOT)" && bun scripts/serve.ts
 test: init
-	@cd "$(ROOT)" && bun test typography.test.ts audit-diagrams.test.ts project-paths.test.ts
+	@cd "$(ROOT)" && bun test typography.test.ts prose-rules.test.ts audit-diagrams.test.ts project-paths.test.ts
 test-profile: init
 	@cd "$(ROOT)" && bash scripts/test-profile.sh
 audit: init

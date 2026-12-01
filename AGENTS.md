@@ -25,7 +25,7 @@ Start with `MAINTENANCE.md`: it is the handover runbook for page format, adding 
 
 Canonical project name: `rcarmo.github.io`. Snapshot the inherited `TMPDIR` once as `PROJECT_ORIGINAL_TMPDIR`, before any child-temp redirection. An absolute `PROJECT_TMP_BASE` selects `<base>/rcarmo.github.io`; the compatibility override `PROJECT_TMP_ROOT` must be absolute and end in `rcarmo.github.io`. Both supplied overrides must select the same root. Empty, relative, conflicting, unusable or symlinked overrides fail without fallback; existing project roots must be owned and writable.
 
-Without an override, CI selects usable `RUNNER_TEMP`, then the original inherited `TMPDIR`, then system temp, **even when `/workspace/tmp` exists**. Local runs prefer writable `/workspace/tmp`, then system temp; they do not select incidental `RUNNER_TEMP` or `TMPDIR` values. Always append `rcarmo.github.io` (POSIX fallback `/tmp/rcarmo.github.io`; macOS uses `/private/tmp` to avoid the `/tmp` symlink). Export the resolved `PROJECT_TMP_ROOT` to children to prevent recursive nesting. Never use a bare fallback directory or home cache. On this host local runs resolve to `/workspace/tmp/rcarmo.github.io/`:
+Without an override, CI selects usable `RUNNER_TEMP`, then the original inherited `TMPDIR`, then system temp, **even when a host workspace temp directory exists**. Local runs prefer a writable host workspace temp directory (`/workspace/tmp`, used only where `/workspace` is already mounted), then system temp; they do not select incidental `RUNNER_TEMP` or `TMPDIR` values. Always append `rcarmo.github.io` (POSIX fallback `/tmp/rcarmo.github.io`; macOS uses `/private/tmp` to avoid the `/tmp` symlink). Export the resolved `PROJECT_TMP_ROOT` to children to prevent recursive nesting. Never use a bare fallback directory or home cache. On this host local runs resolve to `/workspace/tmp/rcarmo.github.io/`:
 
 * `cache/bun`, `cache/npm`, `cache/xdg`, `cache/playwright`: downloadable/rebuildable caches.
 * `build/<encoded-checkout-path>/site`: generated HTML, copied static assets and generated social cards. Each checkout has its own build directory. Do not run two builds/cleanups concurrently in one checkout; use separate worktrees or a run-local site for concurrent jobs.
@@ -34,13 +34,14 @@ Without an override, CI selects usable `RUNNER_TEMP`, then the original inherite
 
 `Makefile` exports `BUN_INSTALL_CACHE_DIR`, `npm_config_cache`, `XDG_CACHE_HOME`, `PLAYWRIGHT_BROWSERS_PATH`, `TMPDIR`, `TMP` and `TEMP`. `project-paths.ts` applies the same routing for direct Bun entrypoints and subprocesses. Use Make targets for routine work. Do not set raw `/tmp`, home caches or new top-level scratch directories.
 
-Hosted CI uses the same repo-local resolver and exports `PROJECT_ORIGINAL_TMPDIR` and `PROJECT_TMP_ROOT` (normally `${RUNNER_TEMP}/rcarmo.github.io`), preserving the identical `{cache,build,tests,logs,runs}` hierarchy. It does not depend on `/workspace/Makefile` or any host helper. Installed toolchains and dependencies are not disposable project caches. The source checkout and maintained legacy demo bundles (`textile`, `wisp`) are source/publication assets, not temporary build output.
+Hosted CI uses the same repo-local resolver and exports `PROJECT_ORIGINAL_TMPDIR` and `PROJECT_TMP_ROOT` (normally `${RUNNER_TEMP}/rcarmo.github.io`), preserving the identical `{cache,build,tests,logs,runs}` hierarchy. It does not depend on any helper outside this repository. Installed toolchains and dependencies are not disposable project caches. The source checkout and maintained legacy demo bundles (`textile`, `wisp`) are source/publication assets, not temporary build output.
 
 The path helper checks ownership and symlink components. Tests use isolated current-run fixtures; PORTFOLIO_SITE_DIR must stay under this project build/run tree, never overlap source. Clean generated sites and all other completed disposable caches/runs/profiles after use, after checking inactivity. Preserve source assets, durable data, concise conclusions, active work and other projects.
 
 ## Verification and profiles
 
-* `make build`: stage the site; `make paths`: show exact paths.
+* `make setup`: replace the `bun` on `PATH` with the pinned version if it differs (`packageManager` in `package.json`, currently 1.4.5; CI reads the same field), then install rsvg-convert, Inter/JetBrains Mono fonts, Playwright (`bun install`) and Chromium. Re-runnable.
+* `make build`: stage the site; `make paths`: show exact paths. Derive any path you need from `make paths` rather than hard-coding a host location.
 * `make test`: ordinary development tests.
 * `make test-profile`: pre-release full-site build plus tests, with CPU and live-heap captures for the build, test process and nested children. Analyse the summaries, retain concise conclusions and dispose raw captures immediately after use.
 * `make audit`: links, style and deterministic diagrams; reports go into the current run.
@@ -50,4 +51,4 @@ Pre-release captures live under the current run's `profiles/`. `make test-profil
 
 ## Publication
 
-Use `make build` and publish only the staged site. Local pushes use `/workspace/Makefile` with `BRANCH=master` and command-scoped `$GITHUB_PICLAW_BOT` injection. Merge-only pulls; author and commit as Rui Carmo <392683+rcarmo@users.noreply.github.com>, never his Gmail address, and do not rewrite existing commits to change identity. A `v*` tag triggers deployment. Do not publish without authorisation.
+Use `make build` and publish only the staged site. Push `master` and tags with plain `git push` from a clean tree, using an authenticated `gh` through a command-scoped `gh auth git-credential` helper (see `MAINTENANCE.md`). Take the token from whatever the host provides; never write credentials to the repository or global Git configuration. Merge-only pulls; author and commit as Rui Carmo <392683+rcarmo@users.noreply.github.com>, never his Gmail address, and do not rewrite existing commits to change identity. A `v*` tag triggers deployment. Do not publish without authorisation.

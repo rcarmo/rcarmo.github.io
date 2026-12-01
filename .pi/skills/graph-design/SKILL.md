@@ -6,7 +6,7 @@ distribution: project
 
 # Graph Design
 
-Use this skill when creating, fixing, or auditing project diagrams in `projects/rcarmo.github.io`.
+Use this skill when creating, fixing, or auditing project diagrams in this repository (`rcarmo.github.io`).
 
 This captures the diagram conventions established during the April 2026 portfolio cleanup.
 
@@ -20,7 +20,7 @@ Every diagram has three copies that must match: `_diagrams/<id>.json` (source gr
 
 - **New diagrams:** write the JSON, render it with `renderDiagram` from `diagram-render.ts` and paste the result inline. `MAINTENANCE.md` has the exact commands and field list.
 - **Tags:** use only `web`, `backend`, `state`, `artifacts`, `processing`, `scripting`, `infra`, `external`, `input`, `output`, `monitor`. Unknown tags (such as `process`) silently render as a plain box.
-- **Legacy hand-drawn diagrams:** preserve their geometry. For a wrong label or edge, edit the JSON and make the matching targeted change in both SVG copies rather than regenerating the drawing.
+- **JSON is the source:** every committed SVG must equal `renderDiagram` output for its JSON (`make audit` reports `svg-render-drift` otherwise). Never hand-edit SVG geometry; change `column`/`row` in the JSON or improve `diagram-render.ts` routing, then re-render both copies.
 - **Fit:** child boxes are 82 px wide. `make audit-browser` measures real text and reports overflow in light and dark themes.
 - **Meaning:** the audits check geometry, not truth. Confirm every node and edge against the project's README or code; earlier audits found invented sandboxes, missing components and flows through the wrong component that all passed geometry checks.
 

@@ -5,3 +5,6 @@ projects/
 
 # Legacy profiling scratch; do not create new archives here.
 .evidence/
+
+# Installed by `make setup`
+node_modules/

@@ -1,3 +1,9 @@
+---
+name: diagram-colour-picker
+description: Interactively pick fill and stroke colours for the diagram tag palette in diagram-render.ts, then apply them and re-render every diagram.
+distribution: project
+---
+
 # Diagram Colour Picker
 
 Pick alternative fill/stroke colours for each semantic diagram tag, then send
@@ -11,29 +17,23 @@ When the user wants to adjust the diagram colour palette interactively.
 
 1. Read the current tag→colour mapping from `diagram-render.ts` (the `THEME_CSS`
    light-mode block).
-2. Post the widget from `colour-picker-widget.html` using `send_dashboard_widget`,
-   injecting the current colours into the `tags` array at the top of the `<script>`.
-3. Wait for the user to submit — the widget sends back a message with the changed
-   colours in `tag: fill=# stroke=#` format.
+2. Inject the current colours into the `tags` array at the top of the `<script>`
+   in `colour-picker-widget.html` (sibling of this SKILL.md) and show it to the
+   user with whatever the host offers:
+   - a widget tool (for example PiClaw's `send_dashboard_widget`, with
+     `title`, `content` and `html` set to the file contents), which delivers the
+     result straight back into the chat; or
+   - any browser preview of the HTML file. Without a widget bridge the page shows
+     the result under the button and copies it to the clipboard for the user to
+     paste back.
+3. Wait for the result — changed colours in `tag: fill=# stroke=#` format.
 4. Apply the changes to `diagram-render.ts` (both light and dark mode blocks),
-   regenerate all SVGs, update `_content/*.md`, rebuild, and push.
-
-## Widget file
-
-The HTML is at `colour-picker-widget.html` (sibling of this SKILL.md).
-Post it with `send_dashboard_widget`:
-
-```
-send_dashboard_widget({
-  title: "Diagram Colour Picker",
-  content: "Interactive colour picker for diagram tag styles",
-  html: <contents of colour-picker-widget.html>
-})
-```
+   regenerate the SVGs, update `_content/*.md` and validate as in
+   `MAINTENANCE.md`. Publish only when Rui asks.
 
 ## Applying the result
 
-The widget submits text like:
+The result looks like:
 
 ```
 Updated colours:
@@ -42,15 +42,23 @@ processing: fill=#adadad stroke=#000000
 ```
 
 Parse each line, update the matching `.box-*` rules in `diagram-render.ts`,
-derive dark-mode variants, then run the regeneration pipeline:
+derive dark-mode variants, then regenerate from the repository root.
+
+Every committed SVG equals its JSON render (`make audit` enforces this), so a
+full re-render after a palette change only changes colours.
 
 ```bash
-# Regenerate all SVGs
-for f in _diagrams/*.json; do bun diagram-render.ts "$f" "_diagrams/$(basename $f .json).svg"; done
+# Re-render every SVG from its JSON and replace the inline copy under ## Diagram
+bun -e 'import { renderDiagram } from "./diagram-render.ts";
+for (const f of new Bun.Glob("_diagrams/*.json").scanSync(".")) {
+  const id = f.slice("_diagrams/".length, -".json".length);
+  const svg = renderDiagram(await Bun.file(f).json());
+  await Bun.write(`_diagrams/${id}.svg`, svg);
+  const md = `_content/${id}.md`, src = await Bun.file(md).text();
+  await Bun.write(md, src.replace(/(## Diagram\n)<svg[\s\S]*?<\/svg>/, (_, h) => h + svg.trim()));
+}'
+git diff --stat _diagrams _content
 
-# Update markdown
-python3 -c "..." # replace ## Diagram SVGs in _content/*.md
-
-# Build + audit
-bun run build.ts && bun audit-links.ts
+# Validate (see MAINTENANCE.md for pass criteria)
+make test build audit audit-browser
 ```

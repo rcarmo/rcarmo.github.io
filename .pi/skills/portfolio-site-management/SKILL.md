@@ -6,22 +6,22 @@ distribution: project
 
 # Portfolio Site Management
 
-Manage the `projects/rcarmo.github.io` portfolio site thoroughly and safely.
+Manage the `rcarmo.github.io` portfolio site (this repository, wherever it is checked out) thoroughly and safely.
 
 `MAINTENANCE.md` in the repository root is the handover runbook. It has the authoritative page format, add/hide procedures, JSON-first diagram workflow, validation gates, phone-width check, publish commands and known issues. Where this skill disagrees with it, follow `MAINTENANCE.md`.
 
 ## Current build and path policy (supersedes legacy commands below)
 
-Read `AGENTS.md` and use `make build`, `make test`, `make audit` and `make audit-browser`. `make paths` prints the staged site and isolated run paths. The repo-local resolver accepts absolute `PROJECT_TMP_BASE` and compatible `PROJECT_TMP_ROOT` (both must agree). CI uses runner/original-inherited-TMPDIR/system-temp precedence even with a workspace; local runs prefer writable workspace then system temp. It snapshots `TMPDIR`, appends `rcarmo.github.io` and exports the resolved root once. Caches and scratch never go directly in home or bare temporary roots. Pre-release verification uses `make test-profile`; analyse and immediately dispose CPU/heap captures. Ordinary development tests use `make test` without mandatory profiling.
+Read `AGENTS.md`, run `make setup` once per machine (pinned Bun 1.4.5, rsvg-convert, fonts, Playwright, Chromium), and use `make build`, `make test`, `make audit` and `make audit-browser`. `make paths` prints the staged site and isolated run paths. The repo-local resolver accepts absolute `PROJECT_TMP_BASE` and compatible `PROJECT_TMP_ROOT` (both must agree). CI uses runner/original-inherited-TMPDIR/system-temp precedence even with a workspace; local runs prefer writable workspace then system temp. It snapshots `TMPDIR`, appends `rcarmo.github.io` and exports the resolved root once. Caches and scratch never go directly in home or bare temporary roots. Pre-release verification uses `make test-profile`; analyse and immediately dispose CPU/heap captures. Ordinary development tests use `make test` without mandatory profiling.
 
-Generated HTML/social cards now live only in the staged site, not root `index.html`, `projects/` or tracked `assets/og`. Inspect the staged files. Never restore/clean OG source assets after builds or commit generated output. Publish only the staged site through CI. Push source/tag via `/workspace/Makefile` with `BRANCH=master` on this host; no ad-hoc credential helpers. See AGENTS.md for portable CI mapping and cleanup scope.
+Generated HTML/social cards now live only in the staged site, not root `index.html`, `projects/` or tracked `assets/og`. Inspect the staged files. Never restore/clean OG source assets after builds or commit generated output. Publish only the staged site through CI. Push source and tags with `git push` from a clean tree, using the command-scoped `gh auth git-credential` helper shown in `MAINTENANCE.md`; never store credentials in Git configuration. See AGENTS.md for portable CI mapping and cleanup scope.
 
 ## Scope
 
 This skill applies when working on:
 
 - project metadata under `_content/*.md`
-- generated pages (`index.html`, `projects/*.html`)
+- generated pages in the staged site (`index.html`, `projects/<id>/`)
 - site generator logic in `build.ts`
 - client-side behavior in `assets/js/repo-island.mjs`
 - styles in `assets/css/style.css`
@@ -41,9 +41,9 @@ Read these before making non-trivial changes:
 ## Site model
 
 - `_content/*.md` is the source of truth for project metadata and page content.
-- `build.ts` generates:
+- `build.ts` generates, in the staged site (`SITE_DIR` from `make paths`):
   - `index.html`
-  - `projects/*.html`
+  - `projects/<id>/index.html`
 - Live GitHub metadata is filled in client-side by `assets/js/repo-island.mjs`.
 - Do not hand-edit generated HTML unless debugging temporarily; persist real fixes in source files.
 
@@ -138,15 +138,16 @@ When editing a project diagram:
 From repo root:
 
 ```bash
-bun run build.ts
+make build
+site=$(make -s paths | sed -n 's/^SITE_DIR=//p')
 ```
 
 ### Verify after rebuild
 
 Check at least:
 
-- `index.html` was regenerated
-- relevant `projects/*.html` pages were regenerated
+- `$site/index.html` was regenerated
+- relevant `$site/projects/<id>/` pages were regenerated
 - logo references are file paths, not data URIs
 - no broken/missing hero logos
 - related items behavior still makes sense
@@ -156,8 +157,8 @@ Check at least:
 Useful checks:
 
 ```bash
-rg "data:image|card-logo-placeholder|missing-random|default.png" index.html projects/*.html
-rg "repo-island\.mjs\?v=" index.html projects/*.html
+rg "data:image|card-logo-placeholder|missing-random|default.png" "$site/index.html" "$site/projects"
+rg "repo-island\.mjs\?v=" "$site/index.html" "$site/projects"
 ```
 
 ## Publishing workflow
@@ -186,9 +187,9 @@ Example pattern (full commands, identity and deployment checks are in `MAINTENAN
 ```bash
 make build audit
 # Commit reviewed source only as Rui Carmo <392683+rcarmo@users.noreply.github.com>.
-test -n "$GITHUB_PICLAW_BOT" && make -f /workspace/Makefile github-push REPO="$PWD" BRANCH=master
+test -z "$(git status --porcelain)" && GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin master   # refuses a dirty tree
 git tag -a vYYYY.MM.DD.N -m "<summary>"
-make -f /workspace/Makefile github-push-tag REPO="$PWD" BRANCH=master TAG=vYYYY.MM.DD.N
+test -z "$(git status --porcelain)" && GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin vYYYY.MM.DD.N
 # Watch the tag build and "pages build and deployment" runs, then check the live page.
 ```
 
