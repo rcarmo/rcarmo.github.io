@@ -142,7 +142,7 @@ make PORTFOLIO_RUN_DIR=$R test build audit audit-browser
 
 Pass criteria:
 
-- 102 tests pass.
+- 103 tests pass.
 - `style.json` has 0 errors and 0 fixes (`fix` findings are confident slop from `prose-rules.ts`). Its warnings are advisories; after the December 2026 copy review the only ones left are fallback logos (29). A new page should add at most a fallback-logo warning; review any other warning with the `copy-review` skill.
 - `diagrams.json` and `diagrams-browser.json` have 0 errors, warnings and review items.
 - The link audit reports all internal links OK.

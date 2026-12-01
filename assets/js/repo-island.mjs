@@ -364,7 +364,36 @@ function appendHeroStat(parent, value, label, valueClass = '') {
   parent.append(stat);
 }
 
-function renderHeroStats(el, repoMap, curatedFullNames) {
+const USER_CACHE_KEY = 'gh_user_cache_v1';
+
+// Total public repositories on the GitHub account, shown next to the
+// portfolio's project count. One request, skipped once rate-limited, cached
+// for the same TTL as repository metadata.
+async function fetchPublicRepoCount() {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(USER_CACHE_KEY) || 'null');
+    if (cached && Date.now() - (Number(cached.ts) || 0) <= CACHE_TTL) return finiteNumber(cached.publicRepos);
+  } catch {
+    // Ignore unreadable cache entries.
+  }
+  if (rateLimited) return null;
+  try {
+    const response = await abortableFetch('https://api.github.com/users/rcarmo');
+    if (markUnavailableIfRateLimited(response) || !response.ok) return null;
+    const publicRepos = finiteNumber((await response.json())?.public_repos);
+    if (publicRepos === null) return null;
+    try {
+      sessionStorage.setItem(USER_CACHE_KEY, JSON.stringify({ ts: Date.now(), publicRepos }));
+    } catch {
+      // Storage can be disabled or full.
+    }
+    return publicRepos;
+  } catch {
+    return null;
+  }
+}
+
+function renderHeroStats(el, repoMap, curatedFullNames, publicRepos = null) {
   if (!el) return;
   el.replaceChildren();
   const curated = curatedFullNames.map(name => repoMap[name]).filter(Boolean);
@@ -377,7 +406,13 @@ function renderHeroStats(el, repoMap, curatedFullNames) {
   }
   const top3 = Object.entries(langCount).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([lang]) => lang);
   appendHeroStat(el, curated.length ? fmtNum(totalStars) : '—', missing ? 'Total stars (partial)' : 'Total stars');
-  appendHeroStat(el, String(curatedFullNames.length), 'Projects');
+  appendHeroStat(el, String(curatedFullNames.length), publicRepos !== null ? 'Projects / public repos' : 'Projects');
+  if (publicRepos !== null) {
+    const total = document.createElement('span');
+    total.className = 'hero-stat-total';
+    total.textContent = ` / ${fmtNum(publicRepos)}`;
+    el.lastElementChild.querySelector('.hero-stat-value').append(total);
+  }
   appendHeroStat(el, top3.join(' · ') || '—', missing ? 'Top languages (partial)' : 'Top languages', 'hero-stat-langs');
 }
 
@@ -520,8 +555,10 @@ export function mountIndex(allFullNames) {
 export function mountHeroStats(el, allFullNames) {
   if (!el) return;
   el.replaceChildren(appendMetric(document.createDocumentFragment(), '','Loading stats…'));
+  // The account total is fetched after the shared repository load, so a
+  // rate-limited page still makes only one request.
   fetchAllRepos(allFullNames)
-    .then(repoMap => renderHeroStats(el, repoMap, allFullNames))
+    .then(async repoMap => renderHeroStats(el, repoMap, allFullNames, await fetchPublicRepoCount()))
     .catch(() => renderHeroStats(el, {}, allFullNames));
 }
 

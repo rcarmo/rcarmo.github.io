@@ -180,6 +180,23 @@ describe('repository island regressions', () => {
     await page.close();
   });
 
+  test('hero stats show the account public repo total next to the project count', async () => {
+    const page = await browser.newPage();
+    await page.route('https://api.github.com/**', route => {
+      const url = route.request().url();
+      if (url.endsWith('/users/rcarmo')) return route.fulfill({ json: { public_repos: 263 } });
+      return route.fulfill({ json: [
+        { full_name: 'rcarmo/a', stargazers_count: 10, forks_count: 0, open_issues_count: 0, language: 'TypeScript' },
+        { full_name: 'rcarmo/b', stargazers_count: 5, forks_count: 0, open_issues_count: 0, language: 'Go' },
+      ] });
+    });
+    await navigateFixture(page, `import {mountHeroStats} from '/repo-island.mjs'; mountHeroStats(document.getElementById('hero-stats'),['rcarmo/a','rcarmo/b']);`);
+    await expect(page.locator('#hero-stats')).toContainText('Projects / public repos');
+    await expect(page.locator('.hero-stat-total')).toHaveText(' / 263');
+    await expect(page.locator('.hero-stat-value').nth(1)).toHaveText('2 / 263');
+    await page.close();
+  });
+
   test('remote release strings render as text and release links are constructed', async () => {
     const page = await browser.newPage();
     await page.route('https://api.github.com/**', route => {
