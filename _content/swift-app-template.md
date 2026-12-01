@@ -91,7 +91,7 @@ macOS 26 and Swift 6.2 or later, normally supplied by Xcode 26. SwiftFormat and 
   <text x="120" y="56" text-anchor="middle" class="label">AppCore library</text>
   <text x="120" y="74" text-anchor="middle" class="sub">State · services · views</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box"/>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="360" y="56" text-anchor="middle" class="label">Starter executable</text>
   <text x="360" y="74" text-anchor="middle" class="sub">Scenes · commands</text>
 

@@ -11,7 +11,7 @@
       "id": "service",
       "label": "Guerite",
       "sub": "Python scheduler",
-      "tag": "process"
+      "tag": "processing"
     },
     {
       "id": "docker",

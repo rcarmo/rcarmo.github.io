@@ -92,7 +92,7 @@ Uninstalling erases app data; updates need the matching signing certificate. The
   <text x="120" y="56" text-anchor="middle" class="label">Android WebView</text>
   <text x="120" y="74" text-anchor="middle" class="sub">Chat + settings</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box"/>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="360" y="56" text-anchor="middle" class="label">Native bridge</text>
   <text x="360" y="74" text-anchor="middle" class="sub">App-private Unix socket</text>
 

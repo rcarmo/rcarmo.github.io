@@ -11,7 +11,7 @@
       "id": "api",
       "label": "Python / uMCP",
       "sub": "Operator / God access",
-      "tag": "process"
+      "tag": "processing"
     },
     {
       "id": "control",

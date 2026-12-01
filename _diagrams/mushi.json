@@ -11,7 +11,7 @@
       "id": "bridge",
       "label": "Native bridge",
       "sub": "App-private Unix socket",
-      "tag": "process"
+      "tag": "processing"
     },
     {
       "id": "agent",

@@ -11,7 +11,7 @@
       "id": "checks",
       "label": "Install checks",
       "sub": "Kernel + recovery",
-      "tag": "process"
+      "tag": "processing"
     },
     {
       "id": "host",

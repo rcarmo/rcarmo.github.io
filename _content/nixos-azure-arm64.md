@@ -91,7 +91,7 @@ Requires Azure permissions to create VMs, disks and gallery images in an existin
   <text x="120" y="56" text-anchor="middle" class="label">Pinned Nix flake</text>
   <text x="120" y="74" text-anchor="middle" class="sub">Azure guest modules</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box"/>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="360" y="56" text-anchor="middle" class="label">VHD build</text>
   <text x="360" y="74" text-anchor="middle" class="sub">Local or Azure Arm64</text>
 

@@ -221,11 +221,10 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.11.21.1` | Added `swift-mailmcp`. |
 | `v2026.11.26.1` | Added `go-textile`. |
 | `v2026.11.27.1` | MailMCP icon and desktop-app details. |
+| `v2026.12.01.1` | Maintenance runbook; `processing` tag fixed in 12 diagrams (they had used the unknown `process` tag and rendered plain); `sushy` status badge fixed. |
 
 ## Known issues
 
-- **Pending deployment.** `sushy` had `status: maintenance`, which has no badge style; it was corrected to `maintained` on 1 December 2026 and goes live with the next `v*` tag.
-- **Unknown diagram tag.** Twelve diagrams use `"tag": "process"`, which the renderer does not know, so those boxes render plain instead of purple: `fedora-silverblue-macbook`, `go-system-one`, `go-textile`, `guerite`, `kintsugi`, `minicore`, `mushi`, `nixos-azure-arm64`, `rexweb`, `swift-app-template`, `swift-mailmcp`, `swift-smart-prompter`. Changing it to `processing` alters published colours, so get Rui's approval, then re-render each JSON and replace the inline copy.
 - **Commit identity.** The history uses Rui's personal addresses; no commit yet uses `392683+rcarmo@users.noreply.github.com`. That includes the seven commits from `dc1f7404` to `7ec81d1b` (17–27 November 2026), made after the workspace rule changed. Do not rewrite history; use the noreply identity for all new commits.
 - **Pages without a logo.** 27 visible pages use the fallback logo, including older infrastructure and library projects and several recent additions (`nixos-azure-arm64`, `rexweb`, `minicore`, `fedora-silverblue-macbook`, `swift-app-template`). `python-umcp-calibre` and `wrdp` point `logo:` explicitly at `default.png`.
 - **Candidates not added.** A November 2026 review of Swift and Mac repositories found two of Rui's own repositories without pages: `EditorBridge` (2 commits) and `wasi-sqlite` (2022). Neither was added. The other unlisted Swift and Mac repositories are forks with little or no Rui-authored work.

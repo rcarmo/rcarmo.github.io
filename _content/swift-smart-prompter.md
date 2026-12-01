@@ -94,10 +94,10 @@ No cloud account or API key. Audio and transcripts stay off disk; contextual coa
   <rect x="128" y="98" width="82" height="48" rx="6" class="box"/>
   <text x="169" y="126" text-anchor="middle" class="label" style="font-size:11px">System audio</text>
 
-  <rect x="278" y="30" width="180" height="60" rx="8" class="box"/>
+  <rect x="278" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="368" y="64" text-anchor="middle" class="label">Speech recognition</text>
 
-  <rect x="518" y="30" width="180" height="60" rx="8" class="box"/>
+  <rect x="518" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="608" y="64" text-anchor="middle" class="label">Talking points</text>
 
   <rect x="758" y="30" width="180" height="60" rx="8" class="box-orange"/>

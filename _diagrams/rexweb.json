@@ -11,7 +11,7 @@
       "id": "service",
       "label": "Go service",
       "sub": "Sessions + VT state",
-      "tag": "process"
+      "tag": "processing"
     },
     {
       "id": "pty",

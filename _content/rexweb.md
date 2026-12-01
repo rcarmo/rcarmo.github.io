@@ -91,7 +91,7 @@ Supports a subset of Rex protocol revision 12. Multi-user login, native resume, 
   <text x="120" y="56" text-anchor="middle" class="label">Browser / Rex</text>
   <text x="120" y="74" text-anchor="middle" class="sub">One viewer per pane</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box"/>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="360" y="56" text-anchor="middle" class="label">Go service</text>
   <text x="360" y="74" text-anchor="middle" class="sub">Sessions + VT state</text>
 

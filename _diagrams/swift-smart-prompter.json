@@ -25,13 +25,13 @@
       "id": "speech",
       "label": "Speech recognition",
       "subtitle": "On-device transcript",
-      "tag": "process"
+      "tag": "processing"
     },
     {
       "id": "coverage",
       "label": "Talking points",
       "subtitle": "Coverage and manual checks",
-      "tag": "process"
+      "tag": "processing"
     },
     {
       "id": "cue",

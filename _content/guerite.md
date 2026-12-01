@@ -89,7 +89,7 @@ The Docker API grants broad control over the host. A read-only filesystem mount 
   <text x="120" y="56" text-anchor="middle" class="label">Container labels</text>
   <text x="120" y="74" text-anchor="middle" class="sub">Schedules + dependencies</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box"/>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="360" y="56" text-anchor="middle" class="label">Guerite</text>
   <text x="360" y="74" text-anchor="middle" class="sub">Python scheduler</text>
 

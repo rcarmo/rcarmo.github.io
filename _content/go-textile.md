@@ -89,7 +89,7 @@ Vendored php-textile fixtures from a pinned upstream commit, with filters and li
   <text x="120" y="56" text-anchor="middle" class="label">Textile markup</text>
   <text x="120" y="74" text-anchor="middle" class="sub">Options · defaults</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box"/>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="360" y="56" text-anchor="middle" class="label">Block parser</text>
   <text x="360" y="74" text-anchor="middle" class="sub">Lists · tables · code</text>
 

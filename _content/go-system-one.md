@@ -92,7 +92,7 @@ Confidence uses local approximations and is not verified against TypeSafe's form
   <text x="120" y="56" text-anchor="middle" class="label">HTTP request</text>
   <text x="120" y="74" text-anchor="middle" class="sub">State + allowed answers</text>
 
-  <rect x="270" y="30" width="180" height="60" rx="8" class="box"/>
+  <rect x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
   <text x="360" y="56" text-anchor="middle" class="label">Candidate tree</text>
   <text x="360" y="74" text-anchor="middle" class="sub">Validate + tokenise</text>
 
