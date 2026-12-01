@@ -13,7 +13,7 @@ bun --cpu-prof --cpu-prof-interval=100 --cpu-prof-dir="$PORTFOLIO_PROFILE_DIR" -
     build.ts > "$PORTFOLIO_PROFILE_DIR/build.log" 2>&1 || status=$?
 cat "$PORTFOLIO_PROFILE_DIR/build.log"
 if test "$status" != 0; then echo "Diagnose failed build in $PORTFOLIO_PROFILE_DIR and dispose afterwards"; exit "$status"; fi
-bun test --preload ./scripts/test-profiler.ts typography.test.ts audit-diagrams.test.ts project-paths.test.ts > "$PORTFOLIO_PROFILE_DIR/tests.log" 2>&1 || status=$?
+bun test --preload ./scripts/test-profiler.ts typography.test.ts prose-rules.test.ts audit-diagrams.test.ts project-paths.test.ts > "$PORTFOLIO_PROFILE_DIR/tests.log" 2>&1 || status=$?
 cat "$PORTFOLIO_PROFILE_DIR/tests.log"
 analysis=0
 bun scripts/profile-summary.ts "$PORTFOLIO_PROFILE_DIR" || analysis=$?
