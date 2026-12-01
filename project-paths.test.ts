@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildRoot, ownedDirectory, runDir, siteRoot, tempRoot, within } from "./project-paths";
 import { isCI, projectName, resolveScratchRoot } from "./scratch-root";
@@ -7,7 +7,7 @@ import { isCI, projectName, resolveScratchRoot } from "./scratch-root";
 test("cache, build and temp settings are project-scoped", () => {
   expect(tempRoot.endsWith("/rcarmo.github.io")).toBe(true);
   expect(within(join(tempRoot, "runs"), runDir)).toBe(true);
-  expect(within(buildRoot, siteRoot)).toBe(true);
+  expect(siteRoot === join(buildRoot, "site") || within(runDir, siteRoot)).toBe(true);
   expect(process.env.PROJECT_TMP_ROOT).toBe(tempRoot);
   expect(process.env.PROJECT_ORIGINAL_TMPDIR).toBeDefined();
   for (const name of ["cache", "build", "tests", "logs", "runs"]) expect(existsSync(join(tempRoot, name))).toBe(true);
@@ -104,6 +104,10 @@ test("Make and direct entrypoints agree on exported roots and original TMPDIR", 
     expect(make.exitCode, make.stderr.toString()).toBe(0);
     expect(make.stdout.toString()).toContain(`TMP_ROOT=${base}/${projectName}`);
     expect(make.stdout.toString()).toContain(`ORIGINAL_TMPDIR=${original}`);
+    const envSite = join(dir, "run-site");
+    const makeSite = Bun.spawnSync(makeArgs, { cwd: import.meta.dir, env: { ...env, PORTFOLIO_SITE_DIR: envSite }, stdout: "pipe", stderr: "pipe" });
+    expect(makeSite.exitCode, makeSite.stderr.toString()).toBe(0);
+    expect(makeSite.stdout.toString()).toContain(`SITE_DIR=${envSite}`);
     const conflict = Bun.spawnSync([...makeArgs, `PROJECT_TMP_ROOT=${dir}/${projectName}`], { cwd: import.meta.dir, env, stdout: "pipe", stderr: "pipe" });
     expect(conflict.exitCode).not.toBe(0);
     expect(conflict.stderr.toString()).toContain("Conflicting PROJECT_TMP_BASE and PROJECT_TMP_ROOT");
@@ -118,6 +122,54 @@ test("Make and direct entrypoints agree on exported roots and original TMPDIR", 
     expect(actual.original).toBe(original);
     expect(actual.child).toBe(actual.root);
     expect(within(join(actual.root, "runs"), actual.scratch)).toBe(true);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("site overrides accept only the checkout default or a run-local destination", () => {
+  const dir = mkdtempSync(join(runDir, "site-policy-"));
+  const env = { ...process.env };
+  for (const key of ["PROJECT_TMP_BASE", "PROJECT_TMP_ROOT", "PROJECT_ORIGINAL_TMPDIR", "PORTFOLIO_RUN_DIR", "PORTFOLIO_SITE_DIR"]) delete env[key];
+  try {
+    const base = join(dir, "scratch"); mkdirSync(base);
+    const root = join(base, projectName);
+    const localRun = join(root, "runs", "site-policy");
+    const localSite = join(localRun, "site");
+    const acceptedDefault = Bun.spawnSync([process.execPath, "-e", 'const p=await import("./project-paths.ts"); p.prepareSite(); console.log(p.siteRoot);'], {
+      cwd: import.meta.dir,
+      env: { ...env, PROJECT_TMP_BASE: base, PORTFOLIO_RUN_DIR: localRun },
+      stdout: "pipe", stderr: "pipe",
+    });
+    expect(acceptedDefault.exitCode, acceptedDefault.stderr.toString()).toBe(0);
+    expect(acceptedDefault.stdout.toString().trim()).toContain("/build/");
+
+    const acceptedRun = Bun.spawnSync([process.execPath, "-e", 'const p=await import("./project-paths.ts"); p.prepareSite(); console.log(p.siteRoot);'], {
+      cwd: import.meta.dir,
+      env: { ...env, PROJECT_TMP_BASE: base, PORTFOLIO_RUN_DIR: localRun, PORTFOLIO_SITE_DIR: localSite },
+      stdout: "pipe", stderr: "pipe",
+    });
+    expect(acceptedRun.exitCode, acceptedRun.stderr.toString()).toBe(0);
+    expect(acceptedRun.stdout.toString().trim()).toBe(localSite);
+
+    const foreign = join(root, "build", "foreign-checkout", "site");
+    mkdirSync(foreign, { recursive: true });
+    const sentinel = join(foreign, "keep.txt"); writeFileSync(sentinel, "keep");
+    const rejected = Bun.spawnSync([process.execPath, "-e", 'const p=await import("./project-paths.ts"); p.prepareSite();'], {
+      cwd: import.meta.dir,
+      env: { ...env, PROJECT_TMP_BASE: base, PORTFOLIO_RUN_DIR: localRun, PORTFOLIO_SITE_DIR: foreign },
+      stdout: "pipe", stderr: "pipe",
+    });
+    expect(rejected.exitCode).not.toBe(0);
+    expect(rejected.stderr.toString()).toContain("exact default site or a dedicated path inside this run");
+    expect(readFileSync(sentinel, "utf8")).toBe("keep");
+
+    const sourceBase = import.meta.dir;
+    const rejectedSource = Bun.spawnSync([process.execPath, "-e", 'await import("./project-paths.ts");'], {
+      cwd: import.meta.dir,
+      env: { ...env, PROJECT_TMP_BASE: sourceBase, PORTFOLIO_RUN_DIR: join(sourceBase, projectName, "runs", "bad") },
+      stdout: "pipe", stderr: "pipe",
+    });
+    expect(rejectedSource.exitCode).not.toBe(0);
+    expect(rejectedSource.stderr.toString()).toContain("temporary root must not overlap source");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

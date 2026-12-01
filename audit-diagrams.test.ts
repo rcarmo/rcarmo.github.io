@@ -121,9 +121,184 @@ describe("diagram SVG audit",()=>{
     expect(await rules(base,svg)).toContain("svg-node-label");
   });
 
-  test("maps duplicate labels by unused rendered occurrence",async()=>{
+  test("maps duplicate labels by stable ids rather than rendered row order",async()=>{
     const graph=clone(base);graph.nodes[2].label="Worker";
     expect(await rules(graph)).toEqual(new Set());
+  });
+
+  test("accepts a child endpoint as connected through its owner",async()=>{
+    const graph:Graph={nodes:[
+      {id:"a",label:"A",column:0,row:0,children:[{id:"child",label:"Child"}]},
+      {id:"b",label:"B",column:1,row:0},
+    ],edges:[{from:"child",to:"b"}]};
+    expect(await rules(graph)).toEqual(new Set());
+  });
+
+  test("ignores same-owner edges when checking top-level connectivity",async()=>{
+    const graph:Graph={nodes:[
+      {id:"a",label:"A",column:0,row:0,children:[{id:"child",label:"Child"}]},
+      {id:"b",label:"B",column:1,row:0},
+    ],edges:[{from:"a",to:"child"},{from:"child",to:"b"}]};
+    const found=await rules(graph);
+    expect(found).not.toContain("directed-cycle");
+    expect(found).not.toContain("directed-reachability");
+  });
+
+  test("audit specifically compares the SVG in the Diagram section",async()=>{
+    const root=mkdtempSync(join(runDir,"diagram-section-"));
+    try {
+      mkdirSync(join(root,"_diagrams"));mkdirSync(join(root,"_content"));
+      const svg=renderDiagram(base);
+      writeFileSync(join(root,"_diagrams","fixture.json"),JSON.stringify(base));
+      writeFileSync(join(root,"_diagrams","fixture.svg"),svg);
+      writeFileSync(join(root,"_content","fixture.md"),`## Earlier\n${svg.replace(">fixture<",">other<")}\n\n## Diagram\n${svg}\n`);
+      expect((await auditCorpus({root})).summary.errors).toBe(0);
+    }finally{rmSync(root,{recursive:true,force:true});}
+  });
+
+  test("requires a matching SVG inside Diagram, before later headings and outside fences",async()=>{
+    const root=mkdtempSync(join(runDir,"diagram-boundary-"));
+    try {
+      mkdirSync(join(root,"_diagrams"));mkdirSync(join(root,"_content"));
+      const svg=renderDiagram(base);
+      writeFileSync(join(root,"_diagrams","fixture.json"),JSON.stringify(base));
+      writeFileSync(join(root,"_diagrams","fixture.svg"),svg);
+      writeFileSync(join(root,"_content","fixture.md"),`## Diagram\n\`\`\`html\n${svg}\n\`\`\`\n\n## Later\n${svg}\n`);
+      const found=(await auditCorpus({root})).diagrams.flatMap(d=>d.findings.map(f=>f.rule));
+      expect(found).toContain("inline-svg-missing");
+    }finally{rmSync(root,{recursive:true,force:true});}
+  });
+
+  test("same-column routes use a clear direct route before trying a side lane",async()=>{
+    const graph:Graph={nodes:[
+      {id:"a",label:"A",column:0,row:0},{id:"b",label:"B",column:0,row:1},
+    ],edges:[{from:"a",to:"b"},{from:"b",to:"a"}]};
+    const svg=renderDiagram(graph);
+    expect(svg).toContain('data-from="a" data-to="b" d="M120,90 L120,118"');
+    expect(svg).not.toContain('data-from="b" data-to="a" d="M120,118 L120,90"');
+  });
+
+  test("same-column side lanes leave and enter endpoints perpendicularly",async()=>{
+    const graph:Graph={nodes:[
+      {id:"a",label:"A",column:0,row:0},{id:"b",label:"B",column:0,row:1},{id:"c",label:"C",column:0,row:2},
+    ],edges:[{from:"a",to:"c"},{from:"b",to:"a"}]};
+    const svg=renderDiagram(graph);
+    expect(svg).toMatch(/data-from="a" data-to="c" d="M132,90 L132,99 Q/);
+    expect(svg).toContain('data-from="b" data-to="a" d="M120,118 L120,90"');
+    expect(await rules(graph,svg)).not.toContain("edge-through-node");
+    expect(await rules(graph,svg)).not.toContain("edge-through-endpoint");
+  });
+
+  test("detects connector interiors passing through endpoint boxes",async()=>{
+    const graph:Graph={nodes:[
+      {id:"a",label:"A",column:0,row:0},{id:"b",label:"B",column:0,row:1},
+    ],edges:[{from:"b",to:"a"}]};
+    const svg=renderDiagram(graph).replace(/(data-from="b" data-to="a" d=")[^"]+("[^>]*>)/,'$1M120,60 L120,178$2');
+    expect(await rules(graph,svg)).toContain("edge-through-endpoint");
+  });
+
+  test("routes parent and own-child in both directions without crossing endpoint boxes",async()=>{
+    const graph:Graph={nodes:[{id:"group",label:"Group",column:0,row:0,children:[{id:"left",label:"Left"},{id:"right",label:"Right"}]}],edges:[{from:"group",to:"left"},{from:"left",to:"group"}]};
+    const svg=renderDiagram(graph);
+    expect(svg).toMatch(/data-from="group" data-to="left" d="M79,90 L79,98"/);
+    expect(svg).toMatch(/data-from="left" data-to="group" d="M79,98 L79,90"/);
+    const found=await rules(graph,svg);
+    expect(found).not.toContain("edge-through-endpoint");
+    expect(found).not.toContain("edge-through-node");
+  });
+
+  test("routes between sibling children through their facing side ports",async()=>{
+    const graph:Graph={nodes:[{id:"group",label:"Group",column:0,row:0,children:[{id:"left",label:"Left"},{id:"right",label:"Right"}]}],edges:[{from:"left",to:"right"}]};
+    const svg=renderDiagram(graph);
+    expect(svg).toMatch(/data-from="left" data-to="right" d="M120,122 L128,122"/);
+    const found=await rules(graph,svg);
+    expect(found).not.toContain("edge-through-endpoint");
+  });
+
+  test("uses owner columns for child endpoints in backward routes",async()=>{
+    const graph:Graph={nodes:[
+      {id:"group",label:"Group",column:1,row:0,children:[{id:"child",label:"Child"}]},
+      {id:"target",label:"Target",column:0,row:0},
+    ],edges:[{from:"child",to:"target"}]};
+    const svg=renderDiagram(graph);
+    expect(svg).toMatch(/data-from="child" data-to="target" d="M/);
+    expect(await rules(graph,svg)).not.toContain("edge-through-node");
+  });
+
+  test("routes above blockers into a grouped target with a child",async()=>{
+    const graph:Graph={nodes:[
+      {id:"a",label:"A",column:0,row:0},
+      {id:"b",label:"B",column:1,row:0},
+      {id:"c",label:"C",column:2,row:0,children:[{id:"child",label:"Child"}]},
+    ],edges:[{from:"a",to:"c"}]};
+    const svg=renderDiagram(graph);
+    expect(svg).not.toMatch(/data-from="a" data-to="c" d="M210,60 L510,60"/);
+    const found=await rules(graph,svg);
+    expect(found).not.toContain("edge-through-node");
+    expect(found).not.toContain("edge-through-endpoint");
+  });
+
+  test("routes blocked grouped sources around their children and intervening boxes",async()=>{
+    const graph:Graph={nodes:[
+      {id:"group",label:"Group",column:0,row:0,children:[{id:"child",label:"Child"}]},
+      {id:"blocker",label:"Blocker",column:1,row:0},
+      {id:"target",label:"Target",column:2,row:0},
+    ],edges:[{from:"group",to:"blocker"},{from:"blocker",to:"target"},{from:"group",to:"target"}]};
+    const found=await rules(graph);
+    expect(found).not.toContain("edge-through-node");
+    expect(found).not.toContain("edge-through-endpoint");
+  });
+
+  test("assigns distinct lanes and labels to opposite fallback routes",async()=>{
+    const graph:Graph={nodes:[
+      {id:"a",label:"A",column:0,row:0},{id:"b",label:"B",column:1,row:0},{id:"c",label:"C",column:2,row:0},
+    ],edges:[{from:"a",to:"c",label:"forward"},{from:"c",to:"a",label:"back"}]};
+    const found=await rules(graph);
+    expect(found).not.toContain("edge-overlap");
+    const svg=renderDiagram(graph);
+    expect(new Set([...svg.matchAll(/edge-label">([^<]+)</g)].map(m=>m[1]))).toEqual(new Set(["forward","back"]));
+    expect(found).not.toContain("label-through-node");
+    expect(found).not.toContain("label-overlap");
+  });
+
+  test("reserves measured label boxes and avoids reciprocal or long label overlap",async()=>{
+    const graph:Graph={nodes:[{id:"a",label:"A",column:0,row:0},{id:"b",label:"B",column:2,row:0}],edges:[
+      {from:"a",to:"b",label:"a substantially longer request label"},
+      {from:"b",to:"a",label:"reply"},
+    ]};
+    const found=await rules(graph);
+    expect(found).not.toContain("label-through-node");
+    expect(found).not.toContain("label-overlap");
+  });
+
+  test("keeps upper-channel labels inside the viewBox",async()=>{
+    const nodes:NonNullable<Graph["nodes"]>=Array.from({length:5},(_,i)=>({id:String.fromCharCode(65+i).toLowerCase(),label:String.fromCharCode(65+i),column:i,row:0}));
+    const graph:Graph={nodes,edges:[{from:"a",to:"d",label:"Slow path"},{from:"b",to:"e",label:"Fast path"},{from:"b",to:"c",label:"Direct"}]};
+    const svg=renderDiagram(graph);
+    const found=await rules(graph,svg);
+    expect(found).not.toContain("label-viewbox");
+    expect(found).not.toContain("label-through-node");
+  });
+
+  test("detects a label outside the viewBox",async()=>{
+    const graph:Graph={nodes:[{id:"a",label:"A",column:0,row:0},{id:"b",label:"B",column:1,row:0}],edges:[{from:"a",to:"b",label:"move"}]};
+    const svg=renderDiagram(graph).replace(/(<text data-from="a" data-to="b"[^>]* y=")[^"]+("[^>]*>move)/,'$1-1$2');
+    expect(await rules(graph,svg)).toContain("label-viewbox");
+  });
+
+  test("detects a label inside a node or overlapping another label",async()=>{
+    const graph:Graph={nodes:[{id:"a",label:"A",column:0,row:0},{id:"b",label:"B",column:1,row:0}],edges:[{from:"a",to:"b",label:"move"},{from:"b",to:"a",label:"other"}]};
+    const inside=renderDiagram(graph).replace(/(<text data-from="a" data-to="b"[^>]* x=")[^"]+(" y=")[^"]+("[^>]*>move)/,'$120$2 30$3');
+    expect(await rules(graph,inside)).toContain("label-through-node");
+    const overlap=renderDiagram(graph).replace(/(<text data-from="b" data-to="a"[^>]* x=")[^"]+(" y=")[^"]+("[^>]*>other)/,'$1300$2 50$3')
+      .replace(/(<text data-from="a" data-to="b"[^>]* x=")[^"]+(" y=")[^"]+("[^>]*>move)/,'$1300$2 50$3');
+    expect(await rules(graph,overlap)).toContain("label-overlap");
+  });
+
+  test("detects overlapping collinear edge segments",async()=>{
+    const graph:Graph={nodes:[{id:"a",label:"A",column:0,row:0},{id:"b",label:"B",column:2,row:0},{id:"c",label:"C",column:0,row:1},{id:"d",label:"D",column:2,row:1}],edges:[{from:"a",to:"b"},{from:"c",to:"d"}]};
+    const svg=renderDiagram(graph).replace(/(data-from="c" data-to="d" d=")[^"]+("[^>]*>)/, '$1M210,60 L510,60$2');
+    expect(await rules(graph,svg)).toContain("edge-overlap");
   });
 
   test("detects node overlap",async()=>{
@@ -136,7 +311,7 @@ describe("diagram SVG audit",()=>{
       {id:"a",label:"A",column:0,row:0},{id:"obstacle",label:"Obstacle",column:1,row:0},{id:"c",label:"C",column:2,row:0},
     ],edges:[{from:"a",to:"c"}]};
     // The renderer routes around obstacles, so draw the straight path by hand.
-    const svg=renderDiagram(graph).replace(/<path d="M[^"]*"( fill="none" stroke="#5070a0")/,'<path d="M210,60 L510,60"$1');
+    const svg=renderDiagram(graph).replace(/(<path[^>]* data-to="c"[^>]*d=")M[^"]*("[^>]*>)/,'$1M210,60 L510,60$2').replace(/(<path data-from="a")/, '$1');
     expect(await rules(graph,svg)).toContain("edge-through-node");
   });
 

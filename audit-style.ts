@@ -4,15 +4,15 @@
  * Reports errors, actionable prose fixes and review-only warnings as JSON.
  */
 import "./project-paths";
-import { readdirSync, readFileSync, existsSync } from "fs";
-import { join, basename } from "path";
+import { readdirSync, readFileSync, existsSync, realpathSync, statSync } from "fs";
+import { join, basename, relative, sep } from "path";
 import { lintProse, type Severity } from "./prose-rules";
 
 const ROOT = import.meta.dir;
 const contentDir = join(ROOT, "_content");
 const files = readdirSync(contentDir).filter(f => f.endsWith(".md")).sort();
 const allowedSections = new Set(["agents","ai-ml","apple","cloud-infra","libraries","networking","remote-access","retro-embedded"]);
-const allowedStatuses = new Set(["active","archived","experimental","maintained","maintenance","stable"]);
+const allowedStatuses = new Set(["active","archived","experimental","maintained","stable"]);
 const proseSections = new Set(["About","Motivation","Background","How it works","Features"]);
 type Finding = {severity:Severity,rule:string,text:string};
 const pages:any[]=[];
@@ -24,8 +24,24 @@ for(const file of files){const id=basename(file,".md");const raw=readFileSync(jo
  for(const key of ["section","status","created","tagline"])if(!fm[key])add("error","frontmatter",`Missing ${key}`);
  if(fm.section&&!allowedSections.has(fm.section))add("error","frontmatter",`Unknown section: ${fm.section}`);
  if(fm.status&&!allowedStatuses.has(fm.status))add("warning","frontmatter",`Unrecognised status: ${fm.status}`);
- if(fm.created&&!/^\d{4}-\d{2}-\d{2}$/.test(fm.created))add("error","frontmatter",`Invalid created date: ${fm.created}`);
- if(fm.logo){if(!existsSync(join(ROOT,fm.logo)))add("error","logo",`Missing asset: ${fm.logo}`);}else add("warning","logo","No curated logo declared; fallback used");
+ if(fm.created){
+  const match=fm.created.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const date=match?new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3]))):null;
+  const valid=date&&date.getUTCFullYear()===Number(match![1])&&date.getUTCMonth()+1===Number(match![2])&&date.getUTCDate()===Number(match![3]);
+  if(!valid)add("error","frontmatter",`Invalid created date: ${fm.created}`);
+ }
+ if(fm.logo){
+  const logoRoot=join(ROOT,"assets/logos-opt");
+  const requested=join(ROOT,fm.logo);
+  const lexical=relative(logoRoot,requested);
+  let valid=lexical!==""&&lexical!==".."&&!lexical.startsWith(`..${sep}`)&&existsSync(requested);
+  try {
+   const physical=realpathSync(requested);
+   const physicalRel=relative(realpathSync(logoRoot),physical);
+   valid=valid&&physicalRel!==""&&physicalRel!==".."&&!physicalRel.startsWith(`..${sep}`)&&statSync(physical).isFile();
+  } catch { valid=false; }
+  if(!valid)add("error","logo",`Invalid asset: ${fm.logo}`);
+ }else add("warning","logo","No curated logo declared; fallback used");
  for(const req of ["About","How it works","Features","Diagram"])if(!ss.some(s=>s.heading===req))add("error","section",`Missing ## ${req}`);
  const features=ss.find(s=>s.heading==="Features");if(features&&![...features.content.matchAll(/^### /gm)].length)add("error","features","No ### feature entries");
  const posts=ss.find(s=>s.heading==="Posts");if(posts){const ls=posts.content.split("\n").filter((x:string)=>/^[-*] /.test(x));if(ls.length>5)add("error","posts",`${ls.length} posts; maximum is 5`);const ds=ls.map((x:string)=>x.match(/—\s*(\d{4}-\d{2}-\d{2})\s*$/)?.[1]||"");if(ds.some((x:string)=>!x))add("warning","posts","Entry without trailing ISO date");if(ds.join()!=[...ds].sort().reverse().join())add("error","posts","Posts are not newest-first");}
@@ -38,3 +54,4 @@ for(const file of files){const id=basename(file,".md");const raw=readFileSync(jo
  pages.push({id,findings});
 }
 const all=pages.flatMap(p=>p.findings);const summary={generated_at:new Date().toISOString(),pages:pages.length,errors:all.filter(f=>f.severity==="error").length,fixes:all.filter(f=>f.severity==="fix").length,warnings:all.filter(f=>f.severity==="warning").length,pages_with_findings:pages.filter(p=>p.findings.length).length};console.log(JSON.stringify({summary,pages},null,2));
+if(summary.errors||summary.fixes) process.exitCode=1;

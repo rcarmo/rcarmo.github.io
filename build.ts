@@ -8,8 +8,8 @@
  *
  * Usage: bun run build.ts
  */
-import { copyFileSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, lstatSync, rmSync, unlinkSync } from "node:fs";
-import { extname, join } from "node:path";
+import { copyFileSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, lstatSync, realpathSync, rmSync, statSync } from "node:fs";
+import { extname, join, resolve, relative, sep } from "node:path";
 import { proseDashes, proseDashesHtml } from "./typography";
 import { prepareSite, sourceRoot, siteRoot } from "./project-paths";
 
@@ -42,7 +42,6 @@ interface Frontmatter {
   logo?: string;        // path to logo image (transparent bg)
   hidden?: boolean;     // omit from site
   featured?: boolean;    // pin to top of index
-  related?: string;       // comma-separated project ids for cross-section related
 }
 
 interface Section {
@@ -104,10 +103,11 @@ function parseFeatures(body: string): { icon: string; title: string; body: strin
     const nlIdx = part.indexOf("\n");
     const heading = nlIdx >= 0 ? part.slice(0, nlIdx).trim() : part.trim();
     const featureBody = nlIdx >= 0 ? part.slice(nlIdx + 1).trim() : "";
-    // Extract emoji icon from heading start
-    const emojiMatch = heading.match(/^(\p{Emoji_Presentation}|\p{Emoji}\uFE0F?)\s*(.*)/u);
-    const icon = emojiMatch ? emojiMatch[1] : "→";
-    const title = emojiMatch ? emojiMatch[2] : heading;
+    const first = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(heading)][0]?.segment || "";
+    const remainder = heading.slice(first.length);
+    const hasEmoji = /\p{Extended_Pictographic}/u.test(first) && /^\s+/.test(remainder);
+    const icon = hasEmoji ? first : "→";
+    const title = hasEmoji ? remainder.trimStart() : heading;
     features.push({ icon, title, body: featureBody });
   }
   return features;
@@ -180,7 +180,19 @@ function readProjects(): Project[] {
 // ── HTML helpers ─────────────────────────────────────────────────────────────
 
 function esc(s: string): string {
-  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function safeJson(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+}
+
+function searchControlHtml(): string {
+  return `<div class="site-search-control">
+      <label for="site-search">Search projects</label>
+      <input id="site-search" type="search" role="combobox" aria-autocomplete="list" aria-controls="typeahead-popup" aria-expanded="false" autocomplete="off">
+      <div id="typeahead-popup" class="typeahead-popup hidden" role="listbox" aria-label="Search results"></div>
+    </div>`;
 }
 
 /** Replace known phrases in escaped taglines with clickable links */
@@ -325,33 +337,49 @@ function buildOgCardSvg(opts: {
 </svg>`;
 }
 
-const RSVG_CONVERT = ['/home/linuxbrew/.linuxbrew/bin/rsvg-convert', 'rsvg-convert'].find(p => { try { return Bun.spawnSync([p,'--version']).exitCode === 0; } catch { return false; } }) ?? 'rsvg-convert';
+const RSVG_CONVERT: string | null = ['/home/linuxbrew/.linuxbrew/bin/rsvg-convert', 'rsvg-convert'].find(p => {
+  try { return Bun.spawnSync([p,'--version']).exitCode === 0; } catch { return false; }
+}) ?? null;
 
 // PNG rendering spawns one rsvg-convert per card (~100 ms each, mostly
 // process start-up), so queue the jobs and run them in parallel at the end.
 type PngJob = { svgPath: string; pngPath: string; failed: string; missing: string; removeSvg: boolean };
 const pngJobs: PngJob[] = [];
 
-async function renderPngJobs(): Promise<void> {
+async function renderPngJobs(): Promise<number> {
+  if (!RSVG_CONVERT) {
+    console.warn(`  ⚠ rsvg-convert not available; PNG social images disabled`);
+    return 0;
+  }
   const queue = [...pngJobs];
+  const failures: string[] = [];
   const worker = async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
+      let exitCode = -1;
+      let stderr = "";
       try {
         const proc = Bun.spawn([RSVG_CONVERT, '-w', '1280', '-h', '640', '-o', job.pngPath, job.svgPath], { stdout: 'ignore', stderr: 'pipe' });
-        if (await proc.exited !== 0) console.warn(`  ⚠ ${job.failed}: ${await new Response(proc.stderr).text()}`);
-        if (job.removeSvg) unlinkSync(job.svgPath);
-      } catch {
-        console.warn(`  ⚠ rsvg-convert not available, skipping ${job.missing}`);
+        exitCode = await proc.exited;
+        stderr = await new Response(proc.stderr).text();
+      } catch (error) {
+        stderr = error instanceof Error ? error.message : String(error);
       }
+      if (exitCode !== 0) {
+        rmSync(job.pngPath, { force: true });
+        if (job.removeSvg) rmSync(job.svgPath, { force: true });
+        failures.push(`${job.failed}: ${stderr.trim() || `exit ${exitCode}`}`);
+      } else if (job.removeSvg) rmSync(job.svgPath, { force: true });
     }
   };
-  await Promise.all(Array.from({ length: Math.max(1, navigator.hardwareConcurrency || 4) }, worker));
+  await Promise.all(Array.from({ length: Math.min(Math.max(1, navigator.hardwareConcurrency || 4), Math.max(1, queue.length)) }, worker));
+  if (failures.length) throw new Error(`PNG rendering failed (${failures.length}):\n${failures.join("\n")}`);
+  return queue.length || pngJobs.length;
 }
 
 function writeOgCard(name: string, svg: string): void {
   const svgPath = join(OG_OUT, `${name}.svg`);
   writeFileSync(svgPath, svg);
-  pngJobs.push({ svgPath, pngPath: join(OG_OUT, `${name}.png`), failed: `rsvg-convert failed for ${name}`, missing: `PNG for ${name}`, removeSvg: false });
+  if (RSVG_CONVERT) pngJobs.push({ svgPath, pngPath: join(OG_OUT, `${name}.png`), failed: `rsvg-convert failed for ${name}`, missing: `PNG for ${name}`, removeSvg: false });
 }
 
 // ── Social card (1280×640, GitHub OG-style) ─────────────────────────────────
@@ -422,6 +450,7 @@ function writeSocialCard(id: string, svg: string): void {
   mkdirSync(dir, { recursive: true });
   const svgPath = join(dir, 'social.svg');
   const pngPath = join(dir, 'social.png');
+  if (!RSVG_CONVERT) return;
   writeFileSync(svgPath, svg);
   // The intermediate SVG is removed once its PNG has been rendered.
   pngJobs.push({ svgPath, pngPath, failed: `social card failed for ${id}`, missing: `social card for ${id}`, removeSvg: true });
@@ -431,58 +460,67 @@ function buildMetaTags(opts: {
   title: string;
   description: string;
   canonicalUrl: string;
-  imageUrl: string;
+  imageUrl: string | null;
   imageAlt: string;
   type?: string;
 }): string {
   const type = opts.type || "website";
   const description = proseDashes(opts.description);
-  return [
+  const tags = [
     `<meta name="description" content="${esc(description)}">`,
     `<meta property="og:type" content="${esc(type)}">`,
     `<meta property="og:site_name" content="rcarmo.github.io">`,
     `<meta property="og:title" content="${esc(opts.title)}">`,
     `<meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:url" content="${esc(opts.canonicalUrl)}">`,
+  ];
+  if (opts.imageUrl) tags.push(
     `<meta property="og:image" content="${esc(opts.imageUrl)}">`,
     `<meta property="og:image:type" content="image/png">`,
     `<meta property="og:image:width" content="1280">`,
     `<meta property="og:image:height" content="640">`,
     `<meta property="og:image:alt" content="${esc(opts.imageAlt)}">`,
-    `<meta name="twitter:card" content="summary_large_image">`,
+  );
+  tags.push(`<meta name="twitter:card" content="${opts.imageUrl ? "summary_large_image" : "summary"}">`,
     `<meta name="twitter:title" content="${esc(opts.title)}">`,
-    `<meta name="twitter:description" content="${esc(description)}">`,
+    `<meta name="twitter:description" content="${esc(description)}">`);
+  if (opts.imageUrl) tags.push(
     `<meta name="twitter:image" content="${esc(opts.imageUrl)}">`,
     `<meta name="twitter:image:alt" content="${esc(opts.imageAlt)}">`,
-  ].join("\n");
+  );
+  return tags.join("\n");
 }
 
 function mdToHtml(md: string, resolveProjectLinks = false): string {
-  // Minimal markdown→html: paragraphs, inline code, bold, italic, links
-  // Preserves raw HTML (SVGs, etc.) passed through
+  // Minimal markdown→html: paragraphs, inline code, bold, italic, links.
+  // Code is tokenised before formatting so literal tags and markdown metacharacters
+  // remain inert and do not influence surrounding emphasis.
   return md
     .split(/\n\n+/)
     .map(block => {
       block = block.trim();
       if (!block) return "";
-      // Pass through raw HTML blocks
       if (block.startsWith("<")) return block;
-      // Inline formatting
+      const code: string[] = [];
+      block = block.replace(/`([^`]+)`/g, (_match, text) => {
+        const token = `\u0000CODE${code.length}\u0000`;
+        code.push(`<code>${esc(text)}</code>`);
+        return token;
+      });
       block = block
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/\*([^*]+)\*/g, "<em>$1</em>")
         .replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s).,!?;:])/g, "$1<em>$2</em>")
         .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
-          // Local project link: bare name with no slash/protocol → /projects/{name}/
           const isLocal = resolveProjectLinks &&
             !/^https?:\/\//.test(href) &&
             !href.startsWith('/') &&
             !href.startsWith('.');
           const resolved = isLocal ? `/projects/${href}/` : href;
           const external = /^https?:\/\//.test(resolved);
-          return `<a href="${resolved}"${ external ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`;
-        });
+          return `<a href="${esc(resolved)}"${ external ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`;
+        })
+        .replace(/\u0000CODE(\d+)\u0000/g, (_match, index) => code[Number(index)] || "");
       return `<p>${block}</p>`;
     })
     .join("\n");
@@ -504,9 +542,17 @@ function projectAgeYears(project: Project): number {
     : 4;
 }
 
-function hasRealLogo(project: Project): boolean {
-  if (!project.fm.logo) return false;
-  return existsSync(join(ROOT, project.fm.logo));
+function resolvedLogoPath(raw: string): string | null {
+  const logoRoot = resolve(ROOT, "assets/logos-opt");
+  const requested = resolve(ROOT, raw);
+  const rel = relative(logoRoot, requested);
+  if (!rel || rel === ".." || rel.startsWith(`..${sep}`) || existsSync(requested) === false) return null;
+  try {
+    const physical = realpathSync(requested);
+    const physicalRel = relative(realpathSync(logoRoot), physical);
+    if (physicalRel === "" || physicalRel === ".." || physicalRel.startsWith(`..${sep}`) || !statSync(physical).isFile()) return null;
+    return physical;
+  } catch { return null; }
 }
 
 function selectRandomFallbackProject(projects: Project[]): void {
@@ -532,11 +578,15 @@ function fallbackLogoPath(project: Project): string | null {
   return existsSync(fullPath) ? `/${fallbackPath}` : null;
 }
 
+function hasRealLogo(project: Project): boolean {
+  return !!project.fm.logo && !!resolvedLogoPath(project.fm.logo);
+}
+
 function logoSrc(project: Project): string | null {
   const logoPath = project.fm.logo;
   if (logoPath) {
-    const fullPath = join(ROOT, logoPath);
-    if (existsSync(fullPath)) return `/${logoPath}`;
+    if (!resolvedLogoPath(logoPath)) throw new Error(`Invalid logo for ${project.id}: ${logoPath}`);
+    return `/${logoPath.replace(/^\/+/, "")}`;
   }
 
   return fallbackLogoPath(project);
@@ -595,7 +645,7 @@ function buildProjectPage(project: Project, allProjects: Project[]): string {
     title: `${id} — rcarmo`,
     description: taglinePlain(fm.tagline || ''),
     canonicalUrl,
-    imageUrl: ogImageUrl(id),
+    imageUrl: RSVG_CONVERT ? ogImageUrl(id) : null,
     imageAlt: `${id} project card`,
     type: 'website',
   });
@@ -631,9 +681,9 @@ function buildProjectPage(project: Project, allProjects: Project[]): string {
 
   const featuresHtml = features.map(f => `
     <div class="feature">
-      <div class="feature-icon">${f.icon}</div>
+      <div class="feature-icon">${esc(f.icon)}</div>
       <div>
-        <div class="feature-title">${esc(f.title)}</div>
+        <h3 class="feature-title">${esc(f.title)}</h3>
         <div class="feature-body">${mdToHtmlLocal(f.body)}</div>
       </div>
     </div>`).join("\n");
@@ -720,11 +770,11 @@ function buildProjectPage(project: Project, allProjects: Project[]): string {
     }));
 
   const logoImg = logo
-    ? `<img class="hero-logo" src="${logo}" alt="${esc(taglinePlain(fm.tagline || id))} logo">`
+    ? `<img class="hero-logo" src="${esc(logo)}" alt="${esc(taglinePlain(fm.tagline || id))} logo">`
     : "";
 
   const statusBadge = fm.status
-    ? `<span class="badge badge-${fm.status}">${fm.status}</span>`
+    ? `<span class="badge badge-${esc(fm.status)}">${esc(fm.status)}</span>`
     : "";
 
   return `<!DOCTYPE html>
@@ -737,7 +787,7 @@ ${metaTags}
 <link rel="stylesheet" href="/assets/css/style.css">
 <link id="dynamic-favicon" rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/favicon.png">
-<link rel="canonical" href="${canonicalUrl}">
+<link rel="canonical" href="${esc(canonicalUrl)}">
 ${CLARITY_SNIPPET}
 </head>
 <body>
@@ -746,8 +796,9 @@ ${CLARITY_SNIPPET}
     <div class="nav-links">
       <a href="https://carmo.io/" class="nav-link">Profile</a>
       <a href="https://taoofmac.com/" class="nav-link">Writing</a>
-      <a href="${ghUrl}" target="_blank" rel="noopener" class="nav-link">GitHub ↗</a>
+      <a href="${esc(ghUrl)}" target="_blank" rel="noopener" class="nav-link">GitHub ↗</a>
     </div>
+    ${searchControlHtml()}
   </nav>
 
   <header class="hero hero-project" id="hero" data-section="${esc(fm.section || "")}">
@@ -760,14 +811,14 @@ ${CLARITY_SNIPPET}
           ${statusBadge}
         </div>
         <p class="hero-tagline">${taglineHtml(fm.tagline || "")}</p>
-        <div id="hero-meta-island-${id}" class="hero-meta">
+        <div id="hero-meta-island-${esc(id)}" class="hero-meta">
           <!-- live: stars, forks, language -->
         </div>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="${ghUrl}" target="_blank" rel="noopener">View on GitHub ↗</a>
+          <a class="btn btn-primary" href="${esc(ghUrl)}" target="_blank" rel="noopener">View on GitHub ↗</a>
         </div>
       </div>
-      <div id="hero-related-${id}" class="hero-related" hidden></div>
+      <div id="hero-related-${esc(id)}" class="hero-related" hidden></div>
     </div>
   </header>
 ${heroGalleryHtml}
@@ -778,47 +829,47 @@ ${heroGalleryHtml}
     </aside>
 
     <main class="content">
-      <div id="stats-island-${id}" class="stats-bar">
+      <div id="stats-island-${esc(id)}" class="stats-bar">
         <!-- live: stars, forks, issues, created -->
       </div>
 
 ${aboutHtml ? `      <section class="sec" id="s-about">
-        <div class="sec-label">Overview</div>
+        <h2 class="sec-label">Overview</h2>
         ${aboutHtml}
       </section>` : ""}
 
 ${motivationHtml ? `      <section class="sec sec-motivation" id="s-motivation">
-        <div class="sec-label">${esc(motivationLabel)}</div>
+        <h2 class="sec-label">${esc(motivationLabel)}</h2>
         <div class="motivation-body">${motivationHtml}</div>
       </section>` : ""}
 
 ${howHtml ? `      <section class="sec" id="s-how">
-        <div class="sec-label">How it works</div>
+        <h2 class="sec-label">How it works</h2>
         ${howHtml}
       </section>` : ""}
 
 ${features.length ? `      <section class="sec" id="s-features">
-        <div class="sec-label">Features</div>
+        <h2 class="sec-label">Features</h2>
         <div class="features-grid">
           ${featuresHtml}
         </div>
       </section>` : ""}
 
 ${diagramSection ? `      <section class="sec" id="s-diagram">
-        <div class="sec-label">Architecture</div>
+        <h2 class="sec-label">Architecture</h2>
         <div class="diagram-wrap">${diagramSection.body}</div>
       </section>` : ""}
 
 ${releasesSection ? `      <section class="sec" id="s-releases">
-        <div class="sec-label">Releases</div>
+        <h2 class="sec-label">Releases</h2>
         ${releasesSection.body ? mdToHtml(releasesSection.body) : ""}
-        <div id="rel-island-${id}">
+        <div id="rel-island-${esc(id)}">
           <!-- live: last 5 releases -->
         </div>
       </section>` : ""}
 
 ${posts.length ? `      <section class="sec" id="s-posts">
-        <div class="sec-label">Posts</div>
+        <h2 class="sec-label">Posts</h2>
         <div class="posts">${postsHtml}</div>
       </section>` : ""}
     </main>
@@ -826,28 +877,28 @@ ${posts.length ? `      <section class="sec" id="s-posts">
 
   <footer>
     <span class="foot-l">rcarmo.github.io</span>
-    <span class="foot-r"><a href="/">Home</a> · <a href="${ghUrl}">Source</a></span>
+    <span class="foot-r"><a href="/">Home</a> · <a href="${esc(ghUrl)}">Source</a></span>
   </footer>
 
-  <div id="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Image viewer">
-    <button id="lightbox-close" aria-label="Close">×</button>
+  <dialog id="lightbox-overlay" aria-label="Image viewer">
+    <button id="lightbox-close" type="button" aria-label="Close">×</button>
     <div id="lightbox-inner"></div>
-  </div>
+  </dialog>
 
   <script type="module" src="/assets/js/repo-island.mjs?v=${ASSET_VERSION}"></script>
   <script type="module">
     import { mount } from '/assets/js/repo-island.mjs?v=${ASSET_VERSION}';
     import { mountTypeahead } from '/assets/js/typeahead.js?v=${ASSET_VERSION}';
     mount({
-      fullName: '${fullName}',
-      createdYear: '${fm.created?.slice(0, 4) || ''}',
-      heroMetaEl: document.getElementById('hero-meta-island-${id}'),
-      statsEl:    document.getElementById('stats-island-${id}'),
-      releasesEl: document.getElementById('rel-island-${id}'),
-      relatedEl:  document.getElementById('hero-related-${id}'),
-      relatedCandidates: ${JSON.stringify(relatedCandidates)},
+      fullName: ${safeJson(fullName)},
+      createdYear: ${safeJson(fm.created?.slice(0, 4) || '')},
+      heroMetaEl: document.getElementById(${safeJson(`hero-meta-island-${id}`)}),
+      statsEl:    document.getElementById(${safeJson(`stats-island-${id}`)}),
+      releasesEl: document.getElementById(${safeJson(`rel-island-${id}`)}),
+      relatedEl:  document.getElementById(${safeJson(`hero-related-${id}`)}),
+      relatedCandidates: ${safeJson(relatedCandidates)},
     });
-    const TYPEAHEAD_DATA = ${JSON.stringify(allProjects.map(p => ({
+    const TYPEAHEAD_DATA = ${safeJson(allProjects.map(p => ({
       name: p.id,
       tagline: taglinePlain(p.fm.tagline || ''),
       url: `/projects/${p.id}/`,
@@ -861,31 +912,39 @@ ${posts.length ? `      <section class="sec" id="s-posts">
     const overlay = document.getElementById('lightbox-overlay');
     const inner = document.getElementById('lightbox-inner');
     const closeBtn = document.getElementById('lightbox-close');
-    function openLightbox(src) {
-      inner.innerHTML = src.endsWith('.svg')
-        ? '<object type="image/svg+xml" data="' + src + '"></object>'
-        : '<img src="' + src + '" alt="">';
-      overlay.classList.add('open');
+    let lightboxOpener = null;
+    function openLightbox(src, opener) {
+      lightboxOpener = opener || document.activeElement;
+      const el = document.createElement(src.endsWith('.svg') ? 'object' : 'img');
+      if (el instanceof HTMLObjectElement) {
+        el.type = 'image/svg+xml'; el.data = src;
+      } else el.src = src;
+      inner.replaceChildren(el);
+      overlay.showModal();
+      closeBtn.focus();
       document.body.style.overflow = 'hidden';
     }
     function closeLightbox() {
-      overlay.classList.remove('open');
-      document.body.style.overflow = '';
-      inner.innerHTML = '';
+      if (overlay.open) overlay.close();
     }
     if (overlay) {
+      overlay.addEventListener('close', function(){
+        document.body.style.overflow = '';
+        inner.replaceChildren();
+        lightboxOpener?.focus();
+        lightboxOpener = null;
+      });
       overlay.addEventListener('click', function(e){ if(e.target===overlay) closeLightbox(); });
       closeBtn.addEventListener('click', closeLightbox);
-      document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeLightbox(); });
       document.querySelectorAll('[data-lightbox]').forEach(function(btn){
-        btn.addEventListener('click', function(){ openLightbox(btn.dataset.lightbox); });
+        btn.addEventListener('click', function(){ openLightbox(btn.dataset.lightbox, btn); });
       });
       document.querySelectorAll('.btn-sm[href]').forEach(function(a){
         const src = a.getAttribute('href');
         if(src && (src.endsWith('.svg')||src.endsWith('.png')||src.endsWith('.jpg'))){
           a.addEventListener('click', function(e){
             e.preventDefault();
-            openLightbox(src);
+            openLightbox(src, a);
           });
         }
       });
@@ -974,7 +1033,7 @@ function buildIndex(projects: Project[]): string {
     title: 'Rui Carmo — Personal open-source work',
     description: 'Personal open-source platforms, tools and experiments by Rui Carmo, built over more than two decades.',
     canonicalUrl: `${SITE_URL}/`,
-    imageUrl: ogImageUrl('index'),
+    imageUrl: RSVG_CONVERT ? ogImageUrl('index') : null,
     imageAlt: 'Rui Carmo personal open-source work',
     type: 'website',
   });
@@ -1086,6 +1145,7 @@ ${CLARITY_SNIPPET}
       <a href="https://taoofmac.com/" class="nav-link">Writing</a>
       <a href="https://github.com/rcarmo" target="_blank" rel="noopener" class="nav-link">GitHub ↗</a>
     </div>
+    ${searchControlHtml()}
   </nav>
 
   <header class="hero hero-index" id="hero">
@@ -1119,8 +1179,6 @@ ${CLARITY_SNIPPET}
     ${sectionsHtml}
   </main>
 
-  <div id="typeahead-popup" class="typeahead-popup hidden" role="listbox" aria-label="Search results"></div>
-
   <footer>
     <span class="foot-l">rcarmo.github.io</span>
     <span class="foot-r"><a href="https://carmo.io/">Profile</a> · <a href="https://taoofmac.com/">Writing</a> · <a href="https://github.com/rcarmo">GitHub</a></span>
@@ -1129,7 +1187,7 @@ ${CLARITY_SNIPPET}
   <script type="module">
     import { mountIndex, mountHeroStats } from '/assets/js/repo-island.mjs?v=${ASSET_VERSION}';
     import { mountTypeahead, itemsFromCards } from '/assets/js/typeahead.js?v=${ASSET_VERSION}';
-    const ALL_FULL_NAMES = ${JSON.stringify(allFullNames)};
+    const ALL_FULL_NAMES = ${safeJson(allFullNames)};
     mountIndex(ALL_FULL_NAMES);
     mountHeroStats(document.getElementById('hero-stats-island'), ALL_FULL_NAMES);
     mountTypeahead(itemsFromCards);
@@ -1141,17 +1199,30 @@ ${CLARITY_SNIPPET}
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 
+function withoutPngMeta(html: string): string {
+  return html
+    .replace(/\n?<meta property="og:image"[^>]*>/g, "")
+    .replace(/\n?<meta property="og:image:(?:type|width|height|alt)"[^>]*>/g, "")
+    .replace(/\n?<meta name="twitter:image(?::alt)?"[^>]*>/g, "")
+    .replace(/(<meta name="twitter:card" content=")summary_large_image("\s*>)?/g, "$1summary$2");
+}
+
 // Publish curated static files, never source/tooling or old generated OG cards.
 function copyStatic(from: string, to: string): void {
   const st = lstatSync(from);
   if (st.isSymbolicLink()) throw new Error(`Refusing static asset symlink: ${from}`);
   if (st.isDirectory()) {
+    if (from.endsWith(".test.ts")) return;
     mkdirSync(to, { recursive: true });
     for (const name of readdirSync(from)) {
       if (from === join(ROOT, "assets") && name === "og") continue;
       copyStatic(join(from, name), join(to, name));
     }
-  } else copyFileSync(from, to);
+  } else if (from.endsWith("alt.html") && !RSVG_CONVERT) {
+    writeFileSync(to, withoutPngMeta(readFileSync(from, "utf8")));
+  } else if (!from.endsWith(".test.ts")) {
+    copyFileSync(from, to);
+  }
 }
 for (const name of ["assets", "textile", "wisp", "alt.html", "alt-clusters.json", "favicon.ico", "favicon.png", ".nojekyll", "CNAME"]) {
   if (existsSync(join(ROOT, name))) copyStatic(join(ROOT, name), join(siteRoot, name));
@@ -1189,7 +1260,7 @@ const indexHtml = proseDashesHtml(buildIndex(projects));
 writeFileSync(join(siteRoot, "index.html"), indexHtml);
 console.log(`  ✓ index.html`);
 
-await renderPngJobs();
-console.log(`  ✓ ${pngJobs.length} PNG cards`);
+const renderedPngs = await renderPngJobs();
+console.log(RSVG_CONVERT ? `  ✓ ${renderedPngs} PNG cards` : `  ⚠ 0 PNG cards (rsvg-convert unavailable)`);
 
 console.log(`\nBuilt ${built} project pages, skipped ${readdirSync(CONTENT).filter(f=>f.endsWith('.md')).length - built}`);

@@ -35,6 +35,35 @@ test("flags harness as a verb but not as a noun", () => {
   expect(rules("The test harness runs each case twice.")).toEqual([]);
 });
 
+test("masks inline code, fenced code, and link destinations while linting link text", () => {
+  expect(rules("It calls `unlock()` and opens [index](https://example.test/catalog).\n\n```txt\nunlock catalog\n```\n")).toEqual([]);
+  expect(rules("See [it unlocks](https://example.test/unlock) for details.")).toContain("fix:ai-word");
+  expect(rules("See [index](https://example.com/(x)/catalog) for details.")).toEqual([]);
+});
+
+test("does not let escaped or unmatched backticks swallow later prose", () => {
+  expect(rules("Display a \\` character. This revolutionary engine compiles every request.")).toContain("fix:inflated");
+  expect(rules("Display an unmatched ` character. This revolutionary engine compiles every request.")).toContain("fix:inflated");
+  expect(rules("Display a paired `unlock()` call. This engine compiles every request.")).not.toContain("fix:ai-word");
+  expect(rules("Display an unmatched `` sequence. Call `unlock()` to release the lock.")).not.toContain("fix:ai-word");
+  expect(rules("Show ``a ` b``. Call `unlock()` to release the lock.")).not.toContain("fix:ai-word");
+});
+
+test("masks unmatched backtick runs in linear time", () => {
+  lintProse("Warmup", "`".repeat(4096));
+  const time = (size: number) => {
+    const start = performance.now(); lintProse("Timing", "`".repeat(size)); return performance.now() - start;
+  };
+  const small = Math.max(time(16_384), 0.01), large = time(65_536);
+  expect(large).toBeLessThan(small * 6 + 20);
+  expect(large).toBeLessThan(250);
+});
+
+test("treats represents as an advisory warning", () => {
+  expect(rules("The service represents the runtime.")).toContain("warning:represents");
+  expect(rules("The service represents the runtime.")).not.toContain("fix:copula-dodge");
+});
+
 test("accepts plain factual prose", () => {
   expect(rules("piku runs as a git post-receive hook. It reads the Procfile and starts each process under uwsgi.")).toEqual([]);
 });

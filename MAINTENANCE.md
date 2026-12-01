@@ -13,7 +13,6 @@ This is the handover runbook for `rcarmo.github.io`. Read it with `AGENTS.md`, w
 | `assets/screenshots/<id>/` | Gallery images and video. |
 | `build.ts` | Builds the site into the project temp tree (`make paths` shows where). |
 | `diagram-render.ts` | `renderDiagram(graph)` turns diagram JSON into the site's SVG style. |
-| `convert-diagrams.ts` | One-off converter from old hand-drawn SVG to JSON. Not used for new diagrams. |
 | `audit-*.ts`, `typography.ts`, `prose-rules.ts` | Link, style and diagram audits. `prose-rules.ts` holds the copy lint rules used by `audit-style.ts`. |
 | `project-paths.ts`, `scripts/` | Temp-path resolution, run cleanup, profiling helpers and `setup.sh`. |
 | `package.json`, `bun.lock` | Pins Bun (`packageManager`) and Playwright. No runtime dependencies. |
@@ -26,7 +25,7 @@ The default branch is `master`. Root Markdown files are not copied into the site
 
 ## Setup
 
-Run `make setup` once per machine. If `bun --version` differs from `packageManager` in `package.json` (1.4.5), it replaces the `bun` on `PATH` with that release from GitHub (using `sudo` when the directory is not writable). It then installs rsvg-convert and the Inter and JetBrains Mono fonts used by social cards (apt or Homebrew), runs `bun install` for Playwright and downloads Chromium into the project cache. CI reads the Bun version from the same field. In Kintsugi, `.kintsugi/setup.sh` runs it automatically for fresh workspaces.
+Bun must already be available on `PATH` for `make setup`; the Makefile uses it to resolve project-owned paths. Run `make setup` once per machine. If `bun --version` differs from `packageManager` in `package.json` (1.4.5), it replaces the `bun` on `PATH` with that release from GitHub (using `sudo` when the directory is not writable). It then installs rsvg-convert and the Inter and JetBrains Mono fonts used by social cards (apt or Homebrew), runs `bun install` for Playwright and downloads Chromium into the project cache. CI reads the Bun version from the same field. In Kintsugi, `.kintsugi/setup.sh` runs it automatically for fresh workspaces.
 
 `make build` then `make serve` (default `PORT=8080`) previews the staged site over HTTP.
 
@@ -46,14 +45,13 @@ site=$(make -s paths | sed -n 's/^SITE_DIR=//p')  # staged site
 | `id`, `repo` | Optional for `rcarmo/<id>` repositories. Newer pages set both. |
 | `section` | One of `agents`, `ai-ml`, `apple`, `cloud-infra`, `libraries`, `networking`, `remote-access`, `retro-embedded`. |
 | `status` | One of `active`, `stable`, `maintained`, `experimental`, `archived`. Only these have badge styles. |
-| `created` | `YYYY-MM-DD`; see below. Drives ordering. |
+| `created` | Real `YYYY-MM-DD` date used for project age and the fallback icon. |
 | `logo` | A real project icon in `assets/logos-opt/`. Omit it to use the fallback. |
 | `tagline` | One sentence shown on cards and in the page header. |
 | `featured` | `true` pins the card near the top of the homepage. |
-| `related` | Comma-separated IDs, only when the same-section default is not enough. |
 | `hidden` | `true` leaves the page out of every generated file. Used for `rs-ai` and `swift-ai`. |
 
-`created` is normally the GitHub repository creation date. The exception is a fork that has been substantially rewritten: use the date of the first own commit, so the card sorts with current work. `go-textile` uses 2026-02-10 rather than its 2018 fork date.
+`created` is normally the GitHub repository creation date. The exception is a fork that has been substantially rewritten: use the date of the first own commit, because it represents the age of Rui's work and selects the appropriate fallback icon. `go-textile` uses 2026-02-10 rather than its 2018 fork date. Cards are ordered by stars, then project name, after client-side repository data loads.
 
 ### Sections
 
@@ -144,7 +142,7 @@ make PORTFOLIO_RUN_DIR=$R test build audit audit-browser
 
 Pass criteria:
 
-- 52 tests pass.
+- 102 tests pass.
 - `style.json` has 0 errors and 0 fixes (`fix` findings are confident slop from `prose-rules.ts`). Its warnings are advisories; after the December 2026 copy review the only ones left are fallback logos (29). A new page should add at most a fallback-logo warning; review any other warning with the `copy-review` skill.
 - `diagrams.json` and `diagrams-browser.json` have 0 errors, warnings and review items.
 - The link audit reports all internal links OK.

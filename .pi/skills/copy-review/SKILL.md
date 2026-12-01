@@ -10,7 +10,7 @@ Use this skill to go over `_content/<id>.md` pages (or root docs) and remove AI 
 
 ## What may change
 
-- Frontmatter `tagline` only. Leave `id`, `repo`, `section`, `status`, `created`, `logo`, `featured`, `related` and `hidden` alone.
+- Frontmatter `tagline` only. Leave `id`, `repo`, `section`, `status`, `created`, `logo`, `featured` and `hidden` alone.
 - `## About`, `## Motivation`, `## How it works` and `## Features` (including `###` card titles and emoji). Keep the section order and the page format in `MAINTENANCE.md`. Inside one page, either every feature card has an emoji or none does.
 
 ## What must not change
@@ -21,7 +21,7 @@ Use this skill to go over `_content/<id>.md` pages (or root docs) and remove AI 
 
 ## Steps per page
 
-1. **Lint.** `bun audit-style.ts > "$TMPDIR/style.json"` and read the page's findings (`fix` = rewrite; `warning` = judge). Delete the report when done.
+1. **Lint.** Resolve a run directory first (`R=$(make -s paths | sed -n 's/^TMP_ROOT=//p')/runs/copy-review/<id>`), create it, then run `PORTFOLIO_RUN_DIR=$R bun audit-style.ts > "$R/style.json"` and read the findings (`fix` = rewrite; `warning` = judge). Delete the run directory when done.
 2. **Check claims.** Fetch the project's README: `curl -fsSL https://raw.githubusercontent.com/<repo>/HEAD/README.md` where `<repo>` is the frontmatter `repo:` or `rcarmo/<id>`. If that 404s, try `readme.md` or `README.rst`, then `gh api repos/<repo>/readme --jq .content | base64 -d` (rate-limited without auth; use sparingly). Remove or correct any claim the README, docs or code do not support: numbers, platforms, performance, "zero-downtime", "no dependencies", compatibility. When the README is unavailable, keep claims but do not add new ones, and report it.
 3. **Rewrite** in Rui's voice: British spelling, direct sentences, no hype, `--` for dashes in source (never a literal `—`). Lead with what the project is and does. Prefer the README's own concrete facts and phrasing. State each limitation once.
 4. **Judge the warnings.** `no-x-no-y` ("No daemon, no database.") is fine once per page when both items are real, verifiable facts; rewrite repeats and slogan uses. `manufactured-contrast`, `self-answered-question`, `dramatic-fragment`, `repeated-openings`, `bold-bullets` and `soft-hype` usually need a rewrite. `unicode-punctuation` in prose: replace `—` with `--`, curly quotes with straight ones; arrows may stay when they name a flow.

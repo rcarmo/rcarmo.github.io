@@ -19,7 +19,9 @@ import { initNav }                                                   from './nav
 
   // ── Load project data from index.html ───────────────────────────────────────
   async function loadProjects() {
-    const html = await (await fetch('/index.html', { cache:'no-cache' })).text();
+    const response = await fetch('/index.html', { cache:'no-cache' });
+    if(!response.ok) throw new Error(`Project list failed (${response.status})`);
+    const html = await response.text();
     const doc  = new DOMParser().parseFromString(html, 'text/html');
     return [...doc.querySelectorAll('.idx-section')].map((sec, idx) => {
       const id = sec.id ? sec.id.replace(/^section-/,'') : (idx===0?'featured':`section-${idx}`);
@@ -38,6 +40,7 @@ import { initNav }                                                   from './nav
   }
 
   // ── Boot ────────────────────────────────────────────────────────────────────
+  try {
   const sections = await loadProjects();
   await progress(5, 'Setting up scene…');
 
@@ -93,4 +96,17 @@ import { initNav }                                                   from './nav
 
   await progress(100, 'Ready!');
   loading.classList.add('hidden');
+  } catch(error) {
+    console.warn('Scenic mode unavailable; showing list fallback.', error);
+    loadBar.parentElement.hidden = true;
+    loadLabel.replaceChildren();
+    const message = document.createElement('div');
+    message.textContent = 'Scenic mode is unavailable in this browser.';
+    const link = document.createElement('a');
+    link.href = '/index.html';
+    link.textContent = 'Browse the project list instead →';
+    link.style.display = 'inline-block';
+    link.style.marginTop = '.65rem';
+    loadLabel.append(message, link);
+  }
 })();

@@ -33,7 +33,7 @@ echo "bun $have"
 
 # rsvg-convert renders PNG diagrams and social cards; the cards use Inter and
 # JetBrains Mono.
-have_fonts() { command -v fc-list >/dev/null && fc-list | grep -qi 'Inter' && fc-list | grep -qi 'JetBrains Mono'; }
+source scripts/font-check.sh
 if ! command -v rsvg-convert >/dev/null || ! have_fonts; then
   if command -v apt-get >/dev/null; then
     sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq

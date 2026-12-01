@@ -46,6 +46,11 @@ jobs:
             echo "PLAYWRIGHT_BROWSERS_PATH=$root/cache/playwright"
           } >> "$GITHUB_ENV"
 
+      - name: Install JavaScript and browser dependencies
+        run: |
+          bun install --frozen-lockfile
+          bun x --no-install playwright install --with-deps chromium
+
       - name: Install rsvg-convert and fonts
         run: sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq librsvg2-bin fonts-inter
 

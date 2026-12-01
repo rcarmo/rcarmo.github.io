@@ -4,6 +4,7 @@ export const EYE_HEIGHT = 2.2;
 
 export function initScene() {
   canvas = document.getElementById('cv');
+  if(!window.BABYLON || !BABYLON.Engine.isSupported()) throw new Error('WebGL is not supported');
   engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer:false, stencil:false, antialias:true });
   scene = new BABYLON.Scene(engine);
   scene.clearColor = new BABYLON.Color4(0.84, 0.92, 1.0, 1);

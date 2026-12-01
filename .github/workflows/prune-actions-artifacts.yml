@@ -64,6 +64,7 @@ jobs:
             });
             runs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
+            const completedRunIds = new Set(runs.map(run => String(run.id)));
             const keptPerWorkflow = new Map();
             const keepRunIds = new Set();
             for (const run of runs) {
@@ -81,17 +82,16 @@ jobs:
               per_page: 100,
             });
             artifacts.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-            const orphanArtifacts = artifacts.filter(artifact => !artifact.workflow_run?.id);
-            const keepOrphanArtifactIds = new Set(orphanArtifacts.slice(0, keepRuns).map(artifact => artifact.id));
 
             let artifactCount = 0;
             let artifactBytes = 0;
             for (const artifact of artifacts) {
               const created = new Date(artifact.created_at).getTime();
               const runId = artifact.workflow_run?.id;
-              const outsideRunWindow = runId
-                ? !keepRunIds.has(String(runId))
-                : !keepOrphanArtifactIds.has(artifact.id);
+              // Artifacts without a positively identified completed run are
+              // deliberately retained; their run may still be in progress.
+              if (!runId || !completedRunIds.has(String(runId))) continue;
+              const outsideRunWindow = !keepRunIds.has(String(runId));
               if (artifact.expired || created < cutoff || outsideRunWindow) {
                 if (await tryDelete(`delete artifact ${artifact.id}`, () => github.rest.actions.deleteArtifact({ owner, repo, artifact_id: artifact.id }))) {
                   artifactCount++;

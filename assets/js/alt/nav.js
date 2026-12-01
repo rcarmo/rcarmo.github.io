@@ -9,6 +9,7 @@ let scene, camera, canvas, engine, sun, terrain, panel;
 let walkPath=null, walkIndex=0, walkSpeed=18, isWalking=false;
 let autoWalk=true, autoT=0.0, userControl=false;
 let activeCluster=null;
+let focusTrigger=null;
 
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 let navEl, focusName, focusMeta, focusDesc, focusLink, focusJump, focusLogo, focusClose;
@@ -25,12 +26,23 @@ export function initNav(opts) {
   focusJump  = document.getElementById('focus-jump');
   focusClose = document.getElementById('focus-close');
 
+  panel.inert = true;
+  panel.setAttribute('aria-hidden', 'true');
   focusClose.addEventListener('click', _closeFocus);
+  panel.addEventListener('keydown', event => {
+    if(event.key === 'Escape'){
+      event.preventDefault();
+      _closeFocus();
+    }
+  });
 
   // Cluster nav clicks (delegated)
   navEl.addEventListener('click', e => {
     const btn = e.target.closest('.nav-btn');
-    if(btn) focusCluster(btn.dataset.cluster);
+    if(btn){
+      focusTrigger=btn;
+      focusCluster(btn.dataset.cluster);
+    }
   });
 
   // Sign / billboard pick
@@ -40,6 +52,7 @@ export function initNav(opts) {
     if(!pick?.hit || !pick.pickedMesh) return;
     const meta=pick.pickedMesh.metadata;
     if(!meta) return;
+    focusTrigger=canvas;
     if(meta.clusterOnly){ walkToCluster(meta.clusterId); return; }
     activeCluster=(clusterAnchors.find(c=>c.projects.some(p=>p.url===meta.url))||{}).id||activeCluster;
     _setActiveNav(activeCluster);
@@ -103,6 +116,8 @@ function _setActiveNav(id){
   [...navEl.querySelectorAll('.nav-btn')].forEach(b=>b.classList.toggle('active',b.dataset.cluster===id));
 }
 function _openFocus(meta){
+  panel.inert = false;
+  panel.setAttribute('aria-hidden', 'false');
   panel.classList.add('open');
   focusName.textContent=meta.name||meta.label||'Project';
   focusMeta.textContent=meta.repo||meta.label||'';
@@ -112,8 +127,15 @@ function _openFocus(meta){
   focusJump.onclick=()=>walkToCluster(meta.clusterId||activeCluster||clusterAnchors[0]?.id);
   if(meta.logo){ focusLogo.src=meta.logo; focusLogo.style.display='block'; }
   else { focusLogo.style.display='none'; }
+  requestAnimationFrame(() => focusClose.focus({preventScroll:true}));
 }
-function _closeFocus(){ panel.classList.remove('open'); }
+function _closeFocus(){
+  panel.classList.remove('open');
+  panel.inert = true;
+  panel.setAttribute('aria-hidden', 'true');
+  if(focusTrigger?.isConnected) focusTrigger.focus({preventScroll:true});
+  focusTrigger=null;
+}
 
 function _nearestPathPoint(pos){
   let best=null, bestD=Infinity;

@@ -41,13 +41,13 @@ Applies to:
 3. Verify the current page copy matches reality before drawing.
 4. Edit the `## Diagram` block in `_content/*.md`.
 5. Rebuild with `bun run build.ts`.
-6. Verify the generated `projects/*.html` output.
+6. Verify the generated `"$site"/projects/*/index.html` output.
 7. If publishing, commit, push, and push a new `v*` tag.
 
 ## Source of truth
 
 - `_content/*.md` is canonical.
-- Generated `projects/*.html` files are build outputs.
+- Generated `"$site"/projects/*/index.html` files are build outputs.
 - Do not hand-maintain generated HTML.
 - If the diagram and copy disagree, fix the source Markdown first.
 
@@ -426,7 +426,7 @@ When reviewing an existing diagram, check:
 - Are labels readable at normal width?
 - Does any line of text need manual wrapping?
 - Are dark/light styles intact?
-- Does the generated `projects/*.html` still contain the intended SVG?
+- Do the generated `"$site"/projects/*/index.html` files still contain the intended SVG?
 
 ## Build and verification
 
@@ -438,7 +438,7 @@ bun run build.ts
 
 Then verify:
 
-- target `projects/*.html` regenerated
+- target `"$site"/projects/*/index.html` regenerated
 - SVG markup is present in generated HTML
 - markers/arrows survived build output
 - no labels overflow boxes
@@ -447,8 +447,9 @@ Then verify:
 Useful checks:
 
 ```bash
-rg "<svg|marker-end|<path d=|<line " _content/*.md projects/*.html
-rg "stroke-linejoin|marker-end" projects/*.html
+site=$(make -s paths | sed -n 's/^SITE_DIR=//p')
+rg "<svg|marker-end|<path d=|<line " _content/*.md "$site"/projects/*/index.html
+rg "stroke-linejoin|marker-end" "$site"/projects/*/index.html
 ```
 
 ## Publishing workflow

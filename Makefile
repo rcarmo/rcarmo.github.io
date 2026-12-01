@@ -34,7 +34,8 @@ export XDG_CACHE_HOME := $(TMP_ROOT)/cache/xdg
 export BUN_INSTALL_CACHE_DIR := $(TMP_ROOT)/cache/bun
 export npm_config_cache := $(TMP_ROOT)/cache/npm
 export PLAYWRIGHT_BROWSERS_PATH := $(TMP_ROOT)/cache/playwright
-export PORTFOLIO_SITE_DIR := $(TMP_ROOT)/build/$(CHECKOUT_KEY)/site
+PORTFOLIO_SITE_DIR ?= $(TMP_ROOT)/build/$(CHECKOUT_KEY)/site
+export PORTFOLIO_SITE_DIR
 # Raw captures are disposable run scratch, not archives.
 export PORTFOLIO_PROFILE_ROOT := $(PORTFOLIO_RUN_DIR)/profiles
 
@@ -52,7 +53,7 @@ build: init
 serve: init
 	@cd "$(ROOT)" && bun scripts/serve.ts
 test: init
-	@cd "$(ROOT)" && bun test typography.test.ts prose-rules.test.ts audit-diagrams.test.ts project-paths.test.ts
+	@cd "$(ROOT)" && bun test typography.test.ts audit-style.test.ts prose-rules.test.ts audit-links.test.ts audit-diagrams.test.ts project-paths.test.ts frontend.test.ts frontend-browser.test.ts scripts/serve.test.ts scripts/setup.test.ts scripts/workflow.test.ts
 test-profile: init
 	@cd "$(ROOT)" && bash scripts/test-profile.sh
 audit: init

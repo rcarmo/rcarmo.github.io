@@ -40,9 +40,9 @@ type NodeDef = {
 type EdgeDef = { from: string; to: string; label?: string; accent?: boolean; color?: string };
 type GraphDef = { title?: string; nodes: NodeDef[]; edges: EdgeDef[] };
 type Point = { x: number; y: number };
-type Box = { id?: string; label?: string; x: number; y: number; w: number; h: number; className: string };
-type SvgText = { text: string; x: number; y: number; anchor: string; className: string };
-type SvgEdge = { d: string; marker: string; points: Point[]; hasCurve: boolean };
+type Box = { id?: string; dataId?: string; label?: string; x: number; y: number; w: number; h: number; className: string };
+type SvgText = { text: string; x: number; y: number; anchor: string; className: string; dataId?: string; from?: string; to?: string };
+type SvgEdge = { d: string; marker: string; points: Point[]; hasCurve: boolean; from?: string; to?: string };
 type ParsedSvg = {
   width: number;
   height: number;
@@ -134,20 +134,20 @@ export function parseSvg(source: string): ParsedSvg {
   for (const match of source.matchAll(/<rect\b[^>]*\/?\s*>/g)) {
     const a = attrs(match[0]), className = a.class || "";
     if (!NODE_CLASSES.has(className)) continue;
-    boxes.push({ x: n(a.x) || 0, y: n(a.y) || 0, w: n(a.width), h: n(a.height), className });
+    boxes.push({ dataId: a["data-id"], x: n(a.x) || 0, y: n(a.y) || 0, w: n(a.width), h: n(a.height), className });
   }
   const texts: SvgText[] = [];
   for (const match of source.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
     const a = attrs(`<text ${match[1]}>`);
     const text = decodeXml(match[2].replace(/<[^>]+>/g, "").trim());
-    texts.push({ text, x: n(a.x), y: n(a.y), anchor: a["text-anchor"] || "start", className: a.class || "" });
+    texts.push({ text, x: n(a.x), y: n(a.y), anchor: a["text-anchor"] || "start", className: a.class || "", dataId: a["data-id"], from: a["data-from"], to: a["data-to"] });
   }
   const edges: SvgEdge[] = [];
   for (const match of source.matchAll(/<path\b[^>]*\/?\s*>/g)) {
     const a = attrs(match[0]);
     if (!a["marker-end"] || !a.d) continue;
     const flat = flattenPath(a.d);
-    edges.push({ d: a.d, marker: a["marker-end"], points: flat.points, hasCurve: flat.hasCurve });
+    edges.push({ d: a.d, marker: a["marker-end"], points: flat.points, hasCurve: flat.hasCurve, from: a["data-from"], to: a["data-to"] });
   }
   return { width, height, boxes, texts, edges, source };
 }
@@ -225,8 +225,12 @@ function mapBoxes(graph: GraphDef, svg: ParsedSvg, findings: Finding[]): Map<str
   const mapped = new Map<string, Box>();
   const used = new Set<Box>(), usedLabels = new Set<SvgText>();
   for (const node of allNodes) {
-    const matches = svg.texts.filter(t => !usedLabels.has(t) && t.text === node.label && t.className.includes("label"));
-    const pairs = matches.flatMap(label => svg.boxes.filter(b => !used.has(b) && label.x >= b.x-EPS && label.x <= b.x+b.w+EPS && label.y >= b.y-EPS && label.y <= b.y+b.h+EPS).map(box=>({label,box})));
+    const idBoxes = svg.boxes.filter(b => !used.has(b) && b.dataId === node.id);
+    const idLabels = svg.texts.filter(t => !usedLabels.has(t) && t.dataId === node.id && t.text === node.label && t.className.includes("label"));
+    const matches = idLabels.length ? idLabels : svg.texts.filter(t => !usedLabels.has(t) && t.text === node.label && t.className.includes("label"));
+    const pairs = idBoxes.length
+      ? matches.map(label => ({ label, box: idBoxes[0] })).filter(pair => pair.label.x >= pair.box.x-EPS && pair.label.x <= pair.box.x+pair.box.w+EPS && pair.label.y >= pair.box.y-EPS && pair.label.y <= pair.box.y+pair.box.h+EPS)
+      : matches.flatMap(label => svg.boxes.filter(b => !used.has(b) && label.x >= b.x-EPS && label.x <= b.x+b.w+EPS && label.y >= b.y-EPS && label.y <= b.y+b.h+EPS).map(box=>({label,box})));
     if (!pairs.length) {
       findings.push(finding("error","svg-node-label",`${node.id}: no unused rendered label/box pair for ${JSON.stringify(node.label)}`,node.id));
       continue;
@@ -275,12 +279,17 @@ function graphChecks(graph: GraphDef, findings: Finding[]): boolean {
     edgeKeys.add(key);
   }
   if (topIds.length > 1) {
+    const owner = new Map<string,string>();
+    for (const node of graph.nodes) { owner.set(node.id,node.id); for (const child of node.children || []) owner.set(child.id,node.id); }
     const adjacent = new Map(topIds.map(id=>[id,new Set<string>()]));
     const outgoing = new Map(topIds.map(id=>[id,new Set<string>()]));
     const incoming = new Map(topIds.map(id=>[id,0]));
-    for (const e of graph.edges) if (adjacent.has(e.from) && adjacent.has(e.to)) {
-      adjacent.get(e.from)!.add(e.to); adjacent.get(e.to)!.add(e.from);
-      outgoing.get(e.from)!.add(e.to); incoming.set(e.to,(incoming.get(e.to)||0)+1);
+    for (const e of graph.edges) {
+      const from = owner.get(e.from), to = owner.get(e.to);
+      if (from && to && from !== to && adjacent.has(from) && adjacent.has(to)) {
+        adjacent.get(from)!.add(to); adjacent.get(to)!.add(from);
+        outgoing.get(from)!.add(to); incoming.set(to,(incoming.get(to)||0)+1);
+      }
     }
     const visited = new Set<string>(), components:string[][]=[];
     for (const id of topIds) if (!visited.has(id)) {
@@ -336,6 +345,10 @@ function svgChecks(graph: GraphDef, svg: ParsedSvg, mapped: Map<string,Box>, fin
     const start=pts[0],end=pts[pts.length-1];
     if(from&&!pointOnBoundary(start,from))findings.push(finding("error","edge-start",`Edge ${key} does not start on the source box`,key,{start}));
     if(to&&!pointOnBoundary(end,to))findings.push(finding("error","edge-end",`Edge ${key} does not end on the target box`,key,{end}));
+    for (const box of mappedBoxes) {
+      if ((box.id !== edge.from && box.id !== edge.to) || !box.id) continue;
+      for (let s=0;s<pts.length-1;s++) if(segmentHitsBox(pts[s],pts[s+1],box,1.5)) findings.push(finding("error","edge-through-endpoint",`Edge ${key} passes through endpoint ${box.id}`,`${key}-${box.id}`));
+    }
     const expectedMarker=edge.accent?"url(#ahs)":"url(#ah)";
     if(path.marker!==expectedMarker)findings.push(finding("error","edge-marker",`Edge ${key} uses the wrong arrow marker`,key,{marker:path.marker,expected:expectedMarker}));
     if(!path.hasCurve && pts.length>2)findings.push(finding("review","hard-corner-route",`Edge ${key} changes direction without a rounded curve`,key));
@@ -344,10 +357,33 @@ function svgChecks(graph: GraphDef, svg: ParsedSvg, mapped: Map<string,Box>, fin
   }
   for(let i=0;i<count;i++)for(let j=i+1;j<count;j++){
     const a=graph.edges[i],b=graph.edges[j];
+    const overlap=svg.edges[i].points.slice(1).some((p,x)=>svg.edges[j].points.slice(1).some((q,y)=>{
+      const ap=svg.edges[i].points[x],bp=svg.edges[j].points[y];
+      const vertical=ap.x===p.x&&bp.x===q.x&&Math.abs(ap.x-bp.x)<1;
+      const horizontal=ap.y===p.y&&bp.y===q.y&&Math.abs(ap.y-bp.y)<1;
+      return vertical ? Math.min(Math.max(ap.y,p.y),Math.max(bp.y,q.y))-Math.max(Math.min(ap.y,p.y),Math.min(bp.y,q.y))>4 : horizontal ? Math.min(Math.max(ap.x,p.x),Math.max(bp.x,q.x))-Math.max(Math.min(ap.x,p.x),Math.min(bp.x,q.x))>4 : false;
+    }));
+    if(overlap)findings.push(finding("warning","edge-overlap",`Edges ${a.from}->${a.to} and ${b.from}->${b.to} share a collinear segment`,`${a.from}-${a.to}-${b.from}-${b.to}`));
+
     if(a.from===b.from||a.from===b.to||a.to===b.from||a.to===b.to)continue;
     const pa=svg.edges[i].points,pb=svg.edges[j].points;let cross:Point|null=null;
     for(let x=0;x<pa.length-1&&!cross;x++)for(let y=0;y<pb.length-1&&!cross;y++){const p=segmentIntersection(pa[x],pa[x+1],pb[y],pb[y+1]);if(p)cross=p;}
     if(cross)findings.push(finding("review","edge-crossing",`Edges ${a.from}->${a.to} and ${b.from}->${b.to} intersect`,`${a.from}-${a.to}-${b.from}-${b.to}`,{point:cross}));
+  }
+  const edgeLabels=svg.texts.filter(t=>t.className.includes("edge-label"));
+  const labelBoxes=edgeLabels.map(t=>{
+    const width=Math.ceil([...t.text].length*5.7+4);
+    const x=t.anchor==="middle"?t.x-width/2:t.anchor==="end"?t.x-width:t.x;
+    return {text:t,x,y:t.y-11,w:width,h:13};
+  });
+  for(let i=0;i<labelBoxes.length;i++){
+    const label=labelBoxes[i];
+    if(label.x < -EPS || label.y < -EPS || label.x+label.w > svg.width+EPS || label.y+label.h > svg.height+EPS)
+      findings.push(finding("error","label-viewbox",`Edge label ${JSON.stringify(label.text.text)} extends outside the viewBox`,`${label.text.from}-${label.text.to}-${label.text.text}`));
+    if(svg.boxes.some(box=>boxOverlap({x:label.x,y:label.y,w:label.w,h:label.h,className:""},box,0)))
+      findings.push(finding("error","label-through-node",`Edge label ${JSON.stringify(label.text.text)} overlaps a node`,`${label.text.from}-${label.text.to}-${label.text.text}`));
+    for(let j=i+1;j<labelBoxes.length;j++)if(boxOverlap({x:label.x,y:label.y,w:label.w,h:label.h,className:""},{x:labelBoxes[j].x,y:labelBoxes[j].y,w:labelBoxes[j].w,h:labelBoxes[j].h,className:""},0))
+      findings.push(finding("warning","label-overlap",`Edge labels ${JSON.stringify(label.text.text)} and ${JSON.stringify(labelBoxes[j].text.text)} overlap`,`${i}-${j}`));
   }
   if(graph.title){
     const title=svg.texts.filter(t=>t.text===graph.title&&t.className.includes("sub")&&t.anchor==="middle"&&Math.abs(t.x-svg.width/2)<=1&&Math.abs(t.y-(svg.height-4))<=1);
@@ -403,6 +439,28 @@ export async function auditDiagram(id:string, graph:GraphDef, svgSource:string, 
   return{id,nodes:nodeCount,edges:validGraph?graph.edges.length:0,findings,browserChecked};
 }
 
+function diagramSection(markdown: string): string {
+  const lines = markdown.split(/(?<=\n)/);
+  let inDiagram = false, fenced: { char: string; length: number } | null = null;
+  const section: string[] = [];
+  for (const line of lines) {
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (marker) {
+      if (fenced === null) fenced = { char: marker[1][0], length: marker[1].length };
+      else if (fenced.char === marker[1][0] && marker[1].length >= fenced.length) fenced = null;
+      continue;
+    }
+    if (fenced) continue;
+    if (!inDiagram) {
+      if (/^## Diagram\s*(?:\r?\n)?$/.test(line)) inDiagram = true;
+      continue;
+    }
+    if (/^##\s/.test(line)) break;
+    section.push(line);
+  }
+  return section.join("");
+}
+
 export async function auditCorpus(options:AuditOptions={}):Promise<{summary:Record<string,unknown>;diagrams:DiagramResult[]}>{
   const root=options.root||DEFAULT_ROOT,dir=join(root,"_diagrams"),contentDir=join(root,"_content");
   const jsonIds=readdirSync(dir).filter(f=>f.endsWith(".json")).map(f=>basename(f,".json"));
@@ -421,9 +479,11 @@ export async function auditCorpus(options:AuditOptions={}):Promise<{summary:Reco
     else {
       const svgSource=readFileSync(svgPath,"utf8");
       const result=await auditDiagram(id,graph,svgSource,!!options.browser);
-      const content=readFileSync(contentPath,"utf8"),start=content.indexOf("<svg"),end=content.indexOf("</svg>",start);
+      const content=readFileSync(contentPath,"utf8");
+      const section=diagramSection(content);
+      const start=section.indexOf("<svg"),end=section.indexOf("</svg>",start);
       if(start<0||end<0)result.findings.push(finding("error","inline-svg-missing",`_content/${id}.md has no inline SVG`,id));
-      else if(content.slice(start,end+6).trim()!==svgSource.trim())result.findings.push(finding("error","inline-svg-drift",`Inline SVG differs from _diagrams/${id}.svg`,id));
+      else if(section.slice(start,end+6).trim()!==svgSource.trim())result.findings.push(finding("error","inline-svg-drift",`Inline SVG differs from _diagrams/${id}.svg`,id));
       // JSON is the source: the committed SVG must be exactly what it renders to.
       let rendered="";try{rendered=renderDiagram(graph as Parameters<typeof renderDiagram>[0]);}catch{}
       if(rendered.trim()!==svgSource.trim())result.findings.push(finding("error","svg-render-drift",`_diagrams/${id}.svg differs from renderDiagram(_diagrams/${id}.json); re-render it`,id));

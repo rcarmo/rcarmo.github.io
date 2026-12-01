@@ -1,73 +1,185 @@
-// Shared typeahead find — works on index (scrapes cards) and project pages (uses embedded data)
+// Accessible combobox/listbox search for the generated site.
+const text = (element, className, value) => {
+  element.className = className;
+  element.textContent = value || '';
+  return element;
+};
+
+function localUrl(value) {
+  try {
+    const url = new URL(value, window.location.origin);
+    return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export function mountTypeahead(getItems) {
-  // inject popup if not already in DOM
-  if (!document.getElementById('typeahead-popup')) {
-    const div = document.createElement('div');
-    div.id = 'typeahead-popup';
-    div.className = 'typeahead-popup hidden';
-    div.setAttribute('role', 'listbox');
-    div.setAttribute('aria-label', 'Search results');
-    document.body.appendChild(div);
+  const input = document.getElementById('site-search');
+  if (!input) return;
+
+  let popup = document.getElementById('typeahead-popup');
+  if (!popup) {
+    popup = document.createElement('div');
+    popup.id = 'typeahead-popup';
+    popup.className = 'typeahead-popup hidden';
+    popup.setAttribute('role', 'listbox');
+    popup.setAttribute('aria-label', 'Project search results');
+    document.body.appendChild(popup);
   }
 
-  const state = { buffer: '', matches: [], idx: -1, active: false };
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-controls', popup.id);
+  input.setAttribute('aria-expanded', 'false');
 
-  function esc(s) {
-    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-  function getPopup() { return document.getElementById('typeahead-popup'); }
+  const state = { matches: [], index: -1 };
+  let blurTimer = 0;
+  let queryVersion = 0;
 
-  function highlight() {
-    const items = getPopup().querySelectorAll('.typeahead-item');
-    items.forEach((el, i) => el.classList.toggle('active', i === state.idx));
-    if (items[state.idx]) items[state.idx].scrollIntoView({ block: 'nearest' });
-  }
-
-  function clear() {
-    state.buffer = ''; state.matches = []; state.idx = -1; state.active = false;
-    const p = getPopup(); p.classList.add('hidden'); p.innerHTML = '';
+  function cancelBlurClose() {
+    if (blurTimer) clearTimeout(blurTimer);
+    blurTimer = 0;
   }
 
-  function search() {
-    const p = getPopup();
-    if (!state.buffer) { clear(); return; }
-    const q = state.buffer.toLowerCase();
+  function close({ clear = false, restore = false } = {}) {
+    cancelBlurClose();
+    queryVersion++;
+    popup.classList.add('hidden');
+    popup.replaceChildren();
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-expanded', 'false');
+    state.matches = [];
+    state.index = -1;
+    if (clear) input.value = '';
+    if (restore) input.focus({ preventScroll: true });
+  }
+
+  function select(index) {
+    const options = [...popup.querySelectorAll('[role="option"]')];
+    state.index = index;
+    for (const [i, option] of options.entries()) {
+      const selected = i === index;
+      option.classList.toggle('active', selected);
+      option.setAttribute('aria-selected', String(selected));
+    }
+    const active = options[index];
+    if (active) {
+      input.setAttribute('aria-activedescendant', active.id);
+      active.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function render() {
+    const query = input.value.trim().toLocaleLowerCase();
+    if (!query) {
+      close();
+      return;
+    }
     state.matches = getItems()
-      .filter(m => (m.name + ' ' + m.tagline).toLowerCase().indexOf(q) >= 0)
+      .filter(item => `${item.name} ${item.tagline}`.toLocaleLowerCase().includes(query))
+      .map(item => ({ ...item, url: localUrl(item.url) }))
+      .filter(item => item.url)
       .slice(0, 8);
-    if (!state.matches.length) { clear(); return; }
-    p.innerHTML =
-      '<div class="typeahead-header"><span class="typeahead-query">' + esc(state.buffer) + '</span>' +
-      '<kbd>↑↓</kbd> navigate · <kbd>⏎</kbd> open · <kbd>esc</kbd> close</div>' +
-      state.matches.map((m, i) =>
-        '<a class="typeahead-item' + (i===0?' active':'') + '" href="' + esc(m.url) + '">' +
-        (m.logo ? '<img class="typeahead-logo" src="' + esc(m.logo) + '" alt="">' : '<span class="typeahead-logo-placeholder"></span>') +
-        '<div class="typeahead-text"><div class="typeahead-name">' + esc(m.name) + '</div>' +
-        '<div class="typeahead-tagline">' + esc(m.tagline) + '</div></div>' +
-        '<span class="typeahead-section">' + esc(m.section) + '</span></a>'
-      ).join('');
-    p.classList.remove('hidden');
-    state.active = true; state.idx = 0;
+
+    popup.replaceChildren();
+    if (!state.matches.length) {
+      close();
+      return;
+    }
+
+    const header = document.createElement('div');
+    header.className = 'typeahead-header';
+    header.append(text(document.createElement('span'), 'typeahead-query', input.value.trim()));
+    const help = document.createElement('span');
+    help.append(text(document.createElement('kbd'), '', '↑↓'), document.createTextNode(' navigate · '), text(document.createElement('kbd'), '', 'Enter'), document.createTextNode(' open · '), text(document.createElement('kbd'), '', 'Esc'), document.createTextNode(' close'));
+    header.append(help);
+    popup.append(header);
+
+    state.matches.forEach((item, index) => {
+      const option = document.createElement('a');
+      option.id = `typeahead-option-${index}`;
+      option.className = 'typeahead-item';
+      option.href = item.url;
+      option.tabIndex = -1;
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+
+      if (item.logo && localUrl(item.logo)) {
+        const image = document.createElement('img');
+        image.className = 'typeahead-logo';
+        image.src = localUrl(item.logo);
+        image.alt = '';
+        option.append(image);
+      } else {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'typeahead-logo-placeholder';
+        option.append(placeholder);
+      }
+
+      const copy = document.createElement('div');
+      copy.className = 'typeahead-text';
+      copy.append(
+        text(document.createElement('div'), 'typeahead-name', item.name),
+        text(document.createElement('div'), 'typeahead-tagline', item.tagline),
+      );
+      option.append(copy, text(document.createElement('span'), 'typeahead-section', item.section));
+      option.addEventListener('pointerdown', event => event.preventDefault());
+      option.addEventListener('click', () => close());
+      popup.append(option);
+    });
+
+    popup.classList.remove('hidden');
+    input.setAttribute('aria-expanded', 'true');
+    select(0);
   }
 
-  document.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
-    if (e.key === 'Escape') { clear(); return; }
-    if (e.key === 'Backspace') { e.preventDefault(); state.buffer = state.buffer.slice(0,-1); search(); return; }
-    if (e.key === 'ArrowDown' && state.active) { e.preventDefault(); state.idx = (state.idx+1) % state.matches.length; highlight(); return; }
-    if (e.key === 'ArrowUp'   && state.active) { e.preventDefault(); state.idx = (state.idx-1+state.matches.length) % state.matches.length; highlight(); return; }
-    if (e.key === 'Enter' && state.active && state.idx >= 0) { e.preventDefault(); window.location.href = state.matches[state.idx].url; clear(); return; }
-    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) { state.buffer += e.key; search(); }
+  input.addEventListener('input', render);
+  input.addEventListener('focus', cancelBlurClose);
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close({ restore: true });
+      return;
+    }
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && popup.classList.contains('hidden') && input.value.trim()) {
+      event.preventDefault();
+      render();
+      if (event.key === 'ArrowUp' && state.matches.length) select(state.matches.length - 1);
+      return;
+    }
+    if (!state.matches.length) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      select((state.index + delta + state.matches.length) % state.matches.length);
+    } else if (event.key === 'Enter' && state.index >= 0) {
+      event.preventDefault();
+      const target = state.matches[state.index];
+      close();
+      if (target?.url) window.location.assign(target.url);
+    } else if (event.key === 'Tab') {
+      // Do not move focus into the popup and do not trap Tab.
+      close();
+    }
+  });
+  input.addEventListener('blur', () => {
+    cancelBlurClose();
+    const version = queryVersion;
+    blurTimer = setTimeout(() => {
+      blurTimer = 0;
+      if (document.activeElement !== input && queryVersion === version && !popup.matches(':hover')) close();
+    }, 0);
   });
 }
 
-// Convenience: build item list from index page card DOM (used on index.html)
+// Build item list from the curated homepage card DOM.
 export function itemsFromCards() {
   return [...document.querySelectorAll('.card')].map(card => ({
-    name:    (card.querySelector('.card-name') || card.querySelector('.card-name-featured'))?.textContent?.trim() || '',
+    name: (card.querySelector('.card-name') || card.querySelector('.card-name-featured'))?.textContent?.trim() || '',
     tagline: (card.querySelector('.card-tagline') || card.querySelector('.card-tagline-featured'))?.textContent?.trim() || '',
-    url:     card.getAttribute('href') || '#',
-    logo:    card.querySelector('img')?.getAttribute('src') || '',
+    url: card.getAttribute('href') || '/',
+    logo: card.querySelector('img')?.getAttribute('src') || '',
     section: card.closest('.idx-section')?.querySelector('.idx-section-title')?.textContent?.trim() || '',
   }));
 }

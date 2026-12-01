@@ -108,7 +108,6 @@ Use frontmatter consistently:
 - `created:` `YYYY-MM-DD` when known
 - `logo:` only for real curated/project-specific icons
 - `featured:` for homepage featured projects
-- `related:` only if explicitly needed beyond same-section logic
 - `hidden: true` to leave a page out of every generated file (check nothing else links to it)
 
 ### Creation dates
