@@ -29,6 +29,6 @@ export function serveHandler(root: string): (req: Request) => Promise<Response> 
 if (import.meta.main) {
   const root = resolve(siteRoot);
   const port = Number(process.env.PORT || 8080);
-  const server = Bun.serve({ port, hostname: "0.0.0.0", fetch: serveHandler(root) });
+  const server = Bun.serve({ port, hostname: "::", fetch: serveHandler(root) }); // dual-stack: localhost may resolve to ::1
   console.log(`Serving ${root} at http://localhost:${server.port}/`);
 }
