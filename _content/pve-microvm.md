@@ -30,6 +30,9 @@ Creation UI, templates, cloning, backups, storage integration, offline migration
 ### Workspace helpers
 Optional host-directory sharing, SSH-agent forwarding over vsock and disposable VM execution.
 
+## Gallery
+- [pve-microvm presentation](assets/screenshots/pve-microvm/pve-microvm-presentation-web.mp4) -- OCI images as Proxmox VM templates, the web console and Alpine and Debian boot timings measured on an Intel Atom host
+
 ## Posts
 - [We Need To Start Seeing Other Agents](https://taoofmac.com/space/blog/2026/10/10/1200) — 2026-10-10
 - [Running microVMs in Proxmox VE, The Easy Way](https://taoofmac.com/space/blog/2026/06/18/1845) — 2026-06-18

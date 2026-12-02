@@ -37,6 +37,7 @@ SSH forwarding is the recommended way in. Remote web access needs a password and
 Covers Rex session management, tabs, tiled splits, input and output. Multi-user login, native resume, floating panes and Lua are unsupported.
 
 ## Gallery
+- [Rexweb presentation](assets/screenshots/rexweb/rexweb-presentation-web.mp4) -- Shared terminal panes, search and export, and a browser reload that leaves shells running
 - [Rexweb workspace](assets/screenshots/rexweb/screenshot.jpg) -- Browser sessions with tiled terminal panes
 
 ## Posts

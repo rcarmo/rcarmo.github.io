@@ -45,6 +45,9 @@ Native AMD64 and ARM64 images, configurable release sources, version pins and ro
 ### Optional management API
 A JSON API, disabled by default, with scoped bearer tokens and TLS required on non-loopback listeners. It does not expose agent prompting, terminals or commands.
 
+## Gallery
+- [Kintsugi presentation](assets/screenshots/kintsugi/kintsugi-presentation-web.mp4) -- Agent workspaces, proxy-managed credentials and how the browser connects to agent containers
+
 ## Posts
 - [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
 - [Apple Shoots Itself on Foot, Agentic Edition](https://taoofmac.com/space/blog/2026/11/28/1108) — 2026-11-28

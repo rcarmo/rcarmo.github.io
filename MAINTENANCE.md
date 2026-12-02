@@ -241,6 +241,7 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.12.01.1` | Maintenance runbook; `processing` tag fixed in 12 diagrams (they had used the unknown `process` tag and rendered plain); `sushy` status badge fixed. |
 | `v2026.12.01.2` | Copy review of every page against upstream sources; about 35 diagrams corrected; renderer routes around boxes and backward edges; post listings updated; `make setup`/`make serve`; Kintsugi setup; skills in `.pi/skills`. |
 | `v2026.12.01.3` | December 2026 code-audit fixes (`mdToHtml` inline-code escaping, confined paths/logos, GitHub rate-limit handling, accessibility and contrast); converging shared-trunk and minimal-bend diagram routing across all 92 diagrams; refreshed `Posts` from Tao of Mac (`atom.xml` and `sitemap.xml`) while preserving project origins; removed 80 stale `assets/og` snapshots. |
+| `v2026.12.02.1` | Added presentation videos and title-frame posters to the Kintsugi, pve-microvm, Rexweb and go-joker galleries. |
 
 ## Known issues
 

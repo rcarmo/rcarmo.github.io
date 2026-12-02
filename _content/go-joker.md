@@ -39,6 +39,7 @@ Disassemble compiled functions, inspect allocation and GC statistics, and profil
 EDN notebooks combine executable cells with charts, diagrams and images. The local interface uses CodeMirror, ECharts and Mermaid without a CDN; notebooks can also run headlessly and export to Markdown.
 
 ## Gallery
+- [go-joker presentation](assets/screenshots/go-joker/go-joker-presentation-web.mp4) -- REPL bytecode inspection, five execution tiers, browser notebooks and SDL2 demos
 - [Joker vs Python, Bun, Goja and let-go](assets/screenshots/go-joker/benchmark-transposed.svg) — runtime comparisons using portable programs and native helpers
 - [Historical speedups](assets/screenshots/go-joker/benchmark-speedup.svg) — selected workloads compared with the earlier interpreter
 - [Architecture](assets/screenshots/go-joker/architecture.svg) — 5-tier execution pipeline diagram
