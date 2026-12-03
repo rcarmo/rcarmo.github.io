@@ -142,7 +142,7 @@ make PORTFOLIO_RUN_DIR=$R test build audit audit-browser
 
 Pass criteria:
 
-- 105 tests pass.
+- 106 tests pass.
 - `style.json` has 0 errors and 0 fixes (`fix` findings are confident slop from `prose-rules.ts`). Its warnings are advisories; after the December 2026 copy review the only ones left are fallback logos (29). A new page should add at most a fallback-logo warning; review any other warning with the `copy-review` skill.
 - `diagrams.json` and `diagrams-browser.json` have 0 errors, warnings and review items.
 - The link audit reports all internal links OK.
@@ -184,7 +184,7 @@ Expect 0 overflow in both themes. On narrow screens:
 - Diagrams render at 960 px inside a horizontally scrollable `.diagram-wrap`.
 - The table of contents (`.toc-sidebar`) scrolls sideways by design.
 - Card logos use `loading="lazy"`; scroll to them before measuring.
-- Console 403 errors come from GitHub API rate limits on the repository widgets, not from the site.
+- GitHub API rate limits may leave stars and languages incomplete. The homepage shows the last verified public repository count from `PUBLIC_REPO_COUNT_FALLBACK` in `build.ts` until the live count is available. To refresh the fallback, check `gh api users/rcarmo --jq .public_repos` and update the value and verification date.
 
 Without `rsvg-convert`, PNG diagram and social-card generation is skipped with a warning. `make setup` installs it locally; CI installs it in the workflow.
 
@@ -242,7 +242,7 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.12.01.2` | Copy review of every page against upstream sources; about 35 diagrams corrected; renderer routes around boxes and backward edges; post listings updated; `make setup`/`make serve`; Kintsugi setup; skills in `.pi/skills`. |
 | `v2026.12.01.3` | December 2026 code-audit fixes (`mdToHtml` inline-code escaping, confined paths/logos, GitHub rate-limit handling, accessibility and contrast); converging shared-trunk and minimal-bend diagram routing across all 92 diagrams; refreshed `Posts` from Tao of Mac (`atom.xml` and `sitemap.xml`) while preserving project origins; removed 80 stale `assets/og` snapshots. |
 | `v2026.12.02.1` | Added presentation videos and title-frame posters to the Kintsugi, pve-microvm, Rexweb and go-joker galleries. |
-| `v2026.12.03.1` | Restored homepage type-to-find, kept search fields on project pages and reduced the size of the four presentation posters with progressive JPEGs. |
+| `v2026.12.03.1` | Restored homepage type-to-find, kept search fields on project pages, reduced the four poster sizes, and kept the project and public repository totals visible when GitHub is rate-limited. |
 
 ## Known issues
 

@@ -552,14 +552,13 @@ export function mountIndex(allFullNames) {
   });
 }
 
-export function mountHeroStats(el, allFullNames) {
+export function mountHeroStats(el, allFullNames, publicRepoFallback = null) {
   if (!el) return;
-  el.replaceChildren(appendMetric(document.createDocumentFragment(), '','Loading stats…'));
-  // The account total is fetched after the shared repository load, so a
-  // rate-limited page still makes only one request.
+  // Leave the HTML count visible while GitHub loads. Fetch the account total
+  // after the shared repo load so a rate-limited page still makes one request.
   fetchAllRepos(allFullNames)
-    .then(async repoMap => renderHeroStats(el, repoMap, allFullNames, await fetchPublicRepoCount()))
-    .catch(() => renderHeroStats(el, {}, allFullNames));
+    .then(async repoMap => renderHeroStats(el, repoMap, allFullNames, (await fetchPublicRepoCount()) ?? publicRepoFallback))
+    .catch(() => renderHeroStats(el, {}, allFullNames, publicRepoFallback));
 }
 
 export const __test__ = {

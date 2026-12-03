@@ -82,12 +82,13 @@ describe('repository island regressions', () => {
       route.fulfill({ status: 403, headers: { 'x-ratelimit-remaining': '0' }, body: '{}' });
     });
     const cards = `<a class="card" id="z-card" data-repo="rcarmo/z" href="/z"><span class="card-name">z</span><span class="card-meta" id="card-meta-z"></span></a><a class="card" id="a-card" data-repo="rcarmo/a" href="/a"><span class="card-name">a</span><span class="card-meta" id="card-meta-a"></span></a>`;
-    await navigateFixture(page, `import {mountIndex,mountHeroStats} from '/repo-island.mjs'; const names=['rcarmo/z','rcarmo/a']; mountIndex(names); mountHeroStats(document.getElementById('hero-stats'),names);`, cards);
+    await navigateFixture(page, `import {mountIndex,mountHeroStats} from '/repo-island.mjs'; const names=['rcarmo/z','rcarmo/a']; mountIndex(names); mountHeroStats(document.getElementById('hero-stats'),names,439);`, cards);
     await page.waitForTimeout(300);
     expect(requests).toBe(1);
     await expect(page.locator('#card-meta-a')).toContainText('—');
     await expect(page.locator('#hero-stats')).toContainText('Total stars (partial)');
-    await expect(page.locator('#hero-stats')).toContainText('Projects');
+    await expect(page.locator('#hero-stats')).toContainText('Projects / public repos');
+    await expect(page.locator('.hero-stat-value').nth(1)).toHaveText('2 / 439');
     expect(await page.locator('.card').evaluateAll(nodes => nodes.map(node => node.id))).toEqual(['z-card', 'a-card']);
     await page.close();
   });
@@ -190,7 +191,7 @@ describe('repository island regressions', () => {
         { full_name: 'rcarmo/b', stargazers_count: 5, forks_count: 0, open_issues_count: 0, language: 'Go' },
       ] });
     });
-    await navigateFixture(page, `import {mountHeroStats} from '/repo-island.mjs'; mountHeroStats(document.getElementById('hero-stats'),['rcarmo/a','rcarmo/b']);`);
+    await navigateFixture(page, `import {mountHeroStats} from '/repo-island.mjs'; mountHeroStats(document.getElementById('hero-stats'),['rcarmo/a','rcarmo/b'],439);`);
     await expect(page.locator('#hero-stats')).toContainText('Projects / public repos');
     await expect(page.locator('.hero-stat-total')).toHaveText(' / 263');
     await expect(page.locator('.hero-stat-value').nth(1)).toHaveText('2 / 263');
