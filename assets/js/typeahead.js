@@ -1,4 +1,4 @@
-// Accessible combobox/listbox search for the generated site.
+// Project-page combobox and homepage type-to-find share the same results.
 const text = (element, className, value) => {
   element.className = className;
   element.textContent = value || '';
@@ -14,9 +14,9 @@ function localUrl(value) {
   }
 }
 
-export function mountTypeahead(getItems) {
+export function mountTypeahead(getItems, { typeToFind = false } = {}) {
   const input = document.getElementById('site-search');
-  if (!input) return;
+  if (!input && !typeToFind) return;
 
   let popup = document.getElementById('typeahead-popup');
   if (!popup) {
@@ -28,12 +28,16 @@ export function mountTypeahead(getItems) {
     document.body.appendChild(popup);
   }
 
-  input.setAttribute('role', 'combobox');
-  input.setAttribute('aria-autocomplete', 'list');
-  input.setAttribute('aria-controls', popup.id);
-  input.setAttribute('aria-expanded', 'false');
+  input?.setAttribute('role', 'combobox');
+  input?.setAttribute('aria-autocomplete', 'list');
+  input?.setAttribute('aria-controls', popup.id);
+  input?.setAttribute('aria-expanded', 'false');
+  if (typeToFind) popup.tabIndex = -1;
 
+  const controller = input || popup;
   const state = { matches: [], index: -1 };
+  let buffer = '';
+  let opener = null;
   let blurTimer = 0;
   let queryVersion = 0;
 
@@ -42,17 +46,21 @@ export function mountTypeahead(getItems) {
     blurTimer = 0;
   }
 
-  function close({ clear = false, restore = false } = {}) {
+  function close({ restore = false } = {}) {
     cancelBlurClose();
     queryVersion++;
+    if (restore) {
+      if (input || opener) (input || opener).focus({ preventScroll: true });
+      else popup.blur();
+    }
     popup.classList.add('hidden');
     popup.replaceChildren();
-    input.removeAttribute('aria-activedescendant');
-    input.setAttribute('aria-expanded', 'false');
+    controller.removeAttribute('aria-activedescendant');
+    input?.setAttribute('aria-expanded', 'false');
     state.matches = [];
     state.index = -1;
-    if (clear) input.value = '';
-    if (restore) input.focus({ preventScroll: true });
+    buffer = '';
+    opener = null;
   }
 
   function select(index) {
@@ -65,13 +73,16 @@ export function mountTypeahead(getItems) {
     }
     const active = options[index];
     if (active) {
-      input.setAttribute('aria-activedescendant', active.id);
+      controller.setAttribute('aria-activedescendant', active.id);
       active.scrollIntoView({ block: 'nearest' });
+    } else {
+      controller.removeAttribute('aria-activedescendant');
     }
   }
 
   function render() {
-    const query = input.value.trim().toLocaleLowerCase();
+    const value = (input ? input.value : buffer).trim();
+    const query = value.toLocaleLowerCase();
     if (!query) {
       close();
       return;
@@ -83,14 +94,14 @@ export function mountTypeahead(getItems) {
       .slice(0, 8);
 
     popup.replaceChildren();
-    if (!state.matches.length) {
+    if (input && !state.matches.length) {
       close();
       return;
     }
 
     const header = document.createElement('div');
     header.className = 'typeahead-header';
-    header.append(text(document.createElement('span'), 'typeahead-query', input.value.trim()));
+    header.append(text(document.createElement('span'), 'typeahead-query', value));
     const help = document.createElement('span');
     help.append(text(document.createElement('kbd'), '', '↑↓'), document.createTextNode(' navigate · '), text(document.createElement('kbd'), '', 'Enter'), document.createTextNode(' open · '), text(document.createElement('kbd'), '', 'Esc'), document.createTextNode(' close'));
     header.append(help);
@@ -129,9 +140,61 @@ export function mountTypeahead(getItems) {
       popup.append(option);
     });
 
+    if (!state.matches.length) {
+      const status = text(document.createElement('div'), 'typeahead-empty', 'No matching projects');
+      status.setAttribute('role', 'status');
+      popup.append(status);
+    }
     popup.classList.remove('hidden');
-    input.setAttribute('aria-expanded', 'true');
-    select(0);
+    input?.setAttribute('aria-expanded', 'true');
+    if (!input && document.activeElement !== popup) popup.focus({ preventScroll: true });
+    select(state.matches.length ? 0 : -1);
+  }
+
+  function navigate(event) {
+    if (!state.matches.length) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      select((state.index + delta + state.matches.length) % state.matches.length);
+    } else if (event.key === 'Enter' && state.index >= 0) {
+      event.preventDefault();
+      const target = state.matches[state.index];
+      close();
+      window.location.assign(target.url);
+    }
+  }
+
+  if (!input) {
+    // Restore the original homepage shortcut without stealing keys from controls.
+    document.addEventListener('keydown', event => {
+      const target = event.target;
+      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
+          !(target instanceof HTMLElement) || target.isContentEditable ||
+          target.closest('input, textarea, select, [role="textbox"], dialog[open]')) return;
+
+      const open = !popup.classList.contains('hidden');
+      if (open && (event.key === 'Escape' || event.key === 'Tab')) {
+        if (event.key === 'Escape') event.preventDefault();
+        close({ restore: true });
+      } else if (open && event.key === 'Backspace') {
+        event.preventDefault();
+        buffer = [...buffer].slice(0, -1).join('');
+        if (buffer.trim()) render();
+        else close({ restore: true });
+      } else if (open && ['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) {
+        navigate(event);
+      } else if ([...event.key].length === 1 && (event.key !== ' ' || open)) {
+        event.preventDefault();
+        if (!open && target !== document.body) opener = target;
+        buffer += event.key;
+        render();
+      }
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!popup.classList.contains('hidden') && !popup.contains(event.target)) close();
+    });
+    return;
   }
 
   input.addEventListener('input', render);
@@ -148,20 +211,8 @@ export function mountTypeahead(getItems) {
       if (event.key === 'ArrowUp' && state.matches.length) select(state.matches.length - 1);
       return;
     }
-    if (!state.matches.length) return;
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      const delta = event.key === 'ArrowDown' ? 1 : -1;
-      select((state.index + delta + state.matches.length) % state.matches.length);
-    } else if (event.key === 'Enter' && state.index >= 0) {
-      event.preventDefault();
-      const target = state.matches[state.index];
-      close();
-      if (target?.url) window.location.assign(target.url);
-    } else if (event.key === 'Tab') {
-      // Do not move focus into the popup and do not trap Tab.
-      close();
-    }
+    if (event.key === 'Tab') close();
+    else navigate(event);
   });
   input.addEventListener('blur', () => {
     cancelBlurClose();

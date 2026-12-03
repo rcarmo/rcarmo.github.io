@@ -1145,7 +1145,6 @@ ${CLARITY_SNIPPET}
       <a href="https://taoofmac.com/" class="nav-link">Writing</a>
       <a href="https://github.com/rcarmo" target="_blank" rel="noopener" class="nav-link">GitHub ↗</a>
     </div>
-    ${searchControlHtml()}
   </nav>
 
   <header class="hero hero-index" id="hero">
@@ -1190,7 +1189,7 @@ ${CLARITY_SNIPPET}
     const ALL_FULL_NAMES = ${safeJson(allFullNames)};
     mountIndex(ALL_FULL_NAMES);
     mountHeroStats(document.getElementById('hero-stats-island'), ALL_FULL_NAMES);
-    mountTypeahead(itemsFromCards);
+    mountTypeahead(itemsFromCards, { typeToFind: true });
   </script>
 
 </body>

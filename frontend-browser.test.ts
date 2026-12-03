@@ -244,6 +244,47 @@ describe('frontend accessibility and layout regressions', () => {
     await page.close();
   });
 
+  test('homepage typing opens the finder without a field and preserves normal focus and shortcuts', async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await navigateFixture(page, `
+      import {mountTypeahead, itemsFromCards} from '/typeahead.js';
+      document.querySelector('.site-search-control').remove();
+      mountTypeahead(itemsFromCards, {typeToFind:true});`, `
+      <a class="card" href="/index-fixture"><span class="card-name">piku</span></a>
+      <a class="card" href="/after"><span class="card-name">other</span><span class="card-tagline">Piku helper</span></a>
+      <input id="unrelated" aria-label="Unrelated">`);
+    const popup = page.getByRole('listbox', { name: 'Project search results', includeHidden: true });
+    await expect(page.getByRole('combobox')).toHaveCount(0);
+    await expect(popup).toBeHidden();
+    await page.locator('#unrelated').press('p');
+    await expect(page.locator('#unrelated')).toHaveValue('p');
+    await expect(popup).toBeHidden();
+    const home = page.getByRole('link', { name: 'Home', exact: true });
+    await home.focus();
+    await page.keyboard.press('Alt+p');
+    await expect(popup).toBeHidden();
+    await page.keyboard.type('PiKux');
+    await expect(popup.getByRole('status')).toHaveText('No matching projects');
+    await page.keyboard.press('Backspace');
+    await expect(popup).toBeFocused();
+    await expect(popup.getByRole('option', { selected: true })).toHaveAccessibleName('piku Featured');
+    await page.keyboard.press('ArrowDown');
+    await expect(popup.getByRole('option', { selected: true })).toContainText('Piku helper');
+    await page.keyboard.press('ArrowUp');
+    await expect(popup).toHaveAttribute('aria-activedescendant', 'typeahead-option-0');
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
+    await expect(home).toBeFocused();
+    await page.keyboard.type('piku');
+    await page.keyboard.press('Tab');
+    await expect(popup).toBeHidden();
+    await expect(page.locator('#after-search')).toBeFocused();
+    await page.keyboard.type('piku');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`${server.url}index-fixture`);
+    await page.close();
+  });
+
   test('scenic panel leaves every cluster button exposed at tablet widths', async () => {
     for (const width of [481, 700]) {
       const page = await browser.newPage({ viewport: { width, height: 844 } });

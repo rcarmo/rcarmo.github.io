@@ -953,6 +953,12 @@ footer {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: .82rem;
   margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.typeahead-empty {
+  padding: .55rem .75rem;
+  color: var(--dim);
+  font-size: .82rem;
 }
 .typeahead-item {
   display: flex;
