@@ -1,0 +1,14 @@
+{
+  "title": "Browser chat, the Copilot runtime and persistent session state",
+  "nodes": [
+    { "id": "browser", "label": "Browser", "sub": "Chat and approvals", "tag": "web", "column": 0, "row": 0 },
+    { "id": "host", "label": "FastAPI host", "sub": "Sessions and queue", "tag": "backend", "column": 1, "row": 0 },
+    { "id": "copilot", "label": "Copilot runtime", "sub": "Agent loop and tools", "tag": "processing", "column": 2, "row": 0 },
+    { "id": "db", "label": "SQLite", "sub": "Transcripts and state", "tag": "state", "column": 2, "row": 1 }
+  ],
+  "edges": [
+    { "from": "browser", "to": "host", "label": "HTTP / SSE", "accent": true },
+    { "from": "host", "to": "copilot", "label": "SDK", "accent": true },
+    { "from": "host", "to": "db" }
+  ]
+}

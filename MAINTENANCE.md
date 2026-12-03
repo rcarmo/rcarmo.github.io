@@ -244,6 +244,7 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.12.02.1` | Added presentation videos and title-frame posters to the Kintsugi, pve-microvm, Rexweb and go-joker galleries. |
 | `v2026.12.03.1` | Restored homepage type-to-find, kept search fields on project pages, reduced the four poster sizes, and kept the project and public repository totals visible when GitHub is rate-limited. |
 | `v2026.12.03.2` | Added the Memento presentation video and progressive JPEG poster to its gallery. |
+| `v2026.12.03.3` | Replaced the Rexweb presentation and added the MS Durable project page, video and poster. |
 
 ## Known issues
 
