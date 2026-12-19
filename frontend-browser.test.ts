@@ -82,12 +82,13 @@ describe('repository island regressions', () => {
       route.fulfill({ status: 403, headers: { 'x-ratelimit-remaining': '0' }, body: '{}' });
     });
     const cards = `<a class="card" id="z-card" data-repo="rcarmo/z" href="/z"><span class="card-name">z</span><span class="card-meta" id="card-meta-z"></span></a><a class="card" id="a-card" data-repo="rcarmo/a" href="/a"><span class="card-name">a</span><span class="card-meta" id="card-meta-a"></span></a>`;
-    await navigateFixture(page, `import {mountIndex,mountHeroStats} from '/repo-island.mjs'; const names=['rcarmo/z','rcarmo/a']; mountIndex(names); mountHeroStats(document.getElementById('hero-stats'),names);`, cards);
+    await navigateFixture(page, `import {mountIndex,mountHeroStats} from '/repo-island.mjs'; const names=['rcarmo/z','rcarmo/a']; mountIndex(names); mountHeroStats(document.getElementById('hero-stats'),names,439);`, cards);
     await page.waitForTimeout(300);
     expect(requests).toBe(1);
     await expect(page.locator('#card-meta-a')).toContainText('—');
     await expect(page.locator('#hero-stats')).toContainText('Total stars (partial)');
-    await expect(page.locator('#hero-stats')).toContainText('Projects');
+    await expect(page.locator('#hero-stats')).toContainText('Projects / public repos');
+    await expect(page.locator('.hero-stat-value').nth(1)).toHaveText('2 / 439');
     expect(await page.locator('.card').evaluateAll(nodes => nodes.map(node => node.id))).toEqual(['z-card', 'a-card']);
     await page.close();
   });
@@ -190,7 +191,7 @@ describe('repository island regressions', () => {
         { full_name: 'rcarmo/b', stargazers_count: 5, forks_count: 0, open_issues_count: 0, language: 'Go' },
       ] });
     });
-    await navigateFixture(page, `import {mountHeroStats} from '/repo-island.mjs'; mountHeroStats(document.getElementById('hero-stats'),['rcarmo/a','rcarmo/b']);`);
+    await navigateFixture(page, `import {mountHeroStats} from '/repo-island.mjs'; mountHeroStats(document.getElementById('hero-stats'),['rcarmo/a','rcarmo/b'],439);`);
     await expect(page.locator('#hero-stats')).toContainText('Projects / public repos');
     await expect(page.locator('.hero-stat-total')).toHaveText(' / 263');
     await expect(page.locator('.hero-stat-value').nth(1)).toHaveText('2 / 263');
@@ -241,6 +242,47 @@ describe('frontend accessibility and layout regressions', () => {
     await expect(input).toHaveAttribute('aria-expanded', 'true');
     await input.press('Tab');
     await expect(page.locator('#after-search')).toBeFocused();
+    await page.close();
+  });
+
+  test('homepage typing opens the finder without a field and preserves normal focus and shortcuts', async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await navigateFixture(page, `
+      import {mountTypeahead, itemsFromCards} from '/typeahead.js';
+      document.querySelector('.site-search-control').remove();
+      mountTypeahead(itemsFromCards, {typeToFind:true});`, `
+      <a class="card" href="/index-fixture"><span class="card-name">piku</span></a>
+      <a class="card" href="/after"><span class="card-name">other</span><span class="card-tagline">Piku helper</span></a>
+      <input id="unrelated" aria-label="Unrelated">`);
+    const popup = page.getByRole('listbox', { name: 'Project search results', includeHidden: true });
+    await expect(page.getByRole('combobox')).toHaveCount(0);
+    await expect(popup).toBeHidden();
+    await page.locator('#unrelated').press('p');
+    await expect(page.locator('#unrelated')).toHaveValue('p');
+    await expect(popup).toBeHidden();
+    const home = page.getByRole('link', { name: 'Home', exact: true });
+    await home.focus();
+    await page.keyboard.press('Alt+p');
+    await expect(popup).toBeHidden();
+    await page.keyboard.type('PiKux');
+    await expect(popup.getByRole('status')).toHaveText('No matching projects');
+    await page.keyboard.press('Backspace');
+    await expect(popup).toBeFocused();
+    await expect(popup.getByRole('option', { selected: true })).toHaveAccessibleName('piku Featured');
+    await page.keyboard.press('ArrowDown');
+    await expect(popup.getByRole('option', { selected: true })).toContainText('Piku helper');
+    await page.keyboard.press('ArrowUp');
+    await expect(popup).toHaveAttribute('aria-activedescendant', 'typeahead-option-0');
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
+    await expect(home).toBeFocused();
+    await page.keyboard.type('piku');
+    await page.keyboard.press('Tab');
+    await expect(popup).toBeHidden();
+    await expect(page.locator('#after-search')).toBeFocused();
+    await page.keyboard.type('piku');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`${server.url}index-fixture`);
     await page.close();
   });
 

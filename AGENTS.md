@@ -21,6 +21,13 @@ Start with `MAINTENANCE.md`: it is the handover runbook for page format, adding 
 
 `_content/`, `_diagrams/` and curated assets are source. Never edit generated HTML or remove curated assets as cleanup. `build.ts` stages a complete publishable site outside the checkout, including the generated `assets/og` cards; none are kept in the repository.
 
+## Typeahead UX
+
+> [!IMPORTANT]
+> Preserve the difference between the homepage and project pages. On the homepage, start typing outside editable controls to open the type-to-find popup. Do not add a visible search field to the homepage or make users focus a control first. Keep the labelled search field on individual project pages.
+>
+> Preserve arrow-key selection, Enter to open a result, Escape to dismiss, and normal Tab navigation. Homepage type-to-find must leave editable controls and browser shortcuts alone. Do not change this interaction without Rui's explicit approval. When touching search, run the browser regressions for both modes.
+
 ## Project-owned temporary paths
 
 Canonical project name: `rcarmo.github.io`. Snapshot the inherited `TMPDIR` once as `PROJECT_ORIGINAL_TMPDIR`, before any child-temp redirection. An absolute `PROJECT_TMP_BASE` selects `<base>/rcarmo.github.io`; the compatibility override `PROJECT_TMP_ROOT` must be absolute and end in `rcarmo.github.io`. Both supplied overrides must select the same root. Empty, relative, conflicting, unusable or symlinked overrides fail without fallback; existing project roots must be owned and writable.

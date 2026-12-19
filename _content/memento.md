@@ -21,6 +21,7 @@ Writes check namespace permissions, the expected revision and an idempotency key
 FTS5 and graph search work without a model. Optional GTE-small embeddings add semantic ranking, and a fine-tuned 26M-parameter Needle model can propose a read operation that Memento validates before running it. Needle routes run in short-lived Go workers, and on memory-constrained hosts embeddings are computed one concept at a time in a worker that releases model memory after each item. Optional generated answers draw only on concepts the caller may read.
 
 ## Gallery
+- [Memento presentation](assets/screenshots/memento/memento-presentation-web.mp4) -- Search, backlinks and MCP proposal review using a fictional lunar research station
 - [Live memory graph](assets/screenshots/memento/live-graph.png) -- Memento 0.5.4 showing the current knowledge graph
 - [Memory graph overview](assets/screenshots/memento/visual-debugger-overview.png) -- Visual debugger showing concepts, services, links, clusters and diagnostics
 - [Memory inspector](assets/screenshots/memento/visual-debugger-inspector.png) -- Selected concept metadata, links, assets, proposals and embedding state

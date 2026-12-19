@@ -155,7 +155,10 @@ test("site build renders typography across all prose surfaces", async () => {
     const indexHtml = readFileSync(join(output, "index.html"), "utf8");
     expect(indexHtml).toContain("Fast — local");
     expect(indexHtml).toContain('<h2 class="idx-section-title">Featured</h2>');
-    expect(indexHtml).toContain('<label for="site-search">Search projects</label>');
+    expect(indexHtml).not.toContain('id="site-search"');
+    expect(indexHtml).toContain('mountTypeahead(itemsFromCards, { typeToFind: true })');
+    expect(indexHtml).toMatch(/>1<span class="hero-stat-total"> \/ \d+<\/span>/);
+    expect(indexHtml).toContain('Projects / public repos');
     expect(readFileSync(join(output, "assets/og/demo.svg"), "utf8")).toContain("Fast — local");
     expect(readFileSync(join(dir, "_content/demo.md"), "utf8")).toBe(source);
 

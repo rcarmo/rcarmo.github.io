@@ -4,6 +4,8 @@ repo: rcarmo/rexweb
 section: remote-access
 status: experimental
 created: 2026-11-11
+logo: assets/logos-opt/rexweb.png
+favicon: assets/logos-opt/rexweb-favicon.svg
 tagline: Shared browser and Rex terminal sessions from one Linux binary.
 ---
 
@@ -41,6 +43,7 @@ Covers Rex session management, tabs, tiled splits, input and output. Multi-user 
 
 ## Gallery
 - [Pane layout walkthrough](assets/screenshots/rexweb/pane-layout-demo.mp4) — Zoom, swap and move panes between tabs while a shell keeps running.
+- [Rexweb presentation](assets/screenshots/rexweb/rexweb-presentation-web.mp4) -- Shared terminal panes, search and export, and a browser reload that leaves shells running
 - [Rexweb workspace](assets/screenshots/rexweb/screenshot.jpg) -- Browser sessions with tiled terminal panes
 
 ## Posts

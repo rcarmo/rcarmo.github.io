@@ -20,6 +20,8 @@ const OUT     = join(siteRoot, "projects");
 const ASSETS  = join(siteRoot, "assets");
 const OG_OUT  = join(ASSETS, "og");
 const SITE_URL = "https://rcarmo.github.io";
+// Last verified from GitHub GET /users/rcarmo on 2026-12-03; live data takes precedence.
+const PUBLIC_REPO_COUNT_FALLBACK = 439;
 const ASSET_VERSION = Date.now().toString(36);
 const CLARITY_SNIPPET = `<script type="text/javascript">
   (function(c,l,a,r,i,t,y){
@@ -1145,7 +1147,6 @@ ${CLARITY_SNIPPET}
       <a href="https://taoofmac.com/" class="nav-link">Writing</a>
       <a href="https://github.com/rcarmo" target="_blank" rel="noopener" class="nav-link">GitHub ↗</a>
     </div>
-    ${searchControlHtml()}
   </nav>
 
   <header class="hero hero-index" id="hero">
@@ -1158,7 +1159,12 @@ ${CLARITY_SNIPPET}
           <img class="hero-avatar" src="/assets/avatar.png" alt="Rui Carmo" width="256" height="256">
         </div>
       </div>
-      <div id="hero-stats-island" class="hero-stats hero-stats-centered"></div>
+      <div id="hero-stats-island" class="hero-stats hero-stats-centered">
+        <div class="hero-stat">
+          <span class="hero-stat-value">${projects.length}<span class="hero-stat-total"> / ${PUBLIC_REPO_COUNT_FALLBACK}</span></span>
+          <span class="hero-stat-label">Projects / public repos</span>
+        </div>
+      </div>
       <div class="index-positioning">
         <p class="index-intro">A personal archive of open-source projects, experiments and useful tools built over more than two decades.<br>Most began as things I thought should exist, so I started making them.</p>
         <div class="index-context-links" aria-label="Rui Carmo links">
@@ -1189,8 +1195,8 @@ ${CLARITY_SNIPPET}
     import { mountTypeahead, itemsFromCards } from '/assets/js/typeahead.js?v=${ASSET_VERSION}';
     const ALL_FULL_NAMES = ${safeJson(allFullNames)};
     mountIndex(ALL_FULL_NAMES);
-    mountHeroStats(document.getElementById('hero-stats-island'), ALL_FULL_NAMES);
-    mountTypeahead(itemsFromCards);
+    mountHeroStats(document.getElementById('hero-stats-island'), ALL_FULL_NAMES, ${PUBLIC_REPO_COUNT_FALLBACK});
+    mountTypeahead(itemsFromCards, { typeToFind: true });
   </script>
 
 </body>
