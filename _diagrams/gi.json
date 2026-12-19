@@ -12,7 +12,7 @@
     {
       "id": "ui",
       "label": "Bundled web UI",
-      "sub": "Pinned Piclaw components",
+      "sub": "Piclaw Classic workbench",
       "tag": "web",
       "column": 0,
       "row": 0
@@ -28,7 +28,7 @@
     {
       "id": "engine",
       "label": "Turn engine",
-      "sub": "append-only · cancel · replay",
+      "sub": "durable journal · replay",
       "tag": "processing",
       "column": 1,
       "row": 1,

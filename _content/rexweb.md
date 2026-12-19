@@ -13,13 +13,16 @@ tagline: Shared browser and Rex terminal sessions from one Linux binary.
 Browser disconnects leave shells running, and reconnects replay up to 512 KiB of output per pane. Restarting the service ends the shells and discards the in-memory layout and output; workspace files stay on disk.
 
 ## How it works
-A Go service running as one unprivileged account owns the PTYs and keeps parsed VT state for every pane, even with no client attached. The embedded web client connects over HTTP and WebSocket, while a private Unix socket and an optional TCP listener speak Rex protocol revision 12. Each pane has one live viewer at a time.
+A Go service running as one unprivileged account owns the PTYs and keeps parsed VT state for every pane, even with no client attached. The embedded web client connects over HTTP and WebSocket, while a private Unix socket and an optional TCP listener speak Rex protocol revision 12. Each pane has one live viewer at a time. A browser can explicitly take over from another browser without restarting the shell or resending input. Automatic retries do not take over, and a browser cannot displace a native Rex viewer.
 
 The runtime needs Linux, a shell and unprivileged user namespaces. Bun is used to build the browser assets but is not needed on the target machine. Rex itself is installed separately.
 
 ## Features
 ### Shared sessions
 Browser and Rex clients see the same sessions, tabs and panes, and the Rex CLI can capture a pane's screen and history.
+
+### Pane layout
+Swap neighbouring panes, move them between tabs or zoom one to fill its tab. Browser drag-and-drop and the command palette keep the shells and their output intact. Compatible Rex clients can also use `rex move`, `rex swap` and `rex zoom`.
 
 ### Search and export
 Search the focused pane's retained output with literal, whole-word or regex matching, and export it as text, HTML or VT. Scrollback and export sizes are bounded.
@@ -37,6 +40,7 @@ SSH forwarding is the recommended way in. Remote web access needs a password and
 Covers Rex session management, tabs, tiled splits, input and output. Multi-user login, native resume, floating panes and Lua are unsupported.
 
 ## Gallery
+- [Pane layout walkthrough](assets/screenshots/rexweb/pane-layout-demo.mp4) — Zoom, swap and move panes between tabs while a shell keeps running.
 - [Rexweb workspace](assets/screenshots/rexweb/screenshot.jpg) -- Browser sessions with tiled terminal panes
 
 ## Posts

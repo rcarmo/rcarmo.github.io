@@ -36,6 +36,9 @@ Pushover and JSON webhooks report selected lifecycle events.
 ### Image pruning
 Optionally remove unused images on a separate schedule.
 
+### Native Go port
+The [Go port](https://github.com/rcarmo/guerite/tree/port/go/go) reads the same environment variables and Python state files. It handles scheduled work, Docker event wakeups and the optional HTTP API. The default deployment still uses Python.
+
 ### Docker access
 The Docker API grants broad control over the host. A read-only filesystem mount of its socket does not make API operations read-only.
 
