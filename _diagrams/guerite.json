@@ -1,45 +1,21 @@
 {
-  "title": "Scheduled Docker updates with dependency ordering",
+  "title": "Native Go monitoring, safe replacement and crash recovery",
   "nodes": [
-    {
-      "id": "policy",
-      "label": "Container labels",
-      "sub": "Schedules + dependencies",
-      "tag": "input"
-    },
-    {
-      "id": "service",
-      "label": "Guerite",
-      "sub": "Python scheduler",
-      "tag": "processing"
-    },
-    {
-      "id": "docker",
-      "label": "Docker API",
-      "sub": "Pull + replace",
-      "tag": "backend"
-    },
-    {
-      "id": "services",
-      "label": "Managed services",
-      "sub": "Dependency order",
-      "tag": "output"
-    }
+    { "id": "policy", "label": "Container labels", "sub": "schedules + dependencies", "tag": "input", "column": 0, "row": 0 },
+    { "id": "events", "label": "Docker events", "sub": "container / image changes", "tag": "input", "column": 0, "row": 1 },
+    { "id": "monitor", "label": "Guerite", "sub": "Go monitor + scheduler", "tag": "processing", "column": 1, "row": 0 },
+    { "id": "state", "label": "Persistent state", "sub": "backoff + recovery journal", "tag": "state", "column": 1, "row": 1 },
+    { "id": "docker", "label": "Docker API", "sub": "socket or TLS endpoint", "tag": "backend", "column": 2, "row": 0 },
+    { "id": "containers", "label": "Managed containers", "sub": "ordered restart / replace", "tag": "output", "column": 3, "row": 0 },
+    { "id": "controls", "label": "Control outputs", "sub": "HTTP API + notifications", "tag": "monitor", "column": 3, "row": 1 }
   ],
   "edges": [
-    {
-      "from": "policy",
-      "to": "service",
-      "accent": true
-    },
-    {
-      "from": "service",
-      "to": "docker"
-    },
-    {
-      "from": "docker",
-      "to": "services",
-      "accent": true
-    }
+    { "from": "policy", "to": "monitor", "accent": true },
+    { "from": "events", "to": "monitor" },
+    { "from": "state", "to": "monitor", "label": "recover" },
+    { "from": "monitor", "to": "state" },
+    { "from": "monitor", "to": "docker", "accent": true },
+    { "from": "docker", "to": "containers", "accent": true },
+    { "from": "monitor", "to": "controls" }
   ]
 }

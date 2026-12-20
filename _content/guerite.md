@@ -5,46 +5,46 @@ section: cloud-infra
 status: active
 created: 2025-12-20
 logo: assets/logos-opt/guerite.png
-tagline: Label-driven Docker updates, dependency ordering and notifications.
+tagline: Native Go automation for scheduled Docker updates, dependency ordering and recovery.
 ---
 
 ## About
-Guerite watches labelled Docker containers, pulls updated images and replaces the containers when their schedules allow it. It started as a quick hack to replace [Watchtower](https://github.com/containrrr/watchtower) when that stopped being maintained, and can also schedule restarts, health checks and stale-image pruning.
+Guerite is a native Go service for keeping labelled Docker containers up to date. I started it as a replacement for [Watchtower](https://github.com/containrrr/watchtower) after that project stopped being maintained. It can pull changed images, restart or recreate containers, run health checks, prune stale images and send Pushover or webhook notifications.
 
-Within a Compose project, supporting services such as databases are handled before their dependants. Notifications go to Pushover or a webhook.
+The Go 1.24 binary runs from source or in a container. The official image is `ghcr.io/rcarmo/guerite`.
 
 ## How it works
-A Python service talks to the Docker API through a local socket or a remote TLS endpoint. Container labels select schedules and policies. Docker Links and an explicit `guerite.depends_on` label define ordering; Compose's own `depends_on` is not exposed by the Docker API.
+Guerite connects to Docker through the local socket or a remote TCP/TLS endpoint. Container labels define cron schedules for image checks, restarts, recreation and health checks. Docker events can wake a sleeping scan early, alongside the normal schedule.
 
-A container is skipped when a declared dependency is missing, stopped or unhealthy. Swarm-managed containers are skipped because recreating them as standalone containers could lose service-managed configuration.
+Within a Compose project, Guerite groups containers and orders them from Docker Links and `guerite.depends_on` labels. Compose's own `depends_on` value is not exposed by the Docker API. A downstream action is skipped when a declared dependency is missing, stopped or unhealthy. Replacement operations are skipped for Swarm-managed containers because Docker service configuration could be lost.
 
-Replacing a container keeps its name: the old one is renamed, a new one is created with the same configuration, and if a healthcheck is defined Guerite waits for it to pass. If it does not, the old container is renamed back and restarted.
+Updates preserve the container's name and configuration. Guerite renames the current container, creates and starts a replacement, then waits for a configured healthcheck. If the replacement does not become healthy, it restores the original. A persisted recovery journal lets the Go service reconcile orphaned names and interrupted upgrades after a restart.
 
 ## Features
-### Scheduled updates
-Cron-style labels control image checks, restarts, recreation and health checks per container.
+### Native Go runtime
+One statically linked service with Docker API, cron scheduling and state persistence. The implementation no longer depends on a Python runtime.
 
-### Dependency ordering
-Links and `guerite.depends_on` labels put supporting services first within each Compose project.
+### Dependency-aware updates
+Supporting services are handled before dependants, with optional rolling restarts limited to one update or recreate per Compose project in each cycle.
 
-### Monitor-only operation
-Check for changes without applying updates; per-container labels can override the default policy.
+### Safe replacement and recovery
+Name-preserving swaps use health timeouts, rollback and persisted backoff state. Stalled or orphaned replacement containers are reconciled on the next run.
 
-### Notifications
-Pushover and JSON webhooks report selected lifecycle events.
+### Expected-container monitoring
+An optional strict-JSON policy can alert on missing or unhealthy named containers and start existing stopped containers after a grace period. It does not pull, recreate or change their Docker policy.
 
-### Image pruning
-Optionally remove unused images on a separate schedule.
+### Lifecycle controls
+Dry-run and monitor-only modes, no-pull and no-restart overrides, container scopes, include/exclude lists and in-container lifecycle hooks cover operational control without changing labels for every run.
 
-### Docker access
-The Docker API grants broad control over the host. A read-only filesystem mount of its socket does not make API operations read-only.
+### HTTP API and notifications
+An optional bearer-protected API triggers a scan and exposes Prometheus-style metrics. Pushover and JSON webhooks report selected update, restart, health, detection, pruning and startup events.
 
 ## Posts
 - [Notes for December 25-31](https://taoofmac.com/space/notes/2025/12/31/1830) — 2025-12-31
 - [Notes for December 9-24](https://taoofmac.com/space/notes/2025/12/24/1400) — 2025-12-24
 
 ## Diagram
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 114">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -89,27 +89,44 @@ The Docker API grants broad control over the host. A read-only filesystem mount 
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="960" height="114" class="bg" rx="8"/>
+  <rect width="960" height="202" class="bg" rx="8"/>
 
   <rect data-id="policy" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
   <text data-id="policy" x="120" y="56" text-anchor="middle" class="label">Container labels</text>
-  <text data-id="policy" x="120" y="74" text-anchor="middle" class="sub">Schedules + dependencies</text>
+  <text data-id="policy" x="120" y="74" text-anchor="middle" class="sub">schedules + dependencies</text>
 
-  <rect data-id="service" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
-  <text data-id="service" x="360" y="56" text-anchor="middle" class="label">Guerite</text>
-  <text data-id="service" x="360" y="74" text-anchor="middle" class="sub">Python scheduler</text>
+  <rect data-id="events" x="30" y="118" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="events" x="120" y="144" text-anchor="middle" class="label">Docker events</text>
+  <text data-id="events" x="120" y="162" text-anchor="middle" class="sub">container / image changes</text>
+
+  <rect data-id="monitor" x="270" y="30" width="180" height="60" rx="8" class="box-purple"/>
+  <text data-id="monitor" x="360" y="56" text-anchor="middle" class="label">Guerite</text>
+  <text data-id="monitor" x="360" y="74" text-anchor="middle" class="sub">Go monitor + scheduler</text>
+
+  <rect data-id="state" x="270" y="118" width="180" height="60" rx="8" class="box"/>
+  <text data-id="state" x="360" y="144" text-anchor="middle" class="label">Persistent state</text>
+  <text data-id="state" x="360" y="162" text-anchor="middle" class="sub">backoff + recovery journal</text>
 
   <rect data-id="docker" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
   <text data-id="docker" x="600" y="56" text-anchor="middle" class="label">Docker API</text>
-  <text data-id="docker" x="600" y="74" text-anchor="middle" class="sub">Pull + replace</text>
+  <text data-id="docker" x="600" y="74" text-anchor="middle" class="sub">socket or TLS endpoint</text>
 
-  <rect data-id="services" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text data-id="services" x="840" y="56" text-anchor="middle" class="label">Managed services</text>
-  <text data-id="services" x="840" y="74" text-anchor="middle" class="sub">Dependency order</text>
+  <rect data-id="containers" x="750" y="30" width="180" height="60" rx="8" class="box-orange"/>
+  <text data-id="containers" x="840" y="56" text-anchor="middle" class="label">Managed containers</text>
+  <text data-id="containers" x="840" y="74" text-anchor="middle" class="sub">ordered restart / replace</text>
 
-  <path data-from="policy" data-to="service" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path data-from="service" data-to="docker" d="M450,60 L510,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path data-from="docker" data-to="services" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <rect data-id="controls" x="750" y="118" width="180" height="60" rx="8" class="box-cyan"/>
+  <text data-id="controls" x="840" y="144" text-anchor="middle" class="label">Control outputs</text>
+  <text data-id="controls" x="840" y="162" text-anchor="middle" class="sub">HTTP API + notifications</text>
 
-  <text x="480" y="110" text-anchor="middle" class="sub">Scheduled Docker updates with dependency ordering</text>
+  <path data-from="policy" data-to="monitor" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="events" data-to="monitor" d="M210,148 L226,148 Q240,148 240,134 L240,74 Q240,60 254,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="state" data-to="monitor" d="M360,118 L360,90" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <text data-from="state" data-to="monitor" x="372" y="108" class="sub edge-label">recover</text>
+  <path data-from="monitor" data-to="state" d="M374,90 L374,118" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="monitor" data-to="docker" d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="docker" data-to="containers" d="M690,60 L750,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="monitor" data-to="controls" d="M450,60 L466,60 Q480,60 480,74 L480,134 Q480,148 494,148 L750,148" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+
+  <text x="480" y="198" text-anchor="middle" class="sub">Native Go monitoring, safe replacement and crash recovery</text>
 </svg>
