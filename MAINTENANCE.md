@@ -246,6 +246,8 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.12.03.1` | Restored homepage type-to-find, kept search fields on project pages, reduced the four poster sizes, and kept the project and public repository totals visible when GitHub is rate-limited. |
 | `v2026.12.03.2` | Added the Memento presentation video and progressive JPEG poster to its gallery. |
 | `v2026.12.03.3` | Replaced the Rexweb presentation and added the MS Durable project page, video and poster. |
+| `v2026.12.19.1` | Refreshed six project pages, added a Rexweb walkthrough, and used the upstream Rexweb logo and project favicon. |
+| `v2026.12.20.1` | Updated Guerite for its sole native Go implementation, including event wakeups, recovery state, expected-container monitoring and the optional HTTP API. |
 
 ## Known issues
 
