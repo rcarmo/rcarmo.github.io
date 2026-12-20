@@ -24,6 +24,9 @@ Releases publish native AMD64 and ARM64 images. A host updater installs them, wi
 ### Coding-agent workspaces
 Per-agent plans, code mode with slash templates, subagents, a Background view for delegated work and full-text search over agent history.
 
+### External ACP agents
+Configure external agents over the Agent Client Protocol (ACP). Kintsugi retains their conversation history and shows work in the Background view. File and terminal capabilities are negotiated and confined to the workspace, and operators can stop ACP terminals.
+
 ### VS Code and draw.io
 Embedded code and diagram editing, previews, CSV/TSV tables and read-only DOCX, Excel/ODS and PPTX views.
 

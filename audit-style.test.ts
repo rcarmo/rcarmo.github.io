@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } fr
 import { join } from "node:path";
 import { runDir } from "./project-paths";
 
-test("style audit fails on errors or fixes, validates dates and confined logos", () => {
+test("style audit fails on errors or fixes, validates dates and confined icons", () => {
   const dir = mkdtempSync(join(runDir, "style-audit-"));
   try {
     for (const name of ["audit-style.ts", "prose-rules.ts", "project-paths.ts", "scratch-root.ts"]) cpSync(join(import.meta.dir, name), join(dir, name));
@@ -14,8 +14,8 @@ test("style audit fails on errors or fixes, validates dates and confined logos",
     const svg = '<svg viewBox="0 0 10 10"><style>@media (prefers-color-scheme: dark){.x{color:white}}</style><path marker-end="url(#a)"/></svg>';
     writeFileSync(join(dir, "_diagrams/demo.svg"), svg);
     writeFileSync(join(dir, "_diagrams/demo.json"), "{}");
-    const source = (created: string, logo: string, about: string) => [
-      "---", "section: ai-ml", "status: maintenance", `created: ${created}`, `logo: ${logo}`, "tagline: A useful tool", "---", "",
+    const source = (created: string, icon: string, about: string) => [
+      "---", "section: ai-ml", "status: maintenance", `created: ${created}`, `logo: ${icon}`, `favicon: ${icon}`, "tagline: A useful tool", "---", "",
       "## About", about, "", "## How it works", "It reads data and writes a result.", "",
       "## Features", "### Clear output", "It returns one result.", "", "## Diagram", svg, "",
     ].join("\n");
@@ -40,6 +40,10 @@ test("style audit fails on errors or fixes, validates dates and confined logos",
     const errorReport = JSON.parse(errors.stdout.toString());
     expect(errorReport.summary.errors).toBeGreaterThan(0);
     expect(errorReport.pages[0].findings.some((f: any) => f.text.includes("Invalid created date: 2026-02-31"))).toBe(true);
-    expect(errorReport.pages[0].findings.some((f: any) => f.text.includes("Invalid asset: assets/logos-opt/link.svg"))).toBe(true);
+    for (const rule of ["logo", "favicon"]) {
+      expect(errorReport.pages[0].findings).toContainEqual(expect.objectContaining({
+        rule, severity: "error", text: "Invalid asset: assets/logos-opt/link.svg",
+      }));
+    }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

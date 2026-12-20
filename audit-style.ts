@@ -30,9 +30,12 @@ for(const file of files){const id=basename(file,".md");const raw=readFileSync(jo
   const valid=date&&date.getUTCFullYear()===Number(match![1])&&date.getUTCMonth()+1===Number(match![2])&&date.getUTCDate()===Number(match![3]);
   if(!valid)add("error","frontmatter",`Invalid created date: ${fm.created}`);
  }
- if(fm.logo){
+ if(!fm.logo)add("warning","logo","No curated logo declared; fallback used");
+ for(const key of ["logo","favicon"]){
+  const asset=fm[key];
+  if(!asset)continue;
   const logoRoot=join(ROOT,"assets/logos-opt");
-  const requested=join(ROOT,fm.logo);
+  const requested=join(ROOT,asset);
   const lexical=relative(logoRoot,requested);
   let valid=lexical!==""&&lexical!==".."&&!lexical.startsWith(`..${sep}`)&&existsSync(requested);
   try {
@@ -40,8 +43,8 @@ for(const file of files){const id=basename(file,".md");const raw=readFileSync(jo
    const physicalRel=relative(realpathSync(logoRoot),physical);
    valid=valid&&physicalRel!==""&&physicalRel!==".."&&!physicalRel.startsWith(`..${sep}`)&&statSync(physical).isFile();
   } catch { valid=false; }
-  if(!valid)add("error","logo",`Invalid asset: ${fm.logo}`);
- }else add("warning","logo","No curated logo declared; fallback used");
+  if(!valid)add("error",key,`Invalid asset: ${asset}`);
+ }
  for(const req of ["About","How it works","Features","Diagram"])if(!ss.some(s=>s.heading===req))add("error","section",`Missing ## ${req}`);
  const features=ss.find(s=>s.heading==="Features");if(features&&![...features.content.matchAll(/^### /gm)].length)add("error","features","No ### feature entries");
  const posts=ss.find(s=>s.heading==="Posts");if(posts){const ls=posts.content.split("\n").filter((x:string)=>/^[-*] /.test(x));if(ls.length>5)add("error","posts",`${ls.length} posts; maximum is 5`);const ds=ls.map((x:string)=>x.match(/—\s*(\d{4}-\d{2}-\d{2})\s*$/)?.[1]||"");if(ds.some((x:string)=>!x))add("warning","posts","Entry without trailing ISO date");if(ds.join()!=[...ds].sort().reverse().join())add("error","posts","Posts are not newest-first");}

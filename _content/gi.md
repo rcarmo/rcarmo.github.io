@@ -10,16 +10,16 @@ logo: assets/logos-opt/gi.png
 Gi is a Go-native clone of the [Pi coding agent](https://pi.dev), built on `go-ai`, with a terminal UI by default and a bundled web UI started with `gi -web`. It was written to run Pi and Piclaw on RISC-V, where Bun does not run. One pure-Go binary includes the browser assets and SQLite-backed sessions; Bun is needed to build those assets, not to run Gi. Two embedded scripting engines provide extensions: [go-joker](go-joker) for Clojure and [goja](https://github.com/dop251/goja) for JavaScript, so tools and workflows can be added without recompiling Gi.
 
 ## How it works
-A Go turn engine stores sessions, messages, turns and events in SQLite. The terminal UI uses it directly; the web UI talks to it through REST and SSE. Model requests go through `go-ai`, credentials come from Pi's configuration files, and `AGENTS.md` files supply workspace guidance.
+The durable `go-ai` harness records turns in a SQLite journal and maintains a separate application view. Both interfaces share that state; the browser connects over REST and SSE. Credentials come from Pi's configuration files, and `AGENTS.md` files supply workspace guidance.
 
-The terminal targets Pi 1.5.0's commands and keybindings. The browser uses pinned Piclaw components with Gi's own backend and adapters, so the two applications are not interchangeable. Extensions can also run as configured subprocesses. Gaps against Pi and Piclaw are documented in the repository's parity matrix.
+The terminal targets Pi TUI 1.10.0. The browser uses the Piclaw v4 Classic workbench layout with Gi's own backend and adapters. The durable runtime creates new SQLite files and leaves old session databases untouched, without importing their sessions. Extensions can also run as configured subprocesses. Gaps against Pi and Piclaw are documented in the repository's parity matrix.
 
 ## Features
 ### 🧠 go-ai inference
 OpenAI, Anthropic and GitHub Copilot providers with streaming, and automatic Copilot enterprise or individual endpoint detection.
 
 ### 🗃 SQLite-backed turn engine
-Append-only turns, messages and events with follow-up queues, steering and cancellation.
+A persistent turn journal and application view with follow-up queues, steering and cancellation.
 
 ### 🖥 Terminal and web UI
 Pi's terminal selectors and commands, and pinned Piclaw web components with Gi-specific adapters, both on the same turn engine.
@@ -90,7 +90,7 @@ Reads `AGENTS.md`, manages workspace files and supports stdio and HTTP MCP serve
 
   <rect data-id="ui" x="30" y="30" width="180" height="60" rx="8" class="box-accent"/>
   <text data-id="ui" x="120" y="56" text-anchor="middle" class="label">Bundled web UI</text>
-  <text data-id="ui" x="120" y="74" text-anchor="middle" class="sub">Pinned Piclaw components</text>
+  <text data-id="ui" x="120" y="74" text-anchor="middle" class="sub">Piclaw Classic workbench</text>
 
   <rect data-id="config" x="30" y="118" width="180" height="60" rx="8" class="box"/>
   <text data-id="config" x="120" y="144" text-anchor="middle" class="label">Pi-compatible config</text>
@@ -103,7 +103,7 @@ Reads `AGENTS.md`, manages workspace files and supports stdio and HTTP MCP serve
   <rect x="284" y="110" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
   <rect data-id="engine" x="341" y="118" width="180" height="60" rx="8" class="box-purple"/>
   <text data-id="engine" x="431" y="144" text-anchor="middle" class="label">Turn engine</text>
-  <text data-id="engine" x="431" y="162" text-anchor="middle" class="sub">append-only · cancel · replay</text>
+  <text data-id="engine" x="431" y="162" text-anchor="middle" class="sub">durable journal · replay</text>
   <rect data-id="joker" x="300" y="186" width="82" height="48" rx="6" class="box-teal"/>
   <text data-id="joker" x="341" y="207" text-anchor="middle" class="label" style="font-size:11px">go-joker</text>
   <text data-id="joker" x="341" y="221" text-anchor="middle" class="sub" style="font-size:9px">Clojure</text>

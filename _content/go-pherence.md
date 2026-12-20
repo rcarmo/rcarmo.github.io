@@ -35,7 +35,7 @@ AVX2, NEON and RVV kernels with scalar fallbacks; runtime-loaded PTX for support
 BERT/GTE embeddings, including the GTE-small model used by [go-gte](go-gte), and GLiNER 2.5 entity, classification, relation and record extraction.
 
 ### 🎙 Speech and speaker labels
-Whisper transcription or translation to WebVTT, with optional diarisation. MOSS provides native transcription with timestamps and speaker labels local to each recording.
+Whisper transcription or translation to WebVTT, with optional diarisation. MOSS and the native Cohere Transcribe 2.0 pipeline with the `who` speaker model provide timestamped, speaker-labelled transcription. The Cohere pipeline writes WebVTT or JSON.
 
 ### 🎨 Experimental generation
 Ideogram 4 has a native CPU/SIMD image-generation implementation. DiffusionGemma has a partial native text-generation implementation; neither offers complete upstream model coverage.

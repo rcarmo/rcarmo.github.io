@@ -42,6 +42,7 @@ interface Frontmatter {
   tagline: string;      // one-liner
   created?: string;     // ISO date (YYYY-MM-DD) for maintainable fallback icon selection
   logo?: string;        // path to logo image (transparent bg)
+  favicon?: string;     // optional project-specific browser icon
   hidden?: boolean;     // omit from site
   featured?: boolean;    // pin to top of index
 }
@@ -615,6 +616,11 @@ function buildProjectPage(project: Project, allProjects: Project[]): string {
   const ghUrl = `https://github.com/${fullName}`;
   const canonicalUrl = `${SITE_URL}/projects/${id}/`;
   const logo = logoSrc(project);
+  const customFavicon = fm.favicon;
+  if (customFavicon !== undefined && (typeof customFavicon !== "string" || !resolvedLogoPath(customFavicon))) {
+    throw new Error(`Invalid favicon for ${id}: ${customFavicon}`);
+  }
+  const favicon = customFavicon ? `/${customFavicon.replace(/^\/+/, "")}` : "/favicon.ico";
   const palette = {
     'ai-ml': '#7a4cff',
     'agents': '#2d6dff',
@@ -787,7 +793,7 @@ function buildProjectPage(project: Project, allProjects: Project[]): string {
 <title>${esc(id)} — rcarmo</title>
 ${metaTags}
 <link rel="stylesheet" href="/assets/css/style.css">
-<link id="dynamic-favicon" rel="icon" href="/favicon.ico">
+<link id="dynamic-favicon" rel="icon" href="${esc(favicon)}">
 <link rel="apple-touch-icon" href="/favicon.png">
 <link rel="canonical" href="${esc(canonicalUrl)}">
 ${CLARITY_SNIPPET}

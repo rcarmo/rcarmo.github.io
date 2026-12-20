@@ -47,6 +47,7 @@ site=$(make -s paths | sed -n 's/^SITE_DIR=//p')  # staged site
 | `status` | One of `active`, `stable`, `maintained`, `experimental`, `archived`. Only these have badge styles. |
 | `created` | Real `YYYY-MM-DD` date used for project age and the fallback icon. |
 | `logo` | A real project icon in `assets/logos-opt/`. Omit it to use the fallback. |
+| `favicon` | Optional browser tab icon for the project page, also in `assets/logos-opt/`. Other pages keep the site favicon. |
 | `tagline` | One sentence shown on cards and in the page header. |
 | `featured` | `true` pins the card near the top of the homepage. |
 | `hidden` | `true` leaves the page out of every generated file. Used for `rs-ai` and `swift-ai`. |

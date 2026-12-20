@@ -40,8 +40,11 @@ Agents propose changes; curators can approve, reject or request revisions, and u
 ### Trash and recovery
 Restore trashed concepts or purge current content with explicit confirmation. Git history, operation journals and backups support recovery.
 
+### Browser editor and proposal review
+Browse and search Markdown you have permission to read. The editor keeps drafts in the tab until you submit a proposal; a curator applies approved changes separately.
+
 ### Access management
-Administrators manage principals and scoped credentials through the admin UI or role-filtered MCP tools. New credentials are shown once; only verifiers are retained.
+Editor, Proposals and Admin share one sign-in in [Memento 2.0.7](https://github.com/rcarmo/memento/releases/tag/v2.0.7). It returns you to the file or proposal link you opened and respects your existing permissions. Agents still use bearer credentials. Administrators can manage principals and scoped credentials, and new credentials are shown once.
 
 ### Recallable asset packs
 Versioned ZIP packs attach diagrams, datasets or complete skills to concepts. Manifests, digests and path checks protect recall; Memento does not execute recalled skills.
@@ -50,7 +53,7 @@ Versioned ZIP packs attach diagrams, datasets or complete skills to concepts. Ma
 Local routing, semantic ranking, cited answers and proposal drafting are optional. Code validates model output and enforces authorisation.
 
 ### Visual debugger
-An optional graph view shows links, provenance and proposals. It is disabled by default and unauthenticated when enabled, so keep it on a trusted development network.
+The optional graph view shows links, provenance and proposals, with loading progress for graph snapshots. It is separate from the signed-in browser sections and is unauthenticated when enabled. It is off by default; keep it on a trusted development network.
 
 ## Posts
 - [Notes for November 22–28](https://taoofmac.com/space/notes/2026/11/28/2348) — 2026-11-28
