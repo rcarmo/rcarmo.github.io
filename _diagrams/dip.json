@@ -1,0 +1,16 @@
+{
+  "title": "Pi's terminal agent and durable session backend in one Linux executable",
+  "nodes": [
+    { "id": "cli", "label": "Dip CLI", "sub": "Terminal · print · RPC", "tag": "input", "column": 0, "row": 0 },
+    { "id": "agent", "label": "Durable Pi agent", "sub": "Turns · tools · extensions", "tag": "processing", "column": 1, "row": 0 },
+    { "id": "providers", "label": "Model providers", "sub": "Pi provider adapters", "tag": "external", "column": 2, "row": 0 },
+    { "id": "session", "label": "Session files", "sub": "SQLite · JSON sidecar", "tag": "state", "column": 2, "row": 1 },
+    { "id": "codemode", "label": "QuickJS worker", "sub": "Embedded code mode", "tag": "scripting", "column": 2, "row": 2 }
+  ],
+  "edges": [
+    { "from": "cli", "to": "agent", "accent": true },
+    { "from": "agent", "to": "providers", "accent": true },
+    { "from": "agent", "to": "session" },
+    { "from": "agent", "to": "codemode" }
+  ]
+}

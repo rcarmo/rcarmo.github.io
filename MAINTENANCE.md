@@ -248,6 +248,7 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.12.03.3` | Replaced the Rexweb presentation and added the MS Durable project page, video and poster. |
 | `v2026.12.19.1` | Refreshed six project pages, added a Rexweb walkthrough, and used the upstream Rexweb logo and project favicon. |
 | `v2026.12.20.1` | Updated Guerite for its sole native Go implementation, including event wakeups, recovery state, expected-container monitoring and the optional HTTP API. |
+| `v2026.12.20.2` | Added the Dip project page, upstream logo and durable session architecture diagram. |
 
 ## Known issues
 
