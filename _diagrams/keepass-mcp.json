@@ -1,0 +1,18 @@
+{
+  "title": "MCP clients and the embedded Web UI sharing one encrypted KeePass vault",
+  "nodes": [
+    { "id": "agent", "label": "MCP client", "sub": "HTTP · SSE · stdio", "tag": "input", "column": 0, "row": 0 },
+    { "id": "browser", "label": "Browser", "sub": "Bearer login · cookie", "tag": "web", "column": 0, "row": 1 },
+    { "id": "mcp", "label": "Go umcp server", "sub": "Tools · prompts · files", "tag": "backend", "column": 1, "row": 0 },
+    { "id": "webui", "label": "Preact Web UI", "sub": "Typeahead · TOTP · QR", "tag": "web", "column": 1, "row": 1 },
+    { "id": "vault", "label": "Vault manager", "sub": "Argon2 · OTP · CSPRNG", "tag": "processing", "column": 2, "row": 0 },
+    { "id": "kdbx", "label": "KeePass .kdbx", "sub": "KDBX 3.1 / 4.x · history", "tag": "state", "column": 3, "row": 0 }
+  ],
+  "edges": [
+    { "from": "agent", "to": "mcp", "accent": true },
+    { "from": "browser", "to": "webui", "accent": true },
+    { "from": "mcp", "to": "vault", "accent": true },
+    { "from": "webui", "to": "vault" },
+    { "from": "vault", "to": "kdbx", "accent": true }
+  ]
+}

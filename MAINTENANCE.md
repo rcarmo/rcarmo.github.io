@@ -249,6 +249,7 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.12.19.1` | Refreshed six project pages, added a Rexweb walkthrough, and used the upstream Rexweb logo and project favicon. |
 | `v2026.12.20.1` | Updated Guerite for its sole native Go implementation, including event wakeups, recovery state, expected-container monitoring and the optional HTTP API. |
 | `v2026.12.20.2` | Added the Dip project page, upstream logo and durable session architecture diagram. |
+| `v2026.12.21.1` | Added the `keepass-mcp` project page, SVG/PNG icon, favicon, screenshot and vault architecture diagram; refreshed the fallback public repository count to 442. |
 
 ## Known issues
 
