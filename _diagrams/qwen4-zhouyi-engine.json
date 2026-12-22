@@ -1,0 +1,78 @@
+{
+  "title": "Cooperative Zhouyi v3 NPU prefill and Armv9.2 SVE2 speculative decode on CIX P1",
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Pi / OpenAI client",
+      "sub": "HTTP · SSE · tool IDs",
+      "tag": "input",
+      "column": 0,
+      "row": 0
+    },
+    {
+      "id": "webui",
+      "label": "Llama Chat UI",
+      "sub": "Thinking · live tok/s",
+      "tag": "web",
+      "column": 0,
+      "row": 1
+    },
+    {
+      "id": "server",
+      "label": "engine_server",
+      "sub": "Session · prefix cache",
+      "tag": "backend",
+      "column": 1,
+      "row": 0
+    },
+    {
+      "id": "gguf",
+      "label": "GGUF v3 + MTP",
+      "sub": "mmap · Q2_K / Q4_K / Q8_0",
+      "tag": "state",
+      "column": 1,
+      "row": 1
+    },
+    {
+      "id": "npu",
+      "label": "Zhouyi v3 NPU",
+      "sub": "X2 VLIW · ASID0 prefill",
+      "tag": "processing",
+      "column": 2,
+      "row": 0
+    },
+    {
+      "id": "cow",
+      "label": "CoW + FP16 KV",
+      "sub": "2 MiB GDN · branched tails",
+      "tag": "state",
+      "column": 2,
+      "row": 1
+    },
+    {
+      "id": "decode",
+      "label": "SVE2 + MTP2",
+      "sub": "A720 · q2h + N-Gram",
+      "tag": "processing",
+      "column": 3,
+      "row": 0
+    },
+    {
+      "id": "stream",
+      "label": "Token stream",
+      "sub": "SSE · reasoning · tools",
+      "tag": "output",
+      "column": 4,
+      "row": 0
+    }
+  ],
+  "edges": [
+    { "from": "client", "to": "server", "accent": true },
+    { "from": "webui", "to": "server" },
+    { "from": "server", "to": "npu", "accent": true },
+    { "from": "gguf", "to": "npu" },
+    { "from": "npu", "to": "decode", "accent": true },
+    { "from": "cow", "to": "decode" },
+    { "from": "decode", "to": "stream", "accent": true }
+  ]
+}

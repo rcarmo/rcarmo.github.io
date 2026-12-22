@@ -20,8 +20,8 @@ const OUT     = join(siteRoot, "projects");
 const ASSETS  = join(siteRoot, "assets");
 const OG_OUT  = join(ASSETS, "og");
 const SITE_URL = "https://rcarmo.github.io";
-// Last verified from GitHub GET /users/rcarmo on 2026-12-21; live data takes precedence.
-const PUBLIC_REPO_COUNT_FALLBACK = 442;
+// Last verified from GitHub GET /users/rcarmo on 2026-12-22; live data takes precedence.
+const PUBLIC_REPO_COUNT_FALLBACK = 443;
 const ASSET_VERSION = Date.now().toString(36);
 const CLARITY_SNIPPET = `<script type="text/javascript">
   (function(c,l,a,r,i,t,y){

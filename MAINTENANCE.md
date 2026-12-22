@@ -250,6 +250,7 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.12.20.1` | Updated Guerite for its sole native Go implementation, including event wakeups, recovery state, expected-container monitoring and the optional HTTP API. |
 | `v2026.12.20.2` | Added the Dip project page, upstream logo and durable session architecture diagram. |
 | `v2026.12.21.1` | Added the `keepass-mcp` project page, SVG/PNG icon, favicon, screenshot and vault architecture diagram; refreshed the fallback public repository count to 442. |
+| `v2026.12.22.1` | Parked the archived `gi` and `go-ai` pages in favour of Dip; added the `qwen4-zhouyi-engine` project page, SVG/PNG icon, favicon and hybrid NPU/SVE2 architecture diagram; refreshed the `rexweb` icon and favicon; updated the fallback public repository count to 443. |
 
 ## Known issues
 

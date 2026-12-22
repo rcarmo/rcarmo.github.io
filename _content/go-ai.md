@@ -1,15 +1,16 @@
 ---
 section: ai-ml
-status: experimental
+status: archived
+hidden: true
 created: 2026-04-22
-tagline: Go port of Pi's AI API -- multi-provider inference, tools, images and a native durable agent runtime.
+tagline: Go port of Pi's AI API -- multi-provider inference, tools, images and a native durable agent runtime; archived in favour of dip.
 logo: assets/logos-opt/go-ai.png
 ---
 
 ## About
 `go-ai` is a Go port of Pi's multi-provider AI library, [`pi-ai`](https://www.npmjs.com/package/@earendil-works/pi-ai). It provides streaming text and reasoning, tool calls, OAuth helpers and image generation, with common message and model types across providers, in pure Go (`CGO_ENABLED=0`).
 
-The current upstream baseline is v1.4.0. Work towards v1.5.0 spans `pi-ai`, `pi-durable` and `pi-codemode`; full alignment is unverified. Alongside inference, the library includes a native durable runtime for conversations, tasks, tools and recovery.
+The repository is archived and deprecated in favour of [dip](dip), which packages upstream Pi and its durable SQLite session backend directly into a standalone Linux executable rather than maintaining a separate Go port.
 
 ## How it works
 Applications register the provider packages they need, select a model and call `Stream()` or `Complete()`. Each provider translates the common Go request types into its API protocol and returns channel-based events for text, reasoning, tools, usage and completion.

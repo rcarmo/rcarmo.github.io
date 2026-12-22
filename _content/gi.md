@@ -1,13 +1,16 @@
 ---
 section: agents
-status: experimental
+status: archived
+hidden: true
 created: 2026-04-22
-tagline: Go-native Pi clone with a terminal UI and a bundled web UI in one binary.
+tagline: Go-native Pi clone with a terminal UI and a bundled web UI in one binary; archived in favour of dip.
 logo: assets/logos-opt/gi.png
 ---
 
 ## About
 Gi is a Go-native clone of the [Pi coding agent](https://pi.dev), built on `go-ai`, with a terminal UI by default and a bundled web UI started with `gi -web`. It was written to run Pi and Piclaw on RISC-V, where Bun does not run. One pure-Go binary includes the browser assets and SQLite-backed sessions; Bun is needed to build those assets, not to run Gi. Two embedded scripting engines provide extensions: [go-joker](go-joker) for Clojure and [goja](https://github.com/dop251/goja) for JavaScript, so tools and workflows can be added without recompiling Gi.
+
+The repository is archived and deprecated in favour of [dip](dip), which packages upstream Pi and its durable SQLite session backend directly into a standalone Linux executable.
 
 ## How it works
 The durable `go-ai` harness records turns in a SQLite journal and maintains a separate application view. Both interfaces share that state; the browser connects over REST and SSE. Credentials come from Pi's configuration files, and `AGENTS.md` files supply workspace guidance.

@@ -7,7 +7,7 @@ tagline: Performance-optimised Clojure-like Lisp interpreter with five execution
 ---
 
 ## About
-I forked [Joker](https://github.com/candid82/joker) because I wanted a Clojure-like extension language inside [`gi`](gi), without starting a JVM. The original interpreter was useful for scripting and linting, but loops and arithmetic were slow enough to get in the way. Most of the work went into making those parts faster while keeping the tree-walker available for code the compiler cannot handle.
+I forked [Joker](https://github.com/candid82/joker) because I wanted a Clojure-like extension language inside [`gi`](https://github.com/rcarmo/gi), without starting a JVM. The original interpreter was useful for scripting and linting, but loops and arithmetic were slow enough to get in the way. Most of the work went into making those parts faster while keeping the tree-walker available for code the compiler cannot handle.
 
 The fork also adds GIL-free concurrency, Babashka pod compatibility, browser notebooks, graphics and PDF libraries, and an HTTP server.
 
