@@ -2,7 +2,7 @@
 id: tau-prime
 repo: rcarmo/tau-prime
 section: agents
-status: active
+status: experimental
 created: 2026-07-04
 logo: assets/logos-opt/tau-prime.png
 tagline: Tau coding agent fork for a-Shell on iOS, with Copilot, LM Studio and native macOS sandboxing.

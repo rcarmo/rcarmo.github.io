@@ -1,6 +1,6 @@
 ---
 section: agents
-status: active
+status: maintained
 created: 2026-01-11
 tagline: Docker sandbox for coding agents, with preinstalled tools and opt-in Docker, SSH and RDP.
 logo: assets/logos-opt/agentbox.png

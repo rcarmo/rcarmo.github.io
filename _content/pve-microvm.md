@@ -1,6 +1,6 @@
 ---
 section: cloud-infra
-status: experimental
+status: active
 created: 2026-04-18
 featured: true
 tagline: QEMU microVMs for Proxmox VE -- direct kernel boot and KVM isolation.

@@ -1,6 +1,6 @@
 ---
 section: remote-access
-status: active
+status: maintained
 created: 2026-01-18
 tagline: Go web terminal with a dashboard of live session tiles, made for running several AI coding agents.
 logo: assets/logos-opt/webterm.png
@@ -8,6 +8,8 @@ logo: assets/logos-opt/webterm.png
 
 ## About
 webterm serves terminal sessions over HTTP and WebSocket, with a dashboard of live-updating tiles for multiple sessions. It was built for running several AI coding agents in [`agentbox`](agentbox) containers. This is the Go port; the original Python version is kept in the `python` branch.
+
+**Maintenance mode:** `webterm` is superseded by [`rexweb`](rexweb), which builds on its browser terminal components with persistent server-side VT state, tiled pane layouts and Rex protocol compatibility in one Linux binary.
 
 ## How it works
 A Go HTTP server starts a PTY for each session and connects it to the browser over WebSocket, with reconnect support. Sessions come from the command line, a landing manifest, a Docker Compose file, or containers labelled `webterm-command` when `--docker-watch` is on. For the dashboard, [`go-te`](go-te) keeps each session's screen state on the server and renders it as PNG (or SVG) thumbnails, and server-sent events tell the page when to refresh. The browser terminal is [`ghostty-web`](ghostty-web), which runs Ghostty's terminal engine in WebAssembly. Web assets and Nerd Font files are embedded in the binary.

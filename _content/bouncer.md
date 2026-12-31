@@ -1,6 +1,6 @@
 ---
 section: cloud-infra
-status: experimental
+status: active
 created: 2026-03-01
 logo: assets/logos-opt/bouncer.png
 tagline: Passkey reverse proxy with local HTTPS, trusted-proxy and embedded Funnel ingresses.

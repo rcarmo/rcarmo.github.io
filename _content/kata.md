@@ -1,6 +1,6 @@
 ---
 section: cloud-infra
-status: active
+status: maintained
 created: 2025-12-19
 tagline: A tiny micro-PaaS wrapper around Docker Compose or Swarm, with optional Traefik routing and git push deploys.
 logo: assets/logos-opt/kata.png

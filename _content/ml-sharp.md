@@ -1,6 +1,6 @@
 ---
 section: ai-ml
-status: active
+status: experimental
 created: 2025-12-16
 tagline: A fork of Apple's SHARP with an Apple Silicon fallback for making parallax swipe videos from a single image.
 logo: assets/logos-opt/ml-sharp.gif

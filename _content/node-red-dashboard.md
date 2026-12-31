@@ -1,6 +1,6 @@
 ---
 section: networking
-status: maintained
+status: experimental
 created: 2025-12-21
 tagline: An experimental refactor of the Node-RED Dashboard runtime to Preact, Bun and Apache ECharts.
 ---

@@ -2,7 +2,7 @@
 id: go-ds4
 repo: rcarmo/go-ds4
 section: ai-ml
-status: active
+status: experimental
 created: 2026-05-08
 logo: assets/logos-opt/go-ds4.png
 tagline: Go inference engine for large sparse MoE models such as DeepSeek V4 Flash, with CPU and GPU backends.

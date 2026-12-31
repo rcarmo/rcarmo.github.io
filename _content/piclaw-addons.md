@@ -2,7 +2,7 @@
 id: piclaw-addons
 repo: rcarmo/piclaw-addons
 section: agents
-status: active
+status: maintained
 tagline: Extensions, tools and add-ons for PiClaw, published as a browsable catalogue.
 created: 2026-04-21
 ---
@@ -10,6 +10,8 @@ created: 2026-04-21
 ## About
 
 A collection of extensions, tools and add-ons used with [PiClaw](piclaw), browsable at **[rcarmo.github.io/piclaw-addons](https://rcarmo.github.io/piclaw-addons)**. The catalogue lists 43 add-ons, from infrastructure tools for Proxmox, Portainer and IMAP to editor panes, document viewers, terminal renderers and chat channels for Telegram and WhatsApp.
+
+Existing add-ons remain published and maintained for compatibility, while new plugin and UI component development has moved to [pi-roam-plugins](pi-roam-plugins).
 
 ## How it works
 Each add-on is a package published as a tarball on the catalogue's GitHub Pages site and installed from PiClaw's **Add-Ons** settings pane, with `pi install` or with `bun add` in the workspace's `.pi/extensions` folder, without registry credentials. Add-ons register tools, settings panes, web UI entries and skills; settings panes keep non-secret configuration in extension storage and secrets in PiClaw's keychain. GitHub Actions validate catalogue metadata on every pull request and rebuild the site and tarballs on `main`.

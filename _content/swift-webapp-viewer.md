@@ -1,6 +1,6 @@
 ---
 section: apple
-status: active
+status: stable
 created: 2026-04-28
 logo: assets/logos-opt/swift-webapp-viewer.png
 tagline: A small native macOS shell that opens one website in WebKit windows without Safari's browser chrome.

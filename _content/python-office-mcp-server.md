@@ -1,6 +1,6 @@
 ---
 section: agents
-status: active
+status: maintained
 created: 2026-03-12
 tagline: An MCP server that reads and edits Word, Excel and PowerPoint files without Office installed.
 ---

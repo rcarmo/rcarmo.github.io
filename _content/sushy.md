@@ -2,7 +2,7 @@
 id: sushy
 repo: rcarmo/sushy
 section: cloud-infra
-status: maintained
+status: archived
 created: 2014-09-23
 tagline: A wiki and blog engine with a filesystem back-end, full-text indexing and multiple markup formats.
 ---
