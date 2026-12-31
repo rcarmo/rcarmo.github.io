@@ -3,7 +3,6 @@ repo: piku/piku
 section: cloud-infra
 status: stable
 created: 2016-03-26
-featured: true
 tagline: git push deployments to your own servers, however small.
 logo: assets/logos-opt/piku.png
 ---

@@ -1087,13 +1087,17 @@ function buildIndex(projects: Project[]): string {
       const logo = logoSrc(p);
       const fullName = p.fm.repo || `rcarmo/${p.id}`;
       const logoHtml = `<div class="card-logo card-logo-lg"><img src="${logo}" alt="" loading="lazy"></div>`;
+      const badgeHtml = p.fm.status ? `<span class="badge badge-${esc(p.fm.status)}">${esc(p.fm.status)}</span>` : "";
       return `
         <a href="/projects/${p.id}/" class="card card-featured" data-repo="${esc(fullName)}">
           ${logoHtml}
           <div class="card-body card-body-featured">
             <div class="card-name card-name-featured">${esc(p.id)}</div>
             <div class="card-tagline card-tagline-featured">${esc(taglinePlain(p.fm.tagline || ""))}</div>
-            <div id="card-meta-${p.id}" class="card-meta card-meta-featured"></div>
+            <div class="card-foot card-foot-featured">
+              ${badgeHtml}
+              <div id="card-meta-${p.id}" class="card-meta card-meta-featured"></div>
+            </div>
           </div>
         </a>`;
     }).join("\n");
@@ -1110,14 +1114,18 @@ function buildIndex(projects: Project[]): string {
       const logo = logoSrc(p);
       const fullName = p.fm.repo || `rcarmo/${p.id}`;
       const logoHtml = `<div class="card-logo"><img src="${logo}" alt="" loading="lazy"></div>`;
+      const badgeHtml = p.fm.status ? `<span class="badge badge-${esc(p.fm.status)}">${esc(p.fm.status)}</span>` : "";
       return `
         <a href="/projects/${p.id}/" class="card" data-repo="${esc(fullName)}">
           ${logoHtml}
           <div class="card-body">
             <div class="card-name">${esc(p.id)}</div>
             <div class="card-tagline">${esc(taglinePlain(p.fm.tagline || ""))}</div>
-            <div id="card-meta-${p.id}" class="card-meta">
-              <!-- live: stars, language -->
+            <div class="card-foot">
+              ${badgeHtml}
+              <div id="card-meta-${p.id}" class="card-meta">
+                <!-- live: stars, language -->
+              </div>
             </div>
           </div>
         </a>`;

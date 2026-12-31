@@ -2,6 +2,7 @@
 id: rexweb
 repo: rcarmo/rexweb
 section: remote-access
+featured: true
 status: experimental
 created: 2026-11-11
 logo: assets/logos-opt/rexweb.png

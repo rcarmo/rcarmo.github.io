@@ -1,20 +1,22 @@
 {
-  "title": "Dormant TypeScript plugins compiled by Pi Roam into session panes, Things and machine links",
+  "title": "Shared UX components, design rules and 34 TypeScript plugins compiled on demand by Pi Roam",
   "nodes": [
-    { "id": "repo",     "label": "Plugin source",   "sub": "34 TypeScript plugins",      "tag": "input",      "column": 0, "row": 0 },
-    { "id": "roam",     "label": "Pi Roam + Chord", "sub": "esbuild · vault · Things",   "tag": "backend",    "column": 1, "row": 0 },
-    { "id": "surfaces", "label": "Enabled plugins", "sub": "",                           "tag": "scripting",  "column": 2, "row": 0,
+    { "id": "shared",   "label": "Shared UX & contracts", "sub": "36 components · 4 contracts", "tag": "scripting", "column": 0, "row": 0 },
+    { "id": "design",   "label": "Design & authoring",    "sub": "Pi Mosaic · checks · guides", "tag": "artifacts", "column": 0, "row": 1 },
+    { "id": "repo",     "label": "Plugin workspace",      "sub": "34 dormant TS plugins",       "tag": "input",     "column": 1, "row": 0 },
+    { "id": "roam",     "label": "Pi Roam + Chord",       "sub": "esbuild · vault · Docs",      "tag": "backend",   "column": 2, "row": 0 },
+    { "id": "surfaces", "label": "Live surfaces",         "sub": "",                            "tag": "web",       "column": 3, "row": 0,
       "children": [
-        { "id": "panes",  "label": "Panes",  "sub": "25 views",   "tag": "web" },
+        { "id": "panes",  "label": "Panes",  "sub": "25 views",    "tag": "web" },
         { "id": "things", "label": "Things", "sub": "maps · mail", "tag": "state" },
-        { "id": "hydra",  "label": "Hydra",  "sub": "Iroh hosts", "tag": "infra" }
+        { "id": "hydra",  "label": "Hydra",  "sub": "Iroh hosts",  "tag": "infra" }
       ]
-    },
-    { "id": "session",  "label": "Session & agent", "sub": "Code Mode · Send to Agent",  "tag": "output",     "column": 3, "row": 0 }
+    }
   ],
   "edges": [
-    { "from": "repo",     "to": "roam",     "accent": true },
-    { "from": "roam",     "to": "surfaces" },
-    { "from": "surfaces", "to": "session",  "accent": true }
+    { "from": "shared", "to": "repo",     "accent": true },
+    { "from": "design", "to": "repo" },
+    { "from": "repo",   "to": "roam",     "accent": true },
+    { "from": "roam",   "to": "surfaces", "accent": true }
   ]
 }

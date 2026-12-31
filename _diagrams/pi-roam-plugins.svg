@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 178">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1058 202">
   <style>
     /* Default: light mode (for rsvg-convert and non-media-query agents) */
     .bg { fill: transparent; }
@@ -43,36 +43,41 @@
       <path d="M0,0 L8,4 L0,8z" fill="#3b82f6" stroke="none"/>
     </marker>
   </defs>
-  <rect width="1058" height="178" class="bg" rx="8"/>
+  <rect width="1058" height="202" class="bg" rx="8"/>
 
-  <rect data-id="repo" x="30" y="30" width="180" height="60" rx="8" class="box-rose"/>
-  <text data-id="repo" x="120" y="56" text-anchor="middle" class="label">Plugin source</text>
-  <text data-id="repo" x="120" y="74" text-anchor="middle" class="sub">34 TypeScript plugins</text>
+  <rect data-id="shared" x="30" y="30" width="180" height="60" rx="8" class="box-teal"/>
+  <text data-id="shared" x="120" y="56" text-anchor="middle" class="label">Shared UX &amp; contracts</text>
+  <text data-id="shared" x="120" y="74" text-anchor="middle" class="sub">36 components · 4 contracts</text>
 
-  <rect data-id="roam" x="270" y="30" width="180" height="60" rx="8" class="box-green"/>
-  <text data-id="roam" x="360" y="56" text-anchor="middle" class="label">Pi Roam + Chord</text>
-  <text data-id="roam" x="360" y="74" text-anchor="middle" class="sub">esbuild · vault · Things</text>
+  <rect data-id="design" x="30" y="118" width="180" height="60" rx="8" class="box-warm"/>
+  <text data-id="design" x="120" y="144" text-anchor="middle" class="label">Design &amp; authoring</text>
+  <text data-id="design" x="120" y="162" text-anchor="middle" class="sub">Pi Mosaic · checks · guides</text>
 
-  <rect x="502" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
-  <rect data-id="surfaces" x="559" y="30" width="180" height="60" rx="8" class="box-teal"/>
-  <text data-id="surfaces" x="649" y="64" text-anchor="middle" class="label">Enabled plugins</text>
-  <rect data-id="panes" x="518" y="98" width="82" height="48" rx="6" class="box-accent"/>
-  <text data-id="panes" x="559" y="119" text-anchor="middle" class="label" style="font-size:11px">Panes</text>
-  <text data-id="panes" x="559" y="133" text-anchor="middle" class="sub" style="font-size:9px">25 views</text>
-  <rect data-id="things" x="608" y="98" width="82" height="48" rx="6" class="box"/>
-  <text data-id="things" x="649" y="119" text-anchor="middle" class="label" style="font-size:11px">Things</text>
-  <text data-id="things" x="649" y="133" text-anchor="middle" class="sub" style="font-size:9px">maps · mail</text>
-  <rect data-id="hydra" x="698" y="98" width="82" height="48" rx="6" class="box-slate"/>
-  <text data-id="hydra" x="739" y="119" text-anchor="middle" class="label" style="font-size:11px">Hydra</text>
-  <text data-id="hydra" x="739" y="133" text-anchor="middle" class="sub" style="font-size:9px">Iroh hosts</text>
+  <rect data-id="repo" x="270" y="30" width="180" height="60" rx="8" class="box-rose"/>
+  <text data-id="repo" x="360" y="56" text-anchor="middle" class="label">Plugin workspace</text>
+  <text data-id="repo" x="360" y="74" text-anchor="middle" class="sub">34 dormant TS plugins</text>
 
-  <rect data-id="session" x="848" y="30" width="180" height="60" rx="8" class="box-orange"/>
-  <text data-id="session" x="938" y="56" text-anchor="middle" class="label">Session &amp; agent</text>
-  <text data-id="session" x="938" y="74" text-anchor="middle" class="sub">Code Mode · Send to Agent</text>
+  <rect data-id="roam" x="510" y="30" width="180" height="60" rx="8" class="box-green"/>
+  <text data-id="roam" x="600" y="56" text-anchor="middle" class="label">Pi Roam + Chord</text>
+  <text data-id="roam" x="600" y="74" text-anchor="middle" class="sub">esbuild · vault · Docs</text>
 
-  <path data-from="repo" data-to="roam" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
-  <path data-from="roam" data-to="surfaces" d="M450,60 L559,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
-  <path data-from="surfaces" data-to="session" d="M739,60 L848,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <rect x="742" y="22" width="294" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect data-id="surfaces" x="799" y="30" width="180" height="60" rx="8" class="box-accent"/>
+  <text data-id="surfaces" x="889" y="64" text-anchor="middle" class="label">Live surfaces</text>
+  <rect data-id="panes" x="758" y="98" width="82" height="48" rx="6" class="box-accent"/>
+  <text data-id="panes" x="799" y="119" text-anchor="middle" class="label" style="font-size:11px">Panes</text>
+  <text data-id="panes" x="799" y="133" text-anchor="middle" class="sub" style="font-size:9px">25 views</text>
+  <rect data-id="things" x="848" y="98" width="82" height="48" rx="6" class="box"/>
+  <text data-id="things" x="889" y="119" text-anchor="middle" class="label" style="font-size:11px">Things</text>
+  <text data-id="things" x="889" y="133" text-anchor="middle" class="sub" style="font-size:9px">maps · mail</text>
+  <rect data-id="hydra" x="938" y="98" width="82" height="48" rx="6" class="box-slate"/>
+  <text data-id="hydra" x="979" y="119" text-anchor="middle" class="label" style="font-size:11px">Hydra</text>
+  <text data-id="hydra" x="979" y="133" text-anchor="middle" class="sub" style="font-size:9px">Iroh hosts</text>
 
-  <text x="529" y="174" text-anchor="middle" class="sub">Dormant TypeScript plugins compiled by Pi Roam into session panes, Things and machine links</text>
+  <path data-from="shared" data-to="repo" d="M210,60 L270,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="design" data-to="repo" d="M210,148 L226,148 Q240,148 240,134 L240,74 Q240,60 254,60 L270,60" fill="none" stroke="#5070a0" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path data-from="repo" data-to="roam" d="M450,60 L510,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+  <path data-from="roam" data-to="surfaces" d="M690,60 L799,60" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" marker-end="url(#ahs)"/>
+
+  <text x="529" y="198" text-anchor="middle" class="sub">Shared UX components, design rules and 34 TypeScript plugins compiled on demand by Pi Roam</text>
 </svg>

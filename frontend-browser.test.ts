@@ -10,7 +10,7 @@ const textHeaders = { 'content-type': 'text/html; charset=utf-8' };
 const fixture = (script = '', cards = '') => `<!doctype html><html><head>
 <link rel="stylesheet" href="/assets/css/style.css"></head><body>
 <nav class="topnav"><a href="/home">Home</a><div class="site-search-control"><label for="site-search">Search projects</label><input id="site-search" type="search"><div id="typeahead-popup" class="typeahead-popup hidden" role="listbox"></div></div><a id="after-search" href="/after">After</a></nav>
-<div class="hero hero-project"><div id="badges" class="hero-title-row"><span class="badge badge-active">active</span><span class="badge badge-stable">stable</span><span class="badge badge-experimental">experimental</span><span class="badge badge-archived">archived</span></div><div id="hero-stats" class="hero-stats"></div><div id="hero-meta"></div></div>
+<div class="hero hero-project"><div id="badges" class="hero-title-row"><span class="badge badge-active">active</span><span class="badge badge-stable">stable</span><span class="badge badge-maintained">maintained</span><span class="badge badge-experimental">experimental</span><span class="badge badge-archived">archived</span><span class="badge badge-legacy">legacy</span></div><div id="hero-stats" class="hero-stats"></div><div id="hero-meta"></div></div>
 <main><section class="idx-section"><h2 class="idx-section-title">Featured</h2><div class="card-grid">${cards}</div></section><div id="stats"></div><div id="releases"></div><div id="related"></div><p class="sec">${'x'.repeat(4)} <code>${'very-long-inline-code-token-'.repeat(8)}</code></p></main>
 <script type="module">${script}</script></body></html>`;
 

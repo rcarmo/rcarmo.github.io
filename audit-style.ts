@@ -12,7 +12,7 @@ const ROOT = import.meta.dir;
 const contentDir = join(ROOT, "_content");
 const files = readdirSync(contentDir).filter(f => f.endsWith(".md")).sort();
 const allowedSections = new Set(["agents","ai-ml","apple","cloud-infra","libraries","networking","remote-access","retro-embedded"]);
-const allowedStatuses = new Set(["active","archived","experimental","maintained","stable"]);
+const allowedStatuses = new Set(["active","archived","experimental","legacy","maintained","stable"]);
 const proseSections = new Set(["About","Motivation","Background","How it works","Features"]);
 type Finding = {severity:Severity,rule:string,text:string};
 const pages:any[]=[];

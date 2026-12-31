@@ -2,7 +2,6 @@
 section: apple
 status: stable
 created: 2025-12-27
-featured: true
 tagline: Export Apple Photos assets by year into dated folders, with every resource and optional metadata.
 logo: assets/logos-opt/PhotosExport.png
 ---
