@@ -251,6 +251,7 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.12.20.2` | Added the Dip project page, upstream logo and durable session architecture diagram. |
 | `v2026.12.21.1` | Added the `keepass-mcp` project page, SVG/PNG icon, favicon, screenshot and vault architecture diagram; refreshed the fallback public repository count to 442. |
 | `v2026.12.22.1` | Parked the archived `gi` and `go-ai` pages in favour of Dip; added the `qwen4-zhouyi-engine` project page, SVG/PNG icon, favicon and hybrid NPU/SVE2 architecture diagram; refreshed the `rexweb` icon and favicon; updated the fallback public repository count to 443. |
+| `v2026.12.31.1` | Added `pi-roam-plugins` as the top Featured highlight and `pi-roam-sandbox` under Agents; moved `piclaw` back to Agents; marked `piclaw` and `vibes` as maintained during the transition to Pi Roam, and unhid `gi` and `go-ai` as maintained during the transition to Dip; updated the fallback public repository count to 446. |
 
 ## Known issues
 

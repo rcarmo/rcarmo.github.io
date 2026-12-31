@@ -1,0 +1,20 @@
+{
+  "title": "Dormant TypeScript plugins compiled by Pi Roam into session panes, Things and machine links",
+  "nodes": [
+    { "id": "repo",     "label": "Plugin source",   "sub": "34 TypeScript plugins",      "tag": "input",      "column": 0, "row": 0 },
+    { "id": "roam",     "label": "Pi Roam + Chord", "sub": "esbuild · vault · Things",   "tag": "backend",    "column": 1, "row": 0 },
+    { "id": "surfaces", "label": "Enabled plugins", "sub": "",                           "tag": "scripting",  "column": 2, "row": 0,
+      "children": [
+        { "id": "panes",  "label": "Panes",  "sub": "25 views",   "tag": "web" },
+        { "id": "things", "label": "Things", "sub": "maps · mail", "tag": "state" },
+        { "id": "hydra",  "label": "Hydra",  "sub": "Iroh hosts", "tag": "infra" }
+      ]
+    },
+    { "id": "session",  "label": "Session & agent", "sub": "Code Mode · Send to Agent",  "tag": "output",     "column": 3, "row": 0 }
+  ],
+  "edges": [
+    { "from": "repo",     "to": "roam",     "accent": true },
+    { "from": "roam",     "to": "surfaces" },
+    { "from": "surfaces", "to": "session",  "accent": true }
+  ]
+}

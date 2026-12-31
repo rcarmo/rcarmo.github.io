@@ -20,8 +20,8 @@ const OUT     = join(siteRoot, "projects");
 const ASSETS  = join(siteRoot, "assets");
 const OG_OUT  = join(ASSETS, "og");
 const SITE_URL = "https://rcarmo.github.io";
-// Last verified from GitHub GET /users/rcarmo on 2026-12-22; live data takes precedence.
-const PUBLIC_REPO_COUNT_FALLBACK = 443;
+// Last verified from GitHub GET /users/rcarmo on 2026-12-31; live data takes precedence.
+const PUBLIC_REPO_COUNT_FALLBACK = 446;
 const ASSET_VERSION = Date.now().toString(36);
 const CLARITY_SNIPPET = `<script type="text/javascript">
   (function(c,l,a,r,i,t,y){
@@ -1055,7 +1055,7 @@ function buildIndex(projects: Project[]): string {
 
   // Featured projects (pinned at top, across any section)
   const featured = projects.filter(p => p.fm.featured)
-    .sort((a, b) => a.id === 'piclaw' ? -1 : b.id === 'piclaw' ? 1 : a.id.localeCompare(b.id));
+    .sort((a, b) => a.id === 'pi-roam-plugins' ? -1 : b.id === 'pi-roam-plugins' ? 1 : a.id.localeCompare(b.id));
 
   // Section order: alphabetical (no more special "highlight" section)
   const sectionOrder = [...groups.keys()].sort((a, b) => a.localeCompare(b));

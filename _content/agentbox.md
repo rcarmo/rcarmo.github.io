@@ -13,7 +13,7 @@ A `:gui` image adds an XFCE desktop over RDP, and a workspace skeleton with `SKI
 ## Motivation
 Since I never run agents on my personal machines and spend a lot of time on an iPad (as well as switching to and from desktop/laptop/other OSes), I needed something that would work remotely _and_ from whatever I was using at the time. And since I can survive most places with `vim` and `tmux`, this seemed like a good way to have persistent sandboxes (both TUI and graphical) I could get at over [Tailscale](https://tailscale.com). 
 
-Together with [`webterm`](webterm), this proved to be a very effective environment until I built [`piclaw`](piclaw), and I still use and maintain it for other purposes.
+Together with [`webterm`](webterm), this proved to be a very effective environment until I built [`piclaw`](piclaw), and I still use and maintain it for other purposes; [`pi-roam-sandbox`](pi-roam-sandbox) adapts the same containerised toolbox pattern for Pi Roam.
 ## How it works
 The entrypoint checks `ENABLE_DOCKER`, `ENABLE_SSH` and `ENABLE_RDP` and starts only the services that are set to `true`; all three default to off. The `agent` user has passwordless `sudo`. `make init-workspace` copies the skeleton from `/home/agent/workspace-skel` into `/workspace` without overwriting existing files.
 

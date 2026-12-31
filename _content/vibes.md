@@ -1,6 +1,6 @@
 ---
 section: agents
-status: active
+status: maintained
 created: 2026-01-30
 tagline: A browser workspace for coding agents over ACP or Pi RPC, laid out to work on a phone.
 logo: assets/logos-opt/vibes.png
@@ -8,6 +8,8 @@ logo: assets/logos-opt/vibes.png
 
 ## About
 Vibes puts a coding agent, a workspace editor and an optional terminal in a browser, with a layout that also works on a phone or tablet. It was built for personal use over Tailscale, inspired by Toad, and follows [piclaw](piclaw)'s classic web UI. The Python version is on `main`; a Go port on the `go` branch ships as a single binary with the frontend and SQLite storage embedded. Both talk to ACP agents and to Pi over RPC.
+
+Vibes is now in maintenance mode during the transition to Pi Roam and [pi-roam-plugins](pi-roam-plugins).
 
 ## Motivation
 I wanted something I could use on my iPhone and iPad without adopting OpenClaw. GitHub Copilot and Codex through ACP worked, but felt limiting. [Pi](https://pi.dev) exposed the extension points I needed to explore an agent-based IDE that could run from my iPad.

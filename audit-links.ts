@@ -6,7 +6,7 @@ import { siteRoot } from "./project-paths";
 
 export type LinkAuditResult = { errors: string[]; checked: number; files: number };
 type Reference = { attribute: "href" | "src"; value: string };
-const EXTERNAL_PROJECT_PATHS = new Set(["/piclaw-addons", "/piclaw-addons/"]);
+const EXTERNAL_PROJECT_PATHS = new Set(["/pi-roam-plugins", "/pi-roam-plugins/", "/piclaw-addons", "/piclaw-addons/"]);
 
 type Document = { ids: Set<string>; names: Set<string> };
 

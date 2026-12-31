@@ -1,0 +1,22 @@
+{
+  "title": "Containerised Pi Roam behind an HTTPS/Caddy gateway with persistent /home/pi and opt-in rootless Docker",
+  "nodes": [
+    { "id": "browser",   "label": "Browser / rexweb",  "sub": "HTTPS · WebSocket · mTLS",   "tag": "input",   "column": 0, "row": 0 },
+    { "id": "gateway",   "label": "Sandbox gateway",   "sub": "gateway.mjs · Caddy socket", "tag": "web",     "column": 1, "row": 0 },
+    { "id": "container", "label": "Pi Roam container", "sub": "",                           "tag": "infra",   "column": 2, "row": 0,
+      "children": [
+        { "id": "roam",   "label": "Pi Roam",  "sub": ":8799 relay",    "tag": "backend" },
+        { "id": "tools",  "label": "Toolbox",  "sub": "gh · bun · node", "tag": "scripting" },
+        { "id": "chrome", "label": "Chromium", "sub": "seccomp",        "tag": "processing" }
+      ]
+    },
+    { "id": "home",      "label": "Persistent /home/pi", "sub": "config · keys · packages", "tag": "state",   "column": 3, "row": 0 },
+    { "id": "docker",    "label": "Rootless Docker",     "sub": "opt-in sidecar daemon",    "tag": "infra",   "column": 3, "row": 1 }
+  ],
+  "edges": [
+    { "from": "browser",   "to": "gateway",   "accent": true },
+    { "from": "gateway",   "to": "container", "accent": true },
+    { "from": "container", "to": "home",      "accent": true },
+    { "from": "container", "to": "docker" }
+  ]
+}

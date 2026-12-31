@@ -1,16 +1,15 @@
 ---
 section: agents
-featured: true
-status: stable
+status: maintained
 created: 2026-02-17
 tagline: The Pi coding agent in a technicolor web trenchcoat, with optional [add-ons](https://rcarmo.github.io/piclaw-addons).
 logo: assets/logos-opt/piclaw.png
 ---
 
 ## About
-PiClaw gives the [Pi Coding Agent](https://pi.dev) a technicolor web trenchcoat: streaming chat, a file editor, an `xterm.js` terminal and viewers for inspecting the agent's work in the same browser window. It runs in Docker or from portable Linux and Apple Silicon macOS releases; Windows support is experimental.
+PiClaw gives the [Pi Coding Agent](https://pi.dev) a technicolor web trenchcoat: streaming chat, a file editor, an `xterm.js` terminal and viewers for inspecting the agent's work in the same browser window. It runs in Docker or from standalone Bun AOT executables for Linux, Apple Silicon macOS and Windows.
 
-It is a single-user workspace with persistent conversations, files and scheduled tasks, which separately installed add-ons can extend.
+It is a single-user workspace with persistent conversations, files and scheduled tasks, which separately installed add-ons can extend. PiClaw is now in maintenance mode while active workspace and plugin development moves to Pi Roam and [pi-roam-plugins](pi-roam-plugins).
 
 ## Motivation
 After creating [`webterm`](webterm) and [`vibes`](vibes), using GitHub Copilot and Codex through ACP felt limiting. But when I stumbled upon [Pi](https://pi.dev) and its extensibility, I knew I had found a great way to explore how to build an extensible web-based IDE that I could access from my iPhone and iPad.
