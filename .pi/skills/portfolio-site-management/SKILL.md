@@ -14,7 +14,7 @@ Manage the `rcarmo.github.io` portfolio site (this repository, wherever it is ch
 
 Read `AGENTS.md`, run `make setup` once per machine (pinned Bun 1.4.5, rsvg-convert, fonts, Playwright, Chromium), and use `make build`, `make test`, `make audit` and `make audit-browser`. `make paths` prints the staged site and isolated run paths. The repo-local resolver accepts absolute `PROJECT_TMP_BASE` and compatible `PROJECT_TMP_ROOT` (both must agree). CI uses runner/original-inherited-TMPDIR/system-temp precedence even with a workspace; local runs prefer writable workspace then system temp. It snapshots `TMPDIR`, appends `rcarmo.github.io` and exports the resolved root once. Caches and scratch never go directly in home or bare temporary roots. Pre-release verification uses `make test-profile`; analyse and immediately dispose CPU/heap captures. Ordinary development tests use `make test` without mandatory profiling.
 
-Generated HTML/social cards now live only in the staged site, not root `index.html`, `projects/` or `assets/og` in the checkout. Inspect the staged files. Never commit generated output. Publish only the staged site through CI. Push source and tags with `git push` from a clean tree, using the command-scoped `gh auth git-credential` helper shown in `MAINTENANCE.md`; never store credentials in Git configuration. See AGENTS.md for portable CI mapping and cleanup scope.
+Generated HTML/social cards now live only in the staged site, not root `index.html`, `projects/` or `assets/og` in the checkout. Inspect the staged files. Never commit generated output. Publish only the staged site through CI. Push source and tags from a clean tree using the GitHub CLI login saved on that machine and the command-scoped `gh auth git-credential` helper in `MAINTENANCE.md`. Never store credentials in Git configuration. See AGENTS.md for portable CI mapping and cleanup scope.
 
 ## Scope
 
@@ -184,6 +184,7 @@ When the user explicitly asks to publish/rebuild/tag/push:
 Example pattern (full commands, identity and deployment checks are in `MAINTENANCE.md`):
 
 ```bash
+gh auth status --hostname github.com
 make build audit
 # Commit reviewed source only as Rui Carmo <392683+rcarmo@users.noreply.github.com>.
 test -z "$(git status --porcelain)" && GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin master   # refuses a dirty tree

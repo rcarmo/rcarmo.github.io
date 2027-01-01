@@ -83,7 +83,7 @@ done
 1. **Check it belongs.** Own repositories qualify. For a fork, compare it with its parent and include it only if most of the work is Rui's:
 
    ```sh
-   # Needs an authenticated gh: `gh auth login`, or GH_TOKEN exported from the host's GitHub token.
+   # Use the GitHub CLI login on this machine.
    gh api repos/rcarmo/<repo> --jq '{fork,parent:.parent.full_name,created_at,pushed_at}'
    gh api "repos/<parent>/compare/<parent-branch>...rcarmo:<branch>" --jq '{ahead_by,behind_by,files:(.files|length)}'
    ```
@@ -196,9 +196,12 @@ Before each release run `make PORTFOLIO_RUN_DIR=$R test-profile` and read `$R/pr
 
 ## Publishing
 
-Publish only when Rui asks. `gh` must be authenticated (`gh auth login`, or `GH_TOKEN` exported from the host's GitHub token); the commands below use it as a command-scoped credential helper and never store the token. The `v*` tag triggers `.github/workflows/build.yml`, which builds, profiles and pushes the site to `gh-pages`; GitHub Pages then deploys it.
+Publish only when Rui asks. Use the GitHub CLI login saved on the machine running Git. If it is not signed in, run `gh auth login --hostname github.com` after configuring a secure system credential store. Without one, `gh` can fall back to storing the token in plaintext. The commands below use a helper scoped to each Git command; they do not write credentials to Git configuration.
+
+The `v*` tag triggers `.github/workflows/build.yml`, which builds, profiles and pushes the site to `gh-pages`; GitHub Pages then deploys it.
 
 ```sh
+gh auth status --hostname github.com
 git config user.name "Rui Carmo"
 git config user.email "392683+rcarmo@users.noreply.github.com"
 GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c credential.helper='!gh auth git-credential' fetch origin master
@@ -212,7 +215,6 @@ test -z "$(git status --porcelain)" && GIT_TERMINAL_PROMPT=0 git -c credential.h
 Both pushes refuse a dirty working tree. Then confirm the deployment:
 
 ```sh
-# Needs an authenticated gh: `gh auth login`, or GH_TOKEN exported from the host's GitHub token.
 gh run list -R rcarmo/rcarmo.github.io -L 5                  # tag build, then "pages build and deployment"
 gh run watch <id> -R rcarmo/rcarmo.github.io --exit-status
 curl -s -o /dev/null -w '%{http_code}\n' "https://rcarmo.github.io/projects/<id>/?nc=$(date +%s)"
