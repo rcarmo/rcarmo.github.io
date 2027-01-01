@@ -43,6 +43,7 @@ site=$(make -s paths | sed -n 's/^SITE_DIR=//p')  # staged site
 | Field | Use |
 |---|---|
 | `id`, `repo` | Optional for `rcarmo/<id>` repositories. Newer pages set both. |
+| `public_url` | Optional absolute HTTP(S) URL without credentials. Adds a **View Site** link before **View on GitHub** on the project page. |
 | `section` | One of `agents`, `ai-ml`, `apple`, `cloud-infra`, `libraries`, `networking`, `remote-access`, `retro-embedded`. |
 | `status` | One of `active`, `stable`, `maintained`, `experimental`, `archived`, `legacy`. |
 | `created` | Real `YYYY-MM-DD` date used for project age and the fallback icon. |

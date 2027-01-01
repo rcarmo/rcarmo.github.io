@@ -1,6 +1,7 @@
 ---
 id: pi-roam-plugins
 repo: rcarmo/pi-roam-plugins
+public_url: https://rcarmo.github.io/pi-roam-plugins
 section: agents
 featured: true
 status: active

@@ -83,9 +83,11 @@ test("site build renders typography across all prose surfaces", async () => {
     const diagram = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 20"><text>A -- B</text></svg>';
     writeFileSync(join(dir, "assets/logos-opt/logo.svg"), diagram);
     writeFileSync(join(dir, "assets/screenshots/shot--one.svg"), diagram);
+    const publicUrl = "https://example.org/demo?a=1&b=2";
     const source = [
       "---", "section: ai-ml", "status: active", "created: 2026-01-01", "featured: true",
       'repo: rcarmo/demo\" onmouseover=\"window.BAD=1\" data-x=\"</script><script>window.BAD=2</script>',
+      `public_url: ${publicUrl}`,
       "logo: assets/logos-opt/logo.svg", "tagline: Fast -- local", "---", "",
       "## About", "Before--after. Use `a--b` and --help -- safely. Literal `<script type=\"text/plain\">` plus `<n>` and `*code*`.", "",
       "<p>Raw -- prose <code>a--b</code></p>", "",
@@ -141,6 +143,18 @@ test("site build renders typography across all prose surfaces", async () => {
       expect(await page.locator("main > section").evaluateAll(sections => sections.map(s => s.id)))
         .toContain("s-diagram");
       expect(await page.evaluate(() => (window as any).BAD)).toBeUndefined();
+      const actions = page.locator('.hero-actions');
+      const links = actions.getByRole('link');
+      const siteLink = actions.getByRole('link', { name: 'View Site', exact: true });
+      const repoLink = actions.getByRole('link', { name: 'View on GitHub', exact: true });
+      expect(await links.count()).toBe(2);
+      expect(await links.first().getAttribute('href')).toBe(publicUrl);
+      expect(await siteLink.getAttribute('target')).toBe('_blank');
+      expect(await siteLink.getAttribute('rel')).toBe('noopener');
+      expect(await repoLink.locator('svg:first-child').getAttribute('aria-hidden')).toBe('true');
+      await siteLink.focus();
+      await page.keyboard.press('Tab');
+      expect(await repoLink.evaluate(link => document.activeElement === link)).toBe(true);
       const opener = page.locator('.hero-gallery-caption-item.is-active .btn-sm');
       await opener.click();
       expect(await page.locator('#lightbox-overlay').evaluate(dialog => (dialog as HTMLDialogElement).open)).toBe(true);
@@ -174,6 +188,7 @@ test("site build renders typography across all prose surfaces", async () => {
     expect(existsSync(join(output, "assets/og/demo.png"))).toBe(false);
 
     rmSync(join(bin, "rsvg-convert"));
+    writeFileSync(join(dir, "_content/demo.md"), source.replace(`public_url: ${publicUrl}\n`, ""));
     const noPng = Bun.spawnSync([process.execPath, "run", "build.ts"], {
       cwd: dir, env: { ...process.env, PATH: bin, PORTFOLIO_SITE_DIR: output }, stdout: "pipe", stderr: "pipe",
     });
@@ -187,7 +202,19 @@ test("site build renders typography across all prose surfaces", async () => {
     expect(noPngAlt).not.toContain('property="og:image"');
     expect(noPngAlt).not.toContain('name="twitter:image"');
     expect(noPngAlt).toContain('name="twitter:card" content="summary"');
+    const noSiteHtml = readFileSync(join(output, "projects/demo/index.html"), "utf8");
+    expect(noSiteHtml).toContain('View on GitHub');
+    expect(noSiteHtml).not.toContain('View Site');
     expect([...new Bun.Glob("**/*.test.ts").scanSync({ cwd: output })]).toEqual([]);
+
+    for (const invalid of ['javascript:void(0)', '//example.org/demo', 'https://', 'https://user:pass@example.org']) {
+      writeFileSync(join(dir, "_content/demo.md"), source.replace(publicUrl, invalid));
+      const rejected = Bun.spawnSync([process.execPath, "run", "build.ts"], {
+        cwd: dir, env: { ...process.env, PATH: bin, PORTFOLIO_SITE_DIR: output }, stdout: "pipe", stderr: "pipe",
+      });
+      expect(rejected.exitCode).not.toBe(0);
+      expect(rejected.stderr.toString()).toContain("Invalid public_url for demo");
+    }
 
     writeFileSync(join(dir, "private-marker.svg"), diagram);
     const escapedLogo = source.replace("logo: assets/logos-opt/logo.svg", "logo: private-marker.svg");
