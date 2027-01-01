@@ -257,6 +257,8 @@ Leave other directories under `runs/` alone unless you know they belong to finis
 | `v2026.12.31.1` | Added `pi-roam-plugins` as the top Featured highlight and `pi-roam-sandbox` under Agents; moved `piclaw` back to Agents; marked `piclaw` and `vibes` as maintained during the transition to Pi Roam, and unhid `gi` and `go-ai` as maintained during the transition to Dip; updated the fallback public repository count to 446. |
 | `v2026.12.31.2` | Expanded `pi-roam-plugins` tagline, copy and diagram across its five-tier catalogue, Hydra Iroh machine links, 36-module shared UX component library and *Pi Mosaic & Wire* design system and authoring kit; promoted `ios-linuxkit` and `rexweb` to Featured (returning `PhotosExport` to Apple and `piku` to Cloud & Infra); added status badges (`active`, `stable`, `maintained`, `experimental`, `archived`, `legacy`) to homepage project cards. |
 | `v2026.12.31.3` | Refreshed project status metadata across 13 pages (`pve-microvm`, `agentbox`, `python-office-mcp-server`, `piclaw-addons`, `tau-prime`, `ml-sharp`, `go-ds4`, `swift-webapp-viewer`, `bouncer`, `kata`, `sushy`, `node-red-dashboard`, `webterm`) and noted `rexweb` superseding `webterm`. |
+| `v2027.01.01.1` | Added optional **View Site** links and a GitHub icon on project pages. Enabled the site link on `pi-roam-plugins`. |
+| `v2027.01.01.2` | Added Glenda Roam and Tsuri. Linked the Pi Roam architecture book and noted where `go-textile` and Tsuri are used on The Tao of Mac. |
 
 ## Known issues
 

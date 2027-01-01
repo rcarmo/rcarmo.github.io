@@ -8,7 +8,7 @@ status: active
 created: 2026-12-23
 logo: assets/logos-opt/pi-roam-plugins.png
 favicon: assets/logos-opt/pi-roam-plugins-favicon.svg
-tagline: 34 plugins, 36 shared UX components, design system and authoring kit for [Pi Roam](https://rcarmo.github.io/pi-roam-plugins/).
+tagline: 34 plugins, 36 shared UX components, a design and authoring kit, and an architecture book for [Pi Roam](https://rcarmo.github.io/pi-roam-plugins/).
 ---
 
 ## About
@@ -25,6 +25,11 @@ Plugins live under `plugins/*` as raw TypeScript source; Pi Roam compiles each e
 Twenty-five plugins mount session side panes and others define persistent workspace Things. Opening a pane is side-effect-free, close requests skip tabs with unsaved drafts or pending saves, and twenty surfaces implement **Send to Agent** so people review the exact snapshot or selection before queueing a follow-up -- keeping sealed `pi.secrets` credentials, private drafts and raw buffers out of chat.
 
 ## Features
+### 📖 Pi Roam architecture book
+[Pi Roam architecture](https://rcarmo.github.io/pi-roam-plugins/book/) is a four-part reference, also available as a [PDF](https://rcarmo.github.io/pi-roam-plugins/book/pi-roam-architecture.pdf). It starts with workspaces, typed Things and role grants, then follows shared state changes through Chord's server-side transactions and task checkpoints through Durable's worker store. The runtime chapters explain how plugin facets reload and where remote machines, terminals and secrets fit.
+
+The book then follows a session as it assembles prompts and tools, runs Code Mode, coordinates subagents and presents shared state in the browser. The last part uses catalogue plugins to show how those contracts work in practice, from Hydra's machine backend to collaborative panes that preserve unsaved drafts.
+
 ### 🧩 Shared UX component library
 36 reusable modules with standalone [interactive previews](https://rcarmo.github.io/pi-roam-plugins/components/) and a JSON index: fuzzy `WorkspacePathFinder`, `ModelAllowlist` and `ModelOrder` tier ranking, `ResourceDashboard`, `MetricGrid`, gap-aware `Sparkline` and `Sunburst` charts, zoomable `Viewport` and `CanvasGestures` with `PresenceCursor`, `MarkdownSource`, `SendToAgent`, `DecisionForm`, `FileRevision` SHA-256 guards and draft-safe `PaneClose` matching, plus four typed cross-plugin contracts.
 

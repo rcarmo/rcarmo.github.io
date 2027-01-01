@@ -1,0 +1,14 @@
+{
+  "title": "Proposed: compile a place path into a session namespace, then give the agent a grant-scoped view",
+  "nodes": [
+    { "id": "places", "label": "Place path", "sub": "Root to session", "tag": "input", "column": 0, "row": 0 },
+    { "id": "builder", "label": "Session builder", "sub": "Policy bound last", "tag": "processing", "column": 1, "row": 0 },
+    { "id": "ns", "label": "Session namespace", "sub": "Started with newns", "tag": "state", "column": 2, "row": 0 },
+    { "id": "agent", "label": "Agent view", "sub": "Grant-scoped 9P", "tag": "output", "column": 3, "row": 0 }
+  ],
+  "edges": [
+    { "from": "places", "to": "builder" },
+    { "from": "builder", "to": "ns", "accent": true },
+    { "from": "ns", "to": "agent" }
+  ]
+}

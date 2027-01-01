@@ -1,0 +1,14 @@
+{
+  "title": "The Go indexer publishes static chunks for native Go and browser search",
+  "nodes": [
+    { "id": "sources", "label": "Source documents", "sub": "HTML or JSON Lines", "tag": "input", "column": 0, "row": 0 },
+    { "id": "indexer", "label": "Go indexer", "sub": "Stream and merge", "tag": "processing", "column": 1, "row": 0 },
+    { "id": "index", "label": "Static index", "sub": "head.json + B-trees", "tag": "artifacts", "column": 2, "row": 0 },
+    { "id": "query", "label": "Query runtime", "sub": "Go or WASM worker", "tag": "output", "column": 3, "row": 0 }
+  ],
+  "edges": [
+    { "from": "sources", "to": "indexer" },
+    { "from": "indexer", "to": "index", "accent": true },
+    { "from": "index", "to": "query" }
+  ]
+}

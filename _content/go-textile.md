@@ -13,6 +13,8 @@ tagline: Native Go Textile parser that passes php-textile's fixture suite, with 
 
 The parser aims for parity with php-textile and passes all of its vendored fixtures. The library uses only the Go standard library; YAML support is needed only to load the test fixtures.
 
+I use it to render Textile pages on [The Tao of Mac](https://taoofmac.com/).
+
 ## How it works
 Input is scanned rune by rune, without regex-heavy parsing. Block parsing handles headings, paragraphs, blockquotes, code, lists, tables, definition lists and HTML blocks; inline parsing then handles emphasis, links, images, footnotes, attributes and glyph substitution before rendering.
 
